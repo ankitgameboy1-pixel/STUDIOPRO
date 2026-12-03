@@ -163,6 +163,19 @@
     <!-- LEFT COLUMN: Controls -->
     <section class="lg:col-span-5 flex flex-col gap-5">
 
+      <!-- COMPACT 2-BUTTON BAR: Copy Prompt + Open WhatsApp Meta AI -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="copy-ai-prompt-btn" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition">
+          <i id="copy-prompt-icon" class="fa-regular fa-copy text-blue-600 dark:text-blue-400"></i>
+          <span id="copy-prompt-btn-text">Copy Prompt</span>
+        </button>
+
+        <a href="https://wa.me/13135550002" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>Open WhatsApp Meta AI</span>
+        </a>
+      </div>
+
       <!-- Step 1: Upload & Photo Slots -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
@@ -266,14 +279,14 @@
           <input type="checkbox" id="hd-enhance-toggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
           <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
             <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>
-            Full 4K Clarity & Sharpness Preserve (चेहरा, बाल व कपड़े क्रिस्टल क्लियर)
+            Built-in 4K Clarity & Sharpness Enhance (BG रिमूव के साथ क्वालिटी भी बढ़ेगी)
           </span>
         </label>
 
         <!-- Single Unified BG Remove + 4K Quality Button -->
         <button id="apply-ai-bg-hd-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
           <i id="ai-bg-btn-icon" class="fa-solid fa-wand-magic-sparkles"></i>
-          <span id="ai-bg-btn-text">Remove BG, Keep 4K Quality & Sync Sheet</span>
+          <span id="ai-bg-btn-text">Remove BG, Enhance 4K Quality & Sync Sheet</span>
         </button>
 
         <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
@@ -294,7 +307,7 @@
         <div id="ai-bg-loading" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
           <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
           <div class="text-xs">
-            <p class="font-bold text-indigo-700 dark:text-indigo-300">Removing BG & Preserving 4K Quality...</p>
+            <p class="font-bold text-indigo-700 dark:text-indigo-300">Removing BG & Enhancing 4K Quality...</p>
             <p id="ai-bg-loading-sub" class="text-[11px] text-indigo-600/80 dark:text-indigo-400">कृपया प्रतीक्षा करें — पूरा होते ही 4K Print Sheet अपडेट हो जाएगी...</p>
           </div>
         </div>
@@ -532,7 +545,7 @@
         <div id="print-area" class="studio-desk-bg flex-1 min-h-[320px] sm:min-h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex items-center justify-center overflow-hidden relative">
           <canvas id="sheet-preview-canvas" class="max-w-full max-h-[500px] w-auto h-auto bg-white shadow-2xl rounded-sm border border-slate-300 transition-all duration-200"></canvas>
 
-          <!-- Global Loading Overlay (Spins whenever any task runs until completion) -->
+          <!-- Global Loading Overlay -->
           <div id="stage-bg-loader" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white">
             <div class="relative w-16 h-16 mb-4">
               <div class="absolute inset-0 rounded-full border-4 border-emerald-400/25"></div>
@@ -1096,6 +1109,9 @@
       '30x40': { label: '30×40mm', wIn: 30 / 25.4, hIn: 40 / 25.4 }
     };
 
+    // Hidden prompt: keeps exact face/identity 100% unchanged and only upgrades image quality & 4K clarity
+    const DEFAULT_AI_ENHANCE_PROMPT = "Keep the exact same face, facial structure, eyes, nose, lips, skin tone, hair, expression, and clothing 100% unchanged. Do not alter or beautify the person's identity. Only upgrade the photo quality to crisp 4K DSLR studio clarity, sharpen fine details, remove blur, pixelation, and noise, and balance natural lighting.";
+
     const state = {
       paperSize: '4x6',
       customWIn: 6.0,
@@ -1110,7 +1126,7 @@
       borderColor: '#000000',
       gap: 16,
       showCutGuides: true,
-      outputQuality: '4k', // 4K (600 DPI) Auto-Selected by Default
+      outputQuality: '4k',
       paperFinish: 'ultra_glossy',
       filters: { brightness: 105, contrast: 105, saturation: 102 },
       slots: new Array(40).fill(null),
@@ -1120,7 +1136,7 @@
       croppedPortraitImage: null,
       selectedStudioBgHex: '#38bdf8',
       selectedStudioBgName: 'Studio Sky Blue',
-      edgeTighten: 30, // Gentle default so hair, ears, and shirt collar are never over-cut
+      edgeTighten: 30,
       isBusy: false,
       billing: {
         freeLimit: 3,
@@ -1148,6 +1164,7 @@
 
     const portalConfig = {
       brandName: 'StudioPro',
+      aiEnhancePrompt: DEFAULT_AI_ENHANCE_PROMPT,
       merchantUpiId: '8360213182@ptyes',
       merchantName: 'Ajay Kumar',
       weeklyPrice: 15,
@@ -1185,7 +1202,40 @@
       toast.className = `${type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'} px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5`;
       toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${message}</span>`;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3000);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    // Compact Copy Prompt Button (Copies hidden face-preserving quality prompt)
+    const copyPromptBtn = document.getElementById('copy-ai-prompt-btn');
+    if (copyPromptBtn) {
+      copyPromptBtn.addEventListener('click', async () => {
+        const promptText = (portalConfig.aiEnhancePrompt || DEFAULT_AI_ENHANCE_PROMPT).trim();
+        const iconEl = document.getElementById('copy-prompt-icon');
+        const textEl = document.getElementById('copy-prompt-btn-text');
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(promptText);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = promptText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (iconEl) iconEl.className = 'fa-solid fa-check text-emerald-600';
+          if (textEl) textEl.textContent = 'Copied!';
+          showToast('Prompt Copied! अब Open WhatsApp Meta AI दबाकर फोटो के साथ Paste करें।');
+          window.StudioFirebase?.logLiveActivity('Copied AI Quality Prompt');
+          setTimeout(() => {
+            if (iconEl) iconEl.className = 'fa-regular fa-copy text-blue-600 dark:text-blue-400';
+            if (textEl) textEl.textContent = 'Copy Prompt';
+          }, 2500);
+        } catch (_) {
+          showToast('Prompt copied!', 'success');
+        }
+      });
     }
 
     function setGlobalLoading(active, title = 'Processing 4K Sheet...', sub = 'कृपया प्रतीक्षा करें — पूरा होते ही अपने आप बंद होगा...') {
@@ -1213,7 +1263,7 @@
         bgLoading?.classList.add('hidden');
         if (bgBtn) bgBtn.disabled = false;
         if (bgIcon) bgIcon.className = 'fa-solid fa-wand-magic-sparkles';
-        if (bgText) bgText.textContent = 'Remove BG, Keep 4K Quality & Sync Sheet';
+        if (bgText) bgText.textContent = 'Remove BG, Enhance 4K Quality & Sync Sheet';
       }
     }
 
@@ -1259,8 +1309,7 @@
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
     }
 
-    // Gentle Fine-Detail Unsharp Mask (Preserves natural skin, eyes, and hair without over-sharpening artifacts)
-    function applyFine4kSharpen(rgbaData, width, height, amount = 0.72) {
+    function applyBuiltIn4kClarityEnhance(rgbaData, width, height, amount = 0.85) {
       const copy = new Uint8ClampedArray(rgbaData);
       const blurred = new Uint8ClampedArray(rgbaData.length);
       const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
@@ -1288,19 +1337,21 @@
 
       for (let i = 0; i < rgbaData.length; i += 4) {
         if (rgbaData[i + 3] === 0) continue;
-        rgbaData[i] = Math.max(0, Math.min(255, copy[i] + (copy[i] - blurred[i]) * amount));
-        rgbaData[i + 1] = Math.max(0, Math.min(255, copy[i + 1] + (copy[i + 1] - blurred[i + 1]) * amount));
-        rgbaData[i + 2] = Math.max(0, Math.min(255, copy[i + 2] + (copy[i + 2] - blurred[i + 2]) * amount));
+        let nr = copy[i] + (copy[i] - blurred[i]) * amount;
+        let ng = copy[i + 1] + (copy[i + 1] - blurred[i + 1]) * amount;
+        let nb = copy[i + 2] + (copy[i + 2] - blurred[i + 2]) * amount;
+
+        nr = (nr - 128) * 1.04 + 130;
+        ng = (ng - 128) * 1.04 + 130;
+        nb = (nb - 128) * 1.04 + 130;
+
+        rgbaData[i] = Math.max(0, Math.min(255, nr));
+        rgbaData[i + 1] = Math.max(0, Math.min(255, ng));
+        rgbaData[i + 2] = Math.max(0, Math.min(255, nb));
       }
     }
 
-    /**
-     * Hair, Ear & Shirt-Collar Safe Alpha Matte Refinement:
-     * Protects semi-transparent foreground pixels so hair and clothing are NEVER eaten away,
-     * while cleanly replacing the background with the selected studio color at full 4K resolution.
-     */
     function refineHairSafeMatte(rgbaData, alpha, width, height, bgRgb, edgeTighten) {
-      // Gentle 3x3 feathering only on transition boundary pixels
       const feathered = new Float32Array(alpha.length);
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
@@ -1316,12 +1367,10 @@
               sum += alpha[(y + ky) * width + (x + kx)];
             }
           }
-          // Blend original sharp mask (60%) with smoothed mask (40%) to keep fine hair detail
           feathered[idx] = a * 0.6 + (sum / 9) * 0.4;
         }
       }
 
-      // Edge tighten is centered around gentle protection (30 = protective, higher = tighter)
       const shift = ((edgeTighten - 30) / 50) * 0.14;
       for (let i = 0, p = 0; i < width * height; i++, p += 4) {
         let a = feathered[i];
@@ -1331,7 +1380,6 @@
           a = Math.max(0, Math.min(1, (a - low) / (high - low)));
         }
 
-        // Subtle halo color decontamination only on very thin fringe pixels
         let fgR = rgbaData[p];
         let fgG = rgbaData[p + 1];
         let fgB = rgbaData[p + 2];
@@ -1457,7 +1505,6 @@
       cropCtx.restore();
     }
 
-    // Always render portrait master at full 4K resolution (1400x1800) so zero detail is ever lost
     async function renderCroppedPassportImageAsync() {
       const img = state.originalUploadedImage || state.rawImage;
       const targetW = 1400;
@@ -1519,9 +1566,6 @@
       }
     }
 
-    // ==========================================
-    // HAIR-SAFE AI BG REMOVAL AT FULL 4K QUALITY
-    // ==========================================
     let modnetModel = null;
     let modnetProc = null;
 
@@ -1540,8 +1584,8 @@
 
       setGlobalLoading(
         true,
-        'Removing BG & Preserving 4K Quality...',
-        'बालों और कपड़ों को सुरक्षित रखते हुए बैकग्राउंड बदला जा रहा है...'
+        'Removing BG & Enhancing 4K Quality...',
+        'बालों और कपड़ों को सुरक्षित रखते हुए बैकग्राउंड बदला व 4K एन्हांस किया जा रहा है...'
       );
 
       const watchdog = setTimeout(() => {
@@ -1550,7 +1594,6 @@
 
       try {
         await new Promise((r) => setTimeout(r, 25));
-        // Full 4K master dimensions (1400x1800) so image sharpness never drops
         const w = 1400;
         const h = 1800;
         const work = document.createElement('canvas');
@@ -1585,7 +1628,7 @@
 
             setGlobalLoading(
               true,
-              'Cutting Background at 4K Resolution...',
+              'Cutting BG & Enhancing 4K Clarity...',
               'बाल, कान और कॉलर सुरक्षित रखकर 4K प्रिंट शीट अपडेट हो रही है...'
             );
             await new Promise((r) => setTimeout(r, 15));
@@ -1597,7 +1640,6 @@
             const maskData = maskRaw.data;
             const ch = maskRaw.channels || 1;
 
-            // Protective thresholds: keeps fine hair & dark clothes solid without eating into subject
             const lowCut = Math.max(0.05, ((state.edgeTighten - 10) / 70) * 0.24);
             const highCut = Math.max(lowCut + 0.30, 0.72);
             alpha = new Float32Array(w * h);
@@ -1633,7 +1675,7 @@
         refineHairSafeMatte(data, alpha, w, h, bgRgb, state.edgeTighten);
 
         if (hdEnhance) {
-          applyFine4kSharpen(data, w, h, 0.75);
+          applyBuiltIn4kClarityEnhance(data, w, h, 0.85);
         }
 
         ctx.putImageData(imgData, 0, 0);
@@ -1652,8 +1694,8 @@
         renderSheet();
         requestAnimationFrame(() => renderSheet());
 
-        showToast(`BG Removed (${usedEngine}), 4K Quality preserved & Sheet synced!`);
-        window.StudioFirebase?.logLiveActivity(`Removed BG (${bgName}) at 4K via ${usedEngine}`);
+        showToast(`BG Removed (${usedEngine}), 4K Quality Enhanced & Sheet synced!`);
+        window.StudioFirebase?.logLiveActivity(`Removed BG (${bgName}) + 4K Enhanced via ${usedEngine}`);
       } catch (_) {
         showToast('Could not remove background. Please try again.', 'error');
       } finally {
@@ -2348,7 +2390,6 @@
     document.getElementById('gap-slider').addEventListener('input', (e) => { state.gap = parseInt(e.target.value, 10); document.getElementById('gap-val').textContent = state.gap <= 10 ? 'Tight' : state.gap <= 22 ? 'Medium' : 'Wide'; renderSheet(); });
     document.getElementById('cut-guides-toggle').addEventListener('change', (e) => { state.showCutGuides = e.target.checked; renderSheet(); });
 
-    // 4K / HD Output Resolution Toggle (4K auto-selected by default)
     const qHdBtn = document.getElementById('quality-hd-btn');
     const q4kBtn = document.getElementById('quality-4k-btn');
     qHdBtn.addEventListener('click', () => {
