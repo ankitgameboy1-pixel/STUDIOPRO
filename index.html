@@ -1018,17 +1018,30 @@
 
     document.getElementById('google-auth-btn').addEventListener('click', async () => {
       authErrorMsg.classList.add('hidden');
+      const googleBtn = document.getElementById('google-auth-btn');
+      googleBtn.disabled = true;
       try {
         await signInWithPopup(auth, googleProvider);
         authModal.classList.add('hidden');
         showToast('Signed in with Google!');
       } catch (err) {
-        if (window.self !== window.top) {
-          authErrorMsg.textContent = 'Canvas Preview iframe mein Google popup blocked hai. Email/Password se login karein ya browser tab mein kholein.';
+        const code = err?.code || '';
+        if (code === 'auth/unauthorized-domain') {
+          authErrorMsg.textContent = `Domain (${window.location.hostname}) ko Firebase Console -> Authentication -> Settings -> Authorized domains mein Add karein!`;
           authErrorMsg.classList.remove('hidden');
-        } else {
-          signInWithRedirect(auth, googleProvider).catch(() => {});
+        } else if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirErr) {
+            authErrorMsg.textContent = redirErr?.message || 'Google Redirect failed.';
+            authErrorMsg.classList.remove('hidden');
+          }
+        } else if (code !== 'auth/popup-closed-by-user') {
+          authErrorMsg.textContent = `Google Login Error (${code}): ${err?.message || 'Try again'}`;
+          authErrorMsg.classList.remove('hidden');
         }
+      } finally {
+        googleBtn.disabled = false;
       }
     });
 
