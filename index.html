@@ -3,48 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudioPro Passport Maker | 4x6 Sheet (8 Photos)</title>
+  <title>StudioPro Passport Maker | 4×6 Sheet (8 Photos)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Font Awesome for clean UI icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- QRCode.js for Dynamic Exact-Amount UPI QR on Desktop/Laptop -->
+  <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Tesseract.js for Payment Screenshot OCR Verification -->
+  <!-- Tesseract.js -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- HuggingFace Transformers.js (Xenova/modnet Portrait Matting + Xenova/swin2SR 4K AI Super-Resolution - 100% Free & Unlimited in Browser) -->
+  <!-- HuggingFace Transformers.js (25MB MODNet AI) -->
   <script type="module">
-    import { env, AutoModel, AutoProcessor, RawImage, pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js';
-    env.allowLocalModels = false;
-    env.backends.onnx.wasm.numThreads = 1;
-    window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage, pipeline };
+    try {
+      const { env, AutoModel, AutoProcessor, RawImage } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+      env.allowLocalModels = false;
+      env.backends.onnx.wasm.numThreads = 1;
+      window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage };
+    } catch (_) {}
   </script>
 
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; background: #cbd5e1; border-radius: 999px; outline: none; }
-    .dark input[type="range"] { background: #334155; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; cursor: pointer; border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform 0.15s ease; }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-    .studio-desk-bg { background-color: #e2e8f0; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px; }
-    .dark .studio-desk-bg { background-color: #0f172a; background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 16px 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .studio-desk-bg {
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .dark .studio-desk-bg {
+      background-color: #0f172a;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
     @media print {
-      body > *:not(#print-only-container) { display: none !important; }
-      #print-only-container { display: flex !important; position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; padding: 0 !important; align-items: center !important; justify-content: center !important; background: #ffffff !important; z-index: 999999 !important; }
-      #print-only-img { max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto !important; object-fit: contain !important; display: block !important; }
+      body > *:not(#print-only-container) {
+        display: none !important;
+      }
+      #print-only-container {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #ffffff !important;
+        z-index: 999999 !important;
+      }
+      #print-only-img {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+        display: block !important;
+      }
     }
   </style>
   <style id="dynamic-print-style">
-    @media print { @page { size: 6in 4in; margin: 0; } }
+    @media print {
+      @page {
+        size: 6in 4in;
+        margin: 0;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Dedicated Isolated Print Container -->
+  <!-- Isolated Print Container -->
   <div id="print-only-container" class="hidden">
     <img id="print-only-img" src="" alt="Print Sheet" />
   </div>
@@ -52,7 +115,7 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Navigation Header (Opens Directly to Studio — No Forced Login Gate!) -->
+  <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <!-- Brand Logo -->
@@ -65,31 +128,22 @@
             <span id="header-brand-name">StudioPro</span> <span class="text-blue-600 dark:text-blue-400">4×6 Passport Maker</span>
           </h1>
           <p id="user-profile-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
-            1 Photo Upload करें → 8 Studio Passport Photos (4×6 Sheet) Print करें
+            Photo Upload करते ही Zoom/Crop खुलेगा • हर बदलाव Print Sheet पर तुरंत दिखेगा
           </p>
         </div>
       </div>
 
       <!-- Header Quick Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Optional Account / Cloud Login Button -->
-        <button id="open-auth-modal-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-user-circle text-blue-600"></i>
-          <span id="header-account-label">Login / Sync</span>
-        </button>
-
-        <!-- Free Trial / Pro Plan Status Badge -->
         <button id="plan-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/60 text-xs font-extrabold flex items-center gap-1.5 transition">
           <i class="fa-solid fa-crown text-amber-500"></i>
           <span id="plan-status-text">Free Demo: 3/3 Left</span>
         </button>
 
-        <!-- Theme Toggle -->
         <button id="theme-toggle-btn" title="Switch Dark / Light Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
           <i id="theme-icon" class="fa-solid fa-moon"></i>
         </button>
 
-        <!-- Primary Print Button -->
         <button id="header-print-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition">
           <i class="fa-solid fa-print"></i>
           <span class="hidden sm:inline">Print Sheet</span>
@@ -101,22 +155,21 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- LEFT COLUMN: Controls & Studio Adjustments -->
+    <!-- LEFT COLUMN: Controls -->
     <section class="lg:col-span-5 flex flex-col gap-5">
 
-      <!-- Step 1: Upload & Photo Slots Card -->
+      <!-- Step 1: Upload & Photo Slots -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">1</span>
             Upload & Crop Photo (फोटो अपलोड करें)
           </h2>
-          <button id="load-demo-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 underline">
+          <button id="load-demo-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 underline">
             Try Sample Photo
           </button>
         </div>
 
-        <!-- Drag & Drop Upload Box -->
         <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 text-center cursor-pointer bg-slate-50/70 dark:bg-slate-800/40 transition group">
           <input type="file" id="photo-input" accept="image/*" class="hidden" />
           <div class="flex flex-col items-center justify-center gap-2">
@@ -127,7 +180,7 @@
               Click to Upload Photo या यहाँ Drag & Drop करें
             </p>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Supports JPG, PNG, WEBP • Standard 3.5cm × 4.5cm Passport Ratio
+              Upload करते ही Zoom/Crop खुलेगा • Print Sheet अपने आप अपडेट होगी
             </p>
           </div>
         </div>
@@ -137,16 +190,16 @@
           <div class="flex items-center gap-3">
             <img id="current-cropped-thumb" src="" alt="Passport Thumb" class="w-12 h-15 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm bg-white" />
             <div>
-              <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Current Passport Crop</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">35mm × 45mm (300 DPI)</p>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Current Passport Photo</p>
+              <p id="bg-lock-status-text" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Auto-Synced to Print Sheet</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="open-cropper-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-crop-simple text-blue-600"></i> Re-Crop
+              <i class="fa-solid fa-crop-simple text-blue-600"></i> Zoom / Crop
             </button>
             <button id="fill-all-btn" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-clone"></i> Fill All
+              <i class="fa-solid fa-clone"></i> Sync All
             </button>
           </div>
         </div>
@@ -155,36 +208,28 @@
         <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Photo Slots Manager (अलग-अलग फोटो भी लगा सकते हैं):
+              Photo Slots Manager:
             </span>
             <span id="active-slot-label" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
               All Synced
             </span>
           </div>
           <div id="slots-grid" class="grid grid-cols-8 gap-1.5 max-h-28 overflow-y-auto pr-0.5"></div>
-          <p class="text-[11px] text-slate-400 mt-1.5">
-            Tip: किसी एक slot पर click करके उसमें अलग फोटो upload कर सकते हैं, या "Fill All" दबाएं।
-          </p>
         </div>
       </div>
 
-      <!-- Step 2: AI Studio Background Change & HD Face-Preserving Enhance -->
+      <!-- Step 2: 25MB MODNet AI Background Removal & 4K Quality Enhance -->
       <div id="user-bg-tool-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">2</span>
-            AI Background Change & HD Studio
+            MODNet AI BG Remove & 4K Quality
           </h2>
           <button id="restore-original-bg-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 underline">
-            Original Photo
+            Original Crop
           </button>
         </div>
 
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-          कोई भी Background हटाएं, Studio Color चुनें और फोटो को <strong>HD Studio Quality</strong> में बदलें (चेहरा 100% वही रहेगा):
-        </p>
-
-        <!-- Studio Background Color Palette (All 5 Studio Colors + Custom + Admin Colors) -->
         <div class="mb-3.5">
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
             Select Studio Background Color (बैकग्राउंड रंग चुनें):
@@ -212,50 +257,30 @@
           </div>
         </div>
 
-        <!-- HD Studio Enhance Checkbox -->
-        <label class="flex items-center gap-2.5 mb-2.5 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+        <label class="flex items-center gap-2.5 mb-3 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
           <input type="checkbox" id="hd-enhance-toggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
           <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
             <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>
-            HD Studio Clarity & Lighting (बिना चेहरा बदले HD बनाएं)
+            Auto HD Edge & Detail Clarity (BG Remove के साथ)
           </span>
         </label>
 
-        <!-- Processing Engine Selector: Unlimited Local AI vs Cloud AI -->
-        <div class="mb-3.5">
-          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-            Processing Mode (कोई Limit न आए इसके लिए चुनें):
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="mode-unlimited-local-btn" class="py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-infinity"></i> Unlimited Local (MODNet AI)
-            </button>
-            <button type="button" id="mode-cloud-ai-btn" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-wand-sparkles"></i> Cloud AI (Smart Hair)
-            </button>
-          </div>
-        </div>
-
-        <!-- Apply Background & HD Button -->
+        <!-- Step 2A: Remove BG -->
         <button id="apply-ai-bg-hd-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-sparkles"></i>
-          <span id="ai-bg-btn-text">Remove BG, Apply Color & Make HD (Unlimited)</span>
-        </button>
-
-        <!-- Dedicated 100% Unlimited 4K AI DSLR Enhancer Button (Swin2SR + Frequency Retouch) -->
-        <button id="apply-4k-ai-enhance-btn" class="mt-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-700 hover:via-purple-700 hover:to-blue-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span id="ai-4k-btn-text">4K AI DSLR Enhance & Studio Retouch (100% Unlimited)</span>
+          <span id="ai-bg-btn-text">1. Remove BG (MODNet 25MB) & Apply Color</span>
         </button>
-        <p class="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
-          <i class="fa-solid fa-infinity text-emerald-500 mr-0.5"></i> Zero API Limit • Browser Neural 4K Super-Res + Skin Smooth + Studio Ring-Light
-        </p>
 
-        <!-- Edge Tighten & Manual Touch-Up Brush -->
+        <!-- Step 2B: Enhance Quality to 4K (Preserves Removed BG!) -->
+        <button id="apply-4k-ai-enhance-btn" class="mt-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-blue-600/25 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-expand"></i>
+          <span id="ai-4k-btn-text">2. Enhance Quality to 4K (Keep BG Cut)</span>
+        </button>
+
         <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between text-[11px] font-semibold">
             <span class="text-slate-600 dark:text-slate-300">
-              <i class="fa-solid fa-sliders text-blue-600 mr-1"></i>Edge Tighten / Halo Trim (किनारे साफ़ करें):
+              <i class="fa-solid fa-sliders text-blue-600 mr-1"></i>Edge Tighten / Halo Trim:
             </span>
             <span id="edge-tighten-val" class="font-bold text-blue-600 dark:text-blue-400">Medium (50%)</span>
           </div>
@@ -263,16 +288,15 @@
 
           <button type="button" id="open-manual-eraser-btn" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition">
             <i class="fa-solid fa-eraser text-rose-500"></i>
-            <span>Touch-Up Brush (अगर थोड़ा बहुत बच जाए तो उंगली/माउस से साफ़ करें)</span>
+            <span>Touch-Up Brush (Clean BG / Restore Photo)</span>
           </button>
         </div>
 
-        <!-- Loading Indicator -->
         <div id="ai-bg-loading" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
           <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
           <div class="text-xs">
             <p class="font-bold text-indigo-700 dark:text-indigo-300">Processing Studio HD & Background...</p>
-            <p class="text-[11px] text-indigo-600/80 dark:text-indigo-400">चेहरे को बिना बदले background और HD clarity सेट हो रही है...</p>
+            <p id="ai-bg-loading-sub" class="text-[11px] text-indigo-600/80 dark:text-indigo-400">प्रोसेसिंग जारी है — पूरा होते ही Print Sheet अपडेट हो जाएगी...</p>
           </div>
         </div>
       </div>
@@ -282,7 +306,7 @@
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">3</span>
-            Studio Light & Color (चेहरे की लाइटिंग)
+            Studio Light & Color
           </h2>
           <button id="reset-filters-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 underline">
             Reset
@@ -292,7 +316,7 @@
         <div class="space-y-3.5">
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span><i class="fa-solid fa-sun text-amber-500 mr-1.5"></i>Brightness (चमक)</span>
+              <span><i class="fa-solid fa-sun text-amber-500 mr-1.5"></i>Brightness</span>
               <span id="brightness-val" class="text-blue-600 dark:text-blue-400 font-bold">105%</span>
             </div>
             <input type="range" id="brightness-slider" min="70" max="140" value="105" class="w-full" />
@@ -300,7 +324,7 @@
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span><i class="fa-solid fa-circle-half-stroke text-indigo-500 mr-1.5"></i>Contrast (कंट्रास्ट)</span>
+              <span><i class="fa-solid fa-circle-half-stroke text-indigo-500 mr-1.5"></i>Contrast</span>
               <span id="contrast-val" class="text-blue-600 dark:text-blue-400 font-bold">105%</span>
             </div>
             <input type="range" id="contrast-slider" min="70" max="140" value="105" class="w-full" />
@@ -308,7 +332,7 @@
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span><i class="fa-solid fa-droplet text-rose-500 mr-1.5"></i>Skin Tone / Saturation</span>
+              <span><i class="fa-solid fa-droplet text-rose-500 mr-1.5"></i>Saturation</span>
               <span id="saturation-val" class="text-blue-600 dark:text-blue-400 font-bold">102%</span>
             </div>
             <input type="range" id="saturation-slider" min="60" max="140" value="102" class="w-full" />
@@ -316,7 +340,7 @@
         </div>
       </div>
 
-      <!-- Step 4: Studio Paper Size, Passport Size & Border Settings (All Controls Restored!) -->
+      <!-- Step 4: Paper Size, Copies, Border & Print Mode -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2 mb-4">
           <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">4</span>
@@ -324,11 +348,10 @@
         </h2>
 
         <div class="space-y-4">
-          <!-- Studio Paper Size & Passport Cut Size -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="paper-size-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                Paper Size (पेपर का साइज़):
+                Paper Size:
               </label>
               <select id="paper-size-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="4x6" selected>4 × 6 inch (8 Photos - Studio)</option>
@@ -342,7 +365,7 @@
 
             <div>
               <label for="passport-size-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                Photo Cut Size (पासपोर्ट साइज़):
+                Photo Cut Size:
               </label>
               <select id="passport-size-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="35x45" selected>3.5 × 4.5 cm (Indian Standard)</option>
@@ -352,7 +375,6 @@
             </div>
           </div>
 
-          <!-- Custom Paper Dimensions -->
           <div id="custom-size-box" class="hidden grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div>
               <label class="block text-[11px] font-semibold mb-1">Width (inches):</label>
@@ -364,25 +386,23 @@
             </div>
           </div>
 
-          <!-- Sheet Orientation Toggle -->
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-              Paper Orientation (पेपर ओरिएंटेशन):
+              Paper Orientation:
             </label>
             <div class="grid grid-cols-2 gap-2">
               <button id="orient-landscape-btn" class="py-2 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition">
-                <i class="fa-solid fa-image"></i> Landscape (चौड़ा)
+                <i class="fa-solid fa-image"></i> Landscape
               </button>
               <button id="orient-portrait-btn" class="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
-                <i class="fa-solid fa-file-image"></i> Portrait (लंबा)
+                <i class="fa-solid fa-file-image"></i> Portrait
               </button>
             </div>
           </div>
 
-          <!-- Number of Photos on Sheet + Auto Max -->
           <div>
             <div class="flex items-center justify-between text-xs font-semibold mb-1">
-              <span>Number of Photos (शीट पर फोटो की संख्या):</span>
+              <span>Number of Photos:</span>
               <div class="flex items-center gap-2">
                 <span id="photo-count-val" class="font-bold text-blue-600 dark:text-blue-400">8 Photos (Full Sheet)</span>
                 <button id="auto-max-photos-btn" class="px-2 py-0.5 rounded-md bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[10px] font-bold transition">
@@ -393,32 +413,30 @@
             <input type="range" id="photo-count-slider" min="1" max="8" value="8" class="w-full" />
           </div>
 
-          <!-- Cutting Border Thickness & Color -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
-                <span>Border Thickness (बॉर्डर):</span>
+                <span>Border Thickness:</span>
                 <span id="border-width-val" class="font-bold text-blue-600 dark:text-blue-400">1.5px</span>
               </div>
               <input type="range" id="border-width-slider" min="0" max="4" step="0.5" value="1.5" class="w-full" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold mb-1">Border Color (बॉर्डर रंग):</label>
+              <label class="block text-xs font-semibold mb-1">Border Color:</label>
               <div class="flex items-center gap-2">
-                <button type="button" data-border-color="#000000" class="border-color-btn w-7 h-7 rounded-lg bg-black border-2 border-blue-500 shadow-sm" title="Black Border"></button>
-                <button type="button" data-border-color="#334155" class="border-color-btn w-7 h-7 rounded-lg bg-slate-700 border border-slate-300 shadow-sm" title="Dark Gray Border"></button>
-                <button type="button" data-border-color="#1d4ed8" class="border-color-btn w-7 h-7 rounded-lg bg-blue-700 border border-slate-300 shadow-sm" title="Blue Border"></button>
-                <input type="color" id="custom-border-color" value="#000000" class="w-8 h-7 rounded-lg cursor-pointer border-0 bg-transparent" title="Custom Color" />
+                <button type="button" data-border-color="#000000" class="border-color-btn w-7 h-7 rounded-lg bg-black border-2 border-blue-500 shadow-sm"></button>
+                <button type="button" data-border-color="#334155" class="border-color-btn w-7 h-7 rounded-lg bg-slate-700 border border-slate-300 shadow-sm"></button>
+                <button type="button" data-border-color="#1d4ed8" class="border-color-btn w-7 h-7 rounded-lg bg-blue-700 border border-slate-300 shadow-sm"></button>
+                <input type="color" id="custom-border-color" value="#000000" class="w-8 h-7 rounded-lg cursor-pointer border-0 bg-transparent" />
               </div>
             </div>
           </div>
 
-          <!-- Spacing & Cut Guide Lines -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
-                <span>Photo Spacing (गैप):</span>
+                <span>Photo Spacing:</span>
                 <span id="gap-val" class="font-bold text-blue-600 dark:text-blue-400">Medium</span>
               </div>
               <input type="range" id="gap-slider" min="4" max="36" step="2" value="16" class="w-full" />
@@ -432,74 +450,62 @@
             </label>
           </div>
 
-          <!-- 4K Ultra-HD Resolution & Ultra Glossy Paper Print Mode -->
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                  <i class="fa-solid fa-gem text-indigo-500 mr-1"></i>Output Resolution (क्वालिटी):
-                </label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" id="quality-hd-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
-                    HD (300 DPI)
-                  </button>
-                  <button type="button" id="quality-4k-btn" class="py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition">
-                    4K Ultra (600 DPI)
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                  <i class="fa-solid fa-sparkles text-amber-500 mr-1"></i>Print Paper Type (पेपर फिनिश):
-                </label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" id="finish-standard-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
-                    Matte / Plain
-                  </button>
-                  <button type="button" id="finish-glossy-btn" class="py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition">
-                    Ultra Glossy
-                  </button>
-                </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Output Resolution:
+              </label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="quality-hd-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
+                  HD (300 DPI)
+                </button>
+                <button type="button" id="quality-4k-btn" class="py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition">
+                  4K (600 DPI)
+                </button>
               </div>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-xl px-3 py-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>
-              <strong>4K + Ultra Glossy Mode Active:</strong> फोटो <strong>600 DPI (3600×2400px 4K)</strong> में upscale होगी और प्रिंट के लिए Glossy Ink Deep-Color Calibration अपने आप लगेगा।
-            </p>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Print Paper Type:
+              </label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="finish-standard-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
+                  Matte
+                </button>
+                <button type="button" id="finish-glossy-btn" class="py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition">
+                  Ultra Glossy
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: Live Studio Sheet Preview & 4K Print/Download -->
+    <!-- RIGHT COLUMN: Live Print Sheet Preview & Print/Download -->
     <section class="lg:col-span-7 flex flex-col gap-4">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex-1 flex flex-col">
 
-        <!-- Preview Header + Final Paper Output Rotation Controls -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 id="preview-heading" class="text-base font-bold flex items-center gap-2">
               <i class="fa-solid fa-table-cells text-blue-600"></i>
-              4×6 Inch 4K Ultra-HD Sheet (8 Photos)
+              4×6 Inch 4K Sheet (8 Photos)
             </h2>
             <p id="sheet-spec-badge" class="text-xs text-slate-500 dark:text-slate-400">
-              Output: 6.00×4.00 in (3600×2400 px @ 600 DPI 4K Ultra-HD) • Ultra Glossy Paper • Rotated: 0°
+              Output: 6.00×4.00 in (3600×2400 px @ 600 DPI) • Ultra Glossy • Rotated: 0°
             </p>
           </div>
 
-          <!-- Final Output Paper Rotation Bar -->
           <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 hidden sm:inline">
-              Rotate Output:
-            </span>
-            <button id="rotate-sheet-ccw-btn" title="Rotate Final Output Paper -90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+            <button id="rotate-sheet-ccw-btn" title="Rotate -90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
               <i class="fa-solid fa-rotate-left text-blue-600"></i> -90°
             </button>
-            <button id="rotate-sheet-cw-btn" title="Rotate Final Output Paper +90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+            <button id="rotate-sheet-cw-btn" title="Rotate +90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
               <i class="fa-solid fa-rotate-right text-blue-600"></i> +90°
             </button>
-            <button id="rotate-sheet-180-btn" title="Flip Final Output Paper 180°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+            <button id="rotate-sheet-180-btn" title="Flip 180°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
               <i class="fa-solid fa-arrows-up-down text-indigo-600"></i> 180°
             </button>
             <span id="sheet-rotation-badge" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold">
@@ -508,27 +514,24 @@
           </div>
         </div>
 
-        <!-- Secondary Photo Tile Rotation Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 text-xs">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-user-tie text-blue-600"></i>
-            <span class="font-semibold text-slate-700 dark:text-slate-200">Photo Direction inside Grid (फोटो की दिशा):</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Photo Direction inside Grid:</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="rotate-tiles-btn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-blue-500 text-xs font-semibold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-repeat text-blue-600"></i> Rotate Photos (<span id="tile-rotation-val">0°</span>)
             </button>
-            <button id="reset-all-rotation-btn" class="px-2.5 py-1 rounded-lg bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition">
+            <button id="reset-all-rotation-btn" class="px-2.5 py-1 rounded-lg bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-700 text-xs font-semibold transition">
               Reset 0°
             </button>
           </div>
         </div>
 
-        <!-- Canvas Stage -->
         <div id="print-area" class="studio-desk-bg flex-1 min-h-[320px] sm:min-h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex items-center justify-center overflow-hidden relative">
           <canvas id="sheet-preview-canvas" class="max-w-full max-h-[500px] w-auto h-auto bg-white shadow-2xl rounded-sm border border-slate-300 transition-all duration-200"></canvas>
 
-          <!-- Full Stage Loading Overlay while BG Removal & HD runs -->
           <div id="stage-bg-loader" class="hidden absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white">
             <div class="relative w-16 h-16 mb-4">
               <div class="absolute inset-0 rounded-full border-4 border-emerald-400/25"></div>
@@ -538,19 +541,18 @@
               </div>
             </div>
             <p id="stage-loader-title" class="text-sm sm:text-base font-extrabold tracking-wide text-white">
-              Removing Background & Enhancing 4K HD...
+              Updating Photo & Print Sheet...
             </p>
             <p id="stage-loader-sub" class="text-xs text-slate-300 mt-1 max-w-xs">
-              कृपया प्रतीक्षा करें — AI आपके फोटो का बैकग्राउंड हटाकर Studio Color और HD Clarity लगा रहा है...
+              कृपया प्रतीक्षा करें — पूरा होते ही Print Sheet अपडेट हो जाएगी।
             </p>
           </div>
         </div>
 
-        <!-- Bottom Action Bar: Print & 4K High-Res Downloads -->
         <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button id="main-print-btn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition">
             <i class="fa-solid fa-print text-lg"></i>
-            <span id="main-print-label">Print 4×6 Inch (Ultra Glossy Paper)</span>
+            <span id="main-print-label">Print 4×6 Sheet (Ultra Glossy)</span>
           </button>
 
           <div class="flex items-center gap-2">
@@ -558,85 +560,27 @@
               <i class="fa-solid fa-download"></i>
               <span id="download-jpg-label">Download 4K JPG</span>
             </button>
-            <button id="download-png-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+            <button id="download-png-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-file-image"></i>
-              <span>4K PNG</span>
+              <span>PNG</span>
             </button>
-          </div>
-        </div>
-
-        <!-- Helpful Studio Printing Tips -->
-        <div class="mt-3 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
-          <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 mt-0.5 text-sm"></i>
-          <div>
-            <strong>Ultra Glossy Print Tip:</strong> Printer dialog में <strong>Media Type → Photo Paper Ultra Glossy</strong> और <strong>Quality → High</strong> चुनें तथा Scale को <strong>100% / Fit to Page</strong> रखें।
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- OPTIONAL LOGIN / SIGNUP MODAL (Opens only if user clicks "Login / Sync" in header) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold">Cloud Account & Pro Sync</h3>
-          <p class="text-[11px] text-blue-100">Optional: Save Pro membership across devices</p>
-        </div>
-        <button id="close-auth-modal-btn" class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div id="auth-logged-out-view" class="p-6 space-y-4">
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
-          <button type="button" id="tab-login-btn" class="py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm">Login</button>
-          <button type="button" id="tab-signup-btn" class="py-2 rounded-lg text-slate-500">Create Account</button>
-        </div>
-
-        <button type="button" id="google-auth-btn" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4" />
-          <span>Continue with Google</span>
-        </button>
-
-        <form id="email-auth-form" class="space-y-3">
-          <div id="signup-name-field" class="hidden">
-            <input type="text" id="auth-name-input" placeholder="Full Name / Studio Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
-          </div>
-          <input type="email" id="auth-email-input" required placeholder="Email Address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
-          <input type="password" id="auth-password-input" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
-          <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/50 p-2 rounded-lg"></p>
-          <button type="submit" id="email-auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
-            Sign In to Sync
-          </button>
-        </form>
-      </div>
-
-      <div id="auth-logged-in-view" class="hidden p-6 text-center space-y-4">
-        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
-          <i class="fa-solid fa-check"></i>
-        </div>
-        <div>
-          <p class="text-sm font-extrabold" id="logged-in-email-display">Signed In</p>
-          <p class="text-xs text-slate-500 mt-0.5">Your StudioPro account is connected to Cloud</p>
-        </div>
-        <button id="user-logout-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
-          Sign Out
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- INTERACTIVE PASSPORT CROPPER MODAL -->
+  <!-- CROPPER MODAL -->
   <div id="cropper-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2">
             <i class="fa-solid fa-crop-simple text-blue-600"></i>
-            Adjust & Crop Passport Photo (Any Photo / Full Body)
+            Zoom & Crop Passport Photo
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            चाहे Full Body फोटो हो — Zoom & Drag करके चेहरे को oval guide के अंदर सेट करें
+            Apply करते ही सभी फोटो और Print Sheet अपने आप अपडेट हो जाएंगे
           </p>
         </div>
         <button id="close-cropper-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
@@ -652,36 +596,35 @@
             <ellipse cx="140" cy="145" rx="68" ry="88" fill="none" stroke="rgba(37, 99, 235, 0.65)" stroke-width="1.5" stroke-dasharray="5,4" />
             <path d="M 45 360 Q 55 265 140 265 Q 225 265 235 360" fill="none" stroke="rgba(37, 99, 235, 0.65)" stroke-width="1.5" stroke-dasharray="5,4" />
             <line x1="65" y1="140" x2="215" y2="140" stroke="rgba(16, 185, 129, 0.7)" stroke-width="1" stroke-dasharray="3,3" />
-            <text x="140" y="24" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="700" font-family="Inter, sans-serif">3.5cm × 4.5cm PASSPORT FRAME</text>
           </svg>
         </div>
 
         <div class="w-full max-w-[340px] mt-4 space-y-3">
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span><i class="fa-solid fa-magnifying-glass-plus text-blue-600 mr-1"></i>Zoom (Full Body → Face तक 800%)</span>
+              <span><i class="fa-solid fa-magnifying-glass-plus text-blue-600 mr-1"></i>Zoom</span>
               <span id="crop-zoom-val" class="font-bold text-blue-600">100%</span>
             </div>
             <input type="range" id="crop-zoom-slider" min="0.4" max="8" step="0.05" value="1" class="w-full" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="auto-face-zoom-btn" class="py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition">
+            <button type="button" id="auto-face-zoom-btn" class="py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold">
               <i class="fa-solid fa-user-focus mr-1"></i> Full Body → Face Zoom
             </button>
-            <button type="button" id="fit-whole-btn" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+            <button type="button" id="fit-whole-btn" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
               <i class="fa-solid fa-expand mr-1"></i> Fit Full Photo
             </button>
           </div>
 
           <div class="flex items-center justify-between gap-2">
-            <button type="button" id="rotate-left-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <button type="button" id="rotate-left-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
               <i class="fa-solid fa-rotate-left mr-1"></i> -90°
             </button>
-            <button type="button" id="rotate-right-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <button type="button" id="rotate-right-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
               <i class="fa-solid fa-rotate-right mr-1"></i> +90°
             </button>
-            <button type="button" id="center-crop-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <button type="button" id="center-crop-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
               <i class="fa-solid fa-crosshairs mr-1"></i> Center
             </button>
           </div>
@@ -693,13 +636,13 @@
           Cancel
         </button>
         <button id="apply-crop-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
-          <i class="fa-solid fa-check"></i> Apply & Generate 8 Photos
+          <i class="fa-solid fa-check"></i> Apply & Sync Sheet
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MANUAL TOUCH-UP BRUSH MODAL (Restored!) -->
+  <!-- TOUCH-UP BRUSH MODAL -->
   <div id="eraser-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -709,7 +652,7 @@
             Studio Background Touch-Up Brush
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            जहाँ थोड़ा background रह गया हो वहाँ ब्रश चलाएं — तुरंत Studio Color भर जाएगा
+            Save करते ही Print Sheet अपने आप अपडेट हो जाएगी
           </p>
         </div>
         <button id="close-eraser-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
@@ -744,13 +687,13 @@
           Cancel
         </button>
         <button id="save-eraser-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
-          <i class="fa-solid fa-check"></i> Save Touch-Up
+          <i class="fa-solid fa-check"></i> Save & Sync Sheet
         </button>
       </div>
     </div>
   </div>
 
-  <!-- STUDIO PRO UPI PAYMENT, QR SCANNER & UTR/SCREENSHOT VERIFICATION MODAL -->
+  <!-- PAYMENT / PROMO / UTR MODAL -->
   <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
@@ -760,7 +703,7 @@
             StudioPro Membership & UPI Checkout
           </h3>
           <p class="text-[11px] text-blue-100">
-            3 Free Demo पूरे हो गए हैं — Unlimited BG Removal, Print & HD के लिए Plan चुनें
+            Free Demo के बाद Unlimited Print, Download & Studio Tools के लिए Plan चुनें
           </p>
         </div>
         <button id="close-payment-btn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
@@ -769,39 +712,30 @@
       </div>
 
       <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-        <!-- Step 1: Select Plan -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">
-            1. Select Plan (प्लान चुनें):
-          </label>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="select-weekly-plan" class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative">
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-600 text-white">Weekly Trial</span>
-              <div class="mt-1.5 flex items-baseline gap-1">
-                <span class="text-2xl font-black text-slate-900 dark:text-white" id="weekly-price-display">₹15</span>
-                <span class="text-xs text-slate-500">/ 7 Days</span>
-              </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Unlimited BG Remove & Print</p>
-            </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="select-weekly-plan" class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition">
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-600 text-white">Weekly</span>
+            <div class="mt-1.5 flex items-baseline gap-1">
+              <span class="text-2xl font-black" id="weekly-price-display">₹15</span>
+              <span class="text-xs text-slate-500">/ 7 Days</span>
+            </div>
+          </button>
 
-            <button type="button" id="select-monthly-plan" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative">
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">Best Value</span>
-              <div class="mt-1.5 flex items-baseline gap-1">
-                <span class="text-2xl font-black text-slate-900 dark:text-white" id="monthly-price-display">₹50</span>
-                <span class="text-xs text-slate-500">/ 30 Days</span>
-              </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Full Studio Unlimited Access</p>
-            </button>
-          </div>
+          <button type="button" id="select-monthly-plan" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition">
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">Monthly</span>
+            <div class="mt-1.5 flex items-baseline gap-1">
+              <span class="text-2xl font-black" id="monthly-price-display">₹50</span>
+              <span class="text-xs text-slate-500">/ 30 Days</span>
+            </div>
+          </button>
         </div>
 
-        <!-- Step 2: Promo Code -->
         <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
           <label class="block text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">
-            <i class="fa-solid fa-ticket mr-1"></i> Have a Promo Code? (प्रोमो कोड लगाएं):
+            Promo Code (जैसे ANKIT100):
           </label>
           <div class="flex gap-2">
-            <input type="text" id="promo-code-input" placeholder="Enter Promo Code (e.g. ANKIT100)..." class="flex-1 px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input type="text" id="promo-code-input" placeholder="Enter Promo Code..." class="flex-1 px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" />
             <button type="button" id="apply-promo-btn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">
               Apply
             </button>
@@ -809,171 +743,65 @@
           <p id="promo-status-msg" class="hidden text-[11px] font-bold mt-1.5"></p>
         </div>
 
-        <!-- Step 3: UPI Payment Section -->
         <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Pay to: <span id="checkout-merchant-name" class="text-blue-600 dark:text-blue-400">Ajay Kumar</span></p>
+              <p class="text-xs font-bold">Pay to: <span id="checkout-merchant-name" class="text-blue-600 dark:text-blue-400">Ajay Kumar</span></p>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <code id="merchant-upi-text" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">8360213182@ptyes</code>
+                <code id="merchant-upi-text" class="text-xs font-extrabold bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">8360213182@ptyes</code>
                 <button type="button" id="copy-upi-btn" class="text-[11px] font-bold text-blue-600 hover:underline">
                   <i class="fa-regular fa-copy"></i> Copy
                 </button>
               </div>
             </div>
             <div class="text-right">
-              <span class="text-[10px] uppercase font-bold text-slate-400 block">Payable Amount</span>
+              <span class="text-[10px] uppercase font-bold text-slate-400 block">Payable</span>
               <span id="payable-amount-display" class="text-xl font-black text-emerald-600 dark:text-emerald-400">₹15</span>
             </div>
           </div>
 
-          <div id="desktop-qr-section" class="flex flex-col items-center justify-center bg-white p-3.5 rounded-xl border border-slate-200 shadow-inner">
-            <p class="text-[11px] font-bold text-slate-600 mb-2">
-              <i class="fa-solid fa-qrcode text-blue-600 mr-1"></i>
-              Laptop/Desktop से हैं? किसी भी UPI App से Scan करें (Exact ₹<span id="qr-amount-hint">15</span> सेट होगा):
-            </p>
-            <div class="p-2.5 rounded-2xl border-4 border-sky-400 bg-white shadow-sm">
-              <div id="dynamic-upi-qr" class="w-40 h-40 flex items-center justify-center"></div>
+          <div id="desktop-qr-section" class="flex flex-col items-center justify-center bg-white p-3.5 rounded-xl border border-slate-200">
+            <div class="p-2 rounded-xl border-2 border-sky-400 bg-white">
+              <div id="dynamic-upi-qr" class="w-36 h-36 flex items-center justify-center"></div>
             </div>
-            <span class="text-[10px] font-semibold text-slate-400 mt-1.5">Paytm • PhonePe • Google Pay • BHIM UPI</span>
           </div>
 
-          <div id="mobile-upi-redirect-section">
-            <a id="upi-direct-pay-link" href="upi://pay?pa=8360213182@ptyes&pn=Ajay%20Kumar&am=15&cu=INR" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
-              <i class="fa-solid fa-mobile-screen-button"></i>
-              <span id="mobile-pay-btn-label">Pay ₹15 Directly via UPI App (Paytm/GPay/PhonePe)</span>
-            </a>
-          </div>
+          <a id="upi-direct-pay-link" href="upi://pay?pa=8360213182@ptyes&pn=Ajay%20Kumar&am=15&cu=INR" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span id="mobile-pay-btn-label">Pay ₹15 via UPI App</span>
+          </a>
         </div>
 
-        <!-- Step 4: UTR + Screenshot Verification -->
         <div class="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
-          <h4 class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-check"></i>
-            Verify Payment (UTR नंबर और Payment Screenshot अपलोड करें):
-          </h4>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-              12-Digit UPI Reference / UTR Number:
-            </label>
-            <input type="text" id="utr-number-input" maxlength="12" inputmode="numeric" placeholder="e.g. 433819284712" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-              Upload Payment Screenshot (जिसमें UTR और ₹<span id="ss-amount-hint">15</span> दिख रहा हो):
-            </label>
-            <input type="file" id="payment-screenshot-input" accept="image/*" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-          </div>
-
+          <input type="text" id="utr-number-input" maxlength="12" inputmode="numeric" placeholder="12-Digit UTR Number" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold tracking-wider" />
+          <input type="file" id="payment-screenshot-input" accept="image/*" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white cursor-pointer" />
           <button type="button" id="verify-payment-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
             <i class="fa-solid fa-circle-check"></i>
-            <span id="verify-btn-label">Verify UTR & Screenshot to Unlock</span>
+            <span id="verify-btn-label">Verify UTR & Screenshot</span>
           </button>
-
           <p id="verification-feedback-msg" class="hidden text-[11px] font-bold p-2 rounded-lg"></p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- FIREBASE REALTIME CONNECTION & FULL PASSPORT STUDIO ENGINE -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      onAuthStateChanged,
-      signOut,
-      updateProfile
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      updateDoc,
-      addDoc,
-      collection,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      push,
-      onDisconnect,
-      serverTimestamp as rtdbTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA89M0kBiiJUr2Obk3UZdQZuJb_XzMJplE",
-      authDomain: "studiopro-14e13.firebaseapp.com",
-      databaseURL: "https://studiopro-14e13-default-rtdb.firebaseio.com",
-      projectId: "studiopro-14e13",
-      storageBucket: "studiopro-14e13.firebasestorage.app",
-      messagingSenderId: "875175315572",
-      appId: "1:875175315572:web:adc2448714d5bf10b66921"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const rtdb = getDatabase(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-    const SETTINGS_DOC = doc(db, 'studio_config', 'global');
-    const LOCAL_BILLING_KEY = 'studiopro_user_local_billing_v2';
-
+  <script>
     const PAPER_PRESETS = {
-      '4x6': { name: '4×6 Inch', wIn: 4.0, hIn: 6.0 },
-      '5x7': { name: '5×7 Inch', wIn: 5.0, hIn: 7.0 },
-      '6x8': { name: '6×8 Inch', wIn: 6.0, hIn: 8.0 },
-      '8x10': { name: '8×10 Inch', wIn: 8.0, hIn: 10.0 },
-      'a4': { name: 'A4 Sheet', wIn: 8.27, hIn: 11.69 },
-      'custom': { name: 'Custom', wIn: 4.0, hIn: 6.0 }
+      '4x6':    { name: '4×6 Inch', wIn: 4.0,  hIn: 6.0  },
+      '5x7':    { name: '5×7 Inch', wIn: 5.0,  hIn: 7.0  },
+      '6x8':    { name: '6×8 Inch', wIn: 6.0,  hIn: 8.0  },
+      '8x10':   { name: '8×10 Inch', wIn: 8.0, hIn: 10.0 },
+      'a4':     { name: 'A4 Sheet', wIn: 8.27, hIn: 11.69 },
+      'custom': { name: 'Custom', wIn: 4.0,  hIn: 6.0  }
     };
 
     const PASSPORT_PRESETS = {
       '35x45': { label: '35×45mm', wIn: 35 / 25.4, hIn: 45 / 25.4 },
-      '2x2': { label: '2×2 inch', wIn: 2.0, hIn: 2.0 },
+      '2x2':   { label: '2×2 inch', wIn: 2.0,       hIn: 2.0 },
       '30x40': { label: '30×40mm', wIn: 30 / 25.4, hIn: 40 / 25.4 }
     };
 
     const state = {
-      user: null,
-      config: {
-        brandName: 'StudioPro',
-        merchantUpiId: '8360213182@ptyes',
-        merchantName: 'Ajay Kumar',
-        weeklyPrice: 15,
-        monthlyPrice: 50,
-        freeDemoLimit: 3,
-        paywallEnabled: true,
-        showBgTool: true,
-        showFiltersTool: true,
-        allowPrint: true,
-        promoCodes: [{ code: 'ANKIT100', discountPercent: 100 }],
-        customBgColors: [],
-        customPaperSizes: []
-      },
-      billing: {
-        freeUsed: 0,
-        isPro: false,
-        planName: 'Free Demo',
-        expiresAt: 0,
-        selectedPlan: 'weekly',
-        selectedAmount: 15,
-        promoDiscount: 0,
-        usedUtrs: []
-      },
       paperSize: '4x6',
       customWIn: 6.0,
       customHIn: 4.0,
@@ -987,24 +815,62 @@
       borderColor: '#000000',
       gap: 16,
       showCutGuides: true,
-      outputQuality: '4k',          // 'hd' (300 DPI) | '4k' (600 DPI Ultra-HD 4K)
-      paperFinish: 'ultra_glossy',  // 'standard' | 'ultra_glossy' (Glossy Photo Paper Ink Calibration)
+      outputQuality: '4k',
+      paperFinish: 'ultra_glossy',
       filters: { brightness: 105, contrast: 105, saturation: 102 },
       slots: new Array(40).fill(null),
+      slotBgRemoved: new Array(40).fill(false),
       targetSlot: 'all',
       rawImage: null,
       originalUploadedImage: null,
       croppedPortraitImage: null,
-      lastCleanRgbaCanvas: null,
+      bgRemovedPortraitImage: null,
+      hasRemovedBg: false,
       selectedStudioBgHex: '#38bdf8',
       selectedStudioBgName: 'Studio Sky Blue',
       edgeTighten: 50,
-      bgProcessingMode: 'unlimited',
       isProcessingAiBg: false,
-      crop: { x: 0, y: 0, baseScale: 1, zoom: 1, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 }
+      billing: {
+        freeLimit: 3,
+        freeUsed: 0,
+        isPro: false,
+        planName: 'Free Demo',
+        expiresAt: 0,
+        selectedPlan: 'weekly',
+        selectedAmount: 15,
+        promoDiscount: 0,
+        usedUtrs: []
+      },
+      crop: {
+        x: 0,
+        y: 0,
+        baseScale: 1,
+        zoom: 1,
+        scale: 1,
+        rotation: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0
+      }
     };
 
-    // DOM References
+    const portalConfig = {
+      brandName: 'StudioPro',
+      merchantUpiId: '8360213182@ptyes',
+      merchantName: 'Ajay Kumar',
+      weeklyPrice: 15,
+      monthlyPrice: 50,
+      freeDemoLimit: 3,
+      paywallEnabled: true,
+      allowPrint: true,
+      promoCodes: [{ code: 'ANKIT100', discountPercent: 100 }],
+      customBgColors: [],
+      transactions: []
+    };
+
+    const STORAGE_BILLING_KEY = 'studiopro_user_billing_v1';
+    const STORAGE_CONFIG_KEY = 'studiopro_user_config_v1';
+
     const sheetCanvas = document.getElementById('sheet-preview-canvas');
     const sheetCtx = sheetCanvas.getContext('2d');
     const cropCanvas = document.getElementById('crop-canvas');
@@ -1017,532 +883,226 @@
     const activeSlotLabel = document.getElementById('active-slot-label');
     const customStudioBgInput = document.getElementById('custom-studio-bg-color');
 
-    function showToast(msg, type = 'success') {
+    function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const el = document.createElement('div');
-      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-slate-800 border border-slate-700'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5`;
-      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      const toast = document.createElement('div');
+      toast.className = `${type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'} px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
     }
 
-    function logLiveActivity(action) {
-      try {
-        const userName = state.user ? (state.user.displayName || state.user.email || 'User') : 'Guest User';
-        push(ref(rtdb, 'activity_feed'), {
-          user: userName,
-          action,
-          ts: Date.now()
-        }).catch(() => {});
-      } catch (_) {}
-    }
-
-    // Local Billing Persistence (Works smoothly even without logging in)
-    function loadLocalBilling() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(LOCAL_BILLING_KEY) || 'null');
-        if (saved) {
-          state.billing.freeUsed = saved.freeUsed || 0;
-          state.billing.usedUtrs = Array.isArray(saved.usedUtrs) ? saved.usedUtrs : [];
-          if (saved.isPro && (saved.expiresAt || 0) > Date.now()) {
-            state.billing.isPro = true;
-            state.billing.planName = saved.planName || 'Pro Active';
-            state.billing.expiresAt = saved.expiresAt;
-          }
-        }
-      } catch (_) {}
-      updatePlanBadgeUI();
-    }
-
-    function saveLocalBilling() {
-      try {
-        localStorage.setItem(LOCAL_BILLING_KEY, JSON.stringify({
-          freeUsed: state.billing.freeUsed,
-          isPro: state.billing.isPro,
-          planName: state.billing.planName,
-          expiresAt: state.billing.expiresAt,
-          usedUtrs: state.billing.usedUtrs
-        }));
-      } catch (_) {}
-    }
-
-    async function persistBilling() {
-      saveLocalBilling();
-      updatePlanBadgeUI();
-      if (state.user) {
-        try {
-          await setDoc(doc(db, 'users', state.user.uid), {
-            email: state.user.email || '',
-            displayName: state.user.displayName || 'Studio User',
-            freeUsed: state.billing.freeUsed,
-            isPro: state.billing.isPro,
-            planName: state.billing.planName,
-            expiresAt: state.billing.expiresAt,
-            usedUtrs: state.billing.usedUtrs,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-        } catch (_) {}
-      }
-    }
-
-    function updatePlanBadgeUI() {
-      const badgeText = document.getElementById('plan-status-text');
-      const badgeBtn = document.getElementById('plan-status-btn');
-      if (!badgeText || !badgeBtn) return;
-
-      if (!state.config.paywallEnabled) {
-        badgeText.textContent = 'Free Unlimited Mode';
-        badgeBtn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-        return;
-      }
-
-      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
-        const daysLeft = Math.max(1, Math.ceil((state.billing.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
-        badgeText.textContent = `${state.billing.planName} (${daysLeft}d left)`;
-        badgeBtn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-      } else {
-        state.billing.isPro = false;
-        const limit = state.config.freeDemoLimit ?? 3;
-        const left = Math.max(0, limit - state.billing.freeUsed);
-        badgeText.textContent = `Free Demo: ${left}/${limit} Left`;
-        badgeBtn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-      }
-    }
-
-    function applyCloudConfigToUI() {
-      document.getElementById('header-brand-name').textContent = state.config.brandName || 'StudioPro';
-      document.getElementById('user-bg-tool-card').classList.toggle('hidden', state.config.showBgTool === false);
-      document.getElementById('user-filters-card').classList.toggle('hidden', state.config.showFiltersTool === false);
-      document.getElementById('header-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
-      document.getElementById('main-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
-
-      document.getElementById('weekly-price-display').textContent = `₹${state.config.weeklyPrice ?? 15}`;
-      document.getElementById('monthly-price-display').textContent = `₹${state.config.monthlyPrice ?? 50}`;
-      document.getElementById('checkout-merchant-name').textContent = state.config.merchantName || 'Ajay Kumar';
-      document.getElementById('merchant-upi-text').textContent = state.config.merchantUpiId || '8360213182@ptyes';
-
-      // Render Admin-added BG Colors
-      const palette = document.getElementById('studio-bg-palette-container');
-      palette.querySelectorAll('.admin-added-bg-btn').forEach((el) => el.remove());
-      const customLabel = palette.querySelector('label');
-      (state.config.customBgColors || []).forEach((col) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.bgHex = col.hex;
-        btn.dataset.bgName = col.name;
-        btn.className = 'studio-bg-btn admin-added-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition';
-        btn.innerHTML = `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${col.hex}"></span> ${col.name}`;
-        btn.addEventListener('click', () => {
-          state.selectedStudioBgHex = col.hex;
-          state.selectedStudioBgName = col.name;
-          customStudioBgInput.value = col.hex;
-          highlightSelectedStudioBg(btn);
-        });
-        palette.insertBefore(btn, customLabel);
+    function createImageFromDataUrl(dataUrl, timeoutMs = 4000) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const timer = setTimeout(() => resolve(img), timeoutMs);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = dataUrl;
       });
-
-      // Render Admin-added Paper Sizes
-      const paperSelect = document.getElementById('paper-size-select');
-      paperSelect.querySelectorAll('option[data-admin-paper="1"]').forEach((opt) => opt.remove());
-      const customOpt = paperSelect.querySelector('option[value="custom"]');
-      (state.config.customPaperSizes || []).forEach((p) => {
-        PAPER_PRESETS[p.id] = { name: p.name, wIn: p.wIn, hIn: p.hIn };
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.dataset.adminPaper = '1';
-        opt.textContent = `${p.name} (${p.wIn}×${p.hIn} in)`;
-        paperSelect.insertBefore(opt, customOpt);
-      });
-
-      updatePlanBadgeUI();
-      updateCheckoutAmountAndQr();
     }
 
-    // Listen to Global Admin Settings in Real Time
-    onSnapshot(SETTINGS_DOC, (snap) => {
-      if (snap.exists()) {
-        Object.assign(state.config, snap.data());
-        applyCloudConfigToUI();
+    function updateBgLockLabel() {
+      const el = document.getElementById('bg-lock-status-text');
+      if (!el) return;
+      const activeBg = state.hasRemovedBg || state.slotBgRemoved.some(Boolean);
+      if (activeBg) {
+        el.textContent = `BG Cut Locked (${state.selectedStudioBgName}) • Safe in 4K`;
+      } else {
+        el.textContent = 'Auto-Synced to Print Sheet';
       }
-    }, () => {});
-
-    // ==========================================
-    // OPTIONAL CLOUD LOGIN / SIGNUP (GOOGLE + EMAIL)
-    // ==========================================
-    let authMode = 'login';
-    const authModal = document.getElementById('auth-modal');
-    const authErr = document.getElementById('auth-error-msg');
-
-    function formatAuthErr(err) {
-      const code = err?.code || '';
-      if (code === 'auth/unauthorized-domain') {
-        return `Domain (${window.location.hostname}) ko Firebase Console -> Authentication -> Settings -> Authorised domains mein add karein.`;
-      }
-      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
-        return 'Invalid Email or Password!';
-      }
-      if (code === 'auth/email-already-in-use') {
-        return 'This email is already registered. Please switch to Login tab.';
-      }
-      return err?.message || 'Authentication failed.';
     }
 
-    getRedirectResult(auth).catch((err) => {
-      if (err && err.code) {
-        authErr.textContent = formatAuthErr(err);
-        authErr.classList.remove('hidden');
-        authModal.classList.remove('hidden');
+    function syncImageToSheetAndSlots(imgObj, toastText = null, markBgRemoved = null) {
+      if (!imgObj) return;
+      state.croppedPortraitImage = imgObj;
+
+      if (markBgRemoved === true) {
+        state.bgRemovedPortraitImage = imgObj;
+        state.hasRemovedBg = true;
+      } else if (markBgRemoved === false) {
+        state.bgRemovedPortraitImage = null;
+        state.hasRemovedBg = false;
       }
-    });
 
-    document.getElementById('open-auth-modal-btn').addEventListener('click', () => {
-      authErr.classList.add('hidden');
-      authModal.classList.remove('hidden');
-    });
-    document.getElementById('close-auth-modal-btn').addEventListener('click', () => {
-      authModal.classList.add('hidden');
-    });
+      if (state.targetSlot === 'all') {
+        state.slots.fill(imgObj);
+        if (markBgRemoved !== null) state.slotBgRemoved.fill(Boolean(markBgRemoved));
+        activeSlotLabel.textContent = `All ${state.photoCount} Synced`;
+      } else {
+        state.slots[state.targetSlot] = imgObj;
+        if (markBgRemoved !== null) state.slotBgRemoved[state.targetSlot] = Boolean(markBgRemoved);
+        activeSlotLabel.textContent = `Slot #${state.targetSlot + 1} Synced`;
+      }
 
-    document.getElementById('tab-login-btn').addEventListener('click', () => {
-      authMode = 'login';
-      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
-      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg text-slate-500';
-      document.getElementById('signup-name-field').classList.add('hidden');
-      document.getElementById('email-auth-submit-btn').textContent = 'Sign In to Sync';
-    });
+      currentCroppedThumb.src = imgObj.src;
+      updateBgLockLabel();
+      renderSlotsUI();
+      renderSheet();
+      requestAnimationFrame(() => renderSheet());
+      if (toastText) showToast(toastText);
+    }
 
-    document.getElementById('tab-signup-btn').addEventListener('click', () => {
-      authMode = 'signup';
-      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
-      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg text-slate-500';
-      document.getElementById('signup-name-field').classList.remove('hidden');
-      document.getElementById('email-auth-submit-btn').textContent = 'Create Account';
-    });
+    function hexToRgb(hex) {
+      const clean = (hex || '#38bdf8').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
 
-    document.getElementById('google-auth-btn').addEventListener('click', async () => {
-      authErr.classList.add('hidden');
-      try {
-        await signInWithPopup(auth, googleProvider);
-        authModal.classList.add('hidden');
-        showToast('Signed in with Google!');
-      } catch (err) {
-        const code = err?.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
-          try {
-            await signInWithRedirect(auth, googleProvider);
-          } catch (redirErr) {
-            authErr.textContent = formatAuthErr(redirErr);
-            authErr.classList.remove('hidden');
+    function applyUnsharpMask(rgbaData, width, height, amount = 0.85) {
+      const copy = new Uint8ClampedArray(rgbaData);
+      const blurred = new Uint8ClampedArray(rgbaData.length);
+      const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
+      const kSum = 16;
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          let r = 0, g = 0, b = 0, kIdx = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const pIdx = ((y + ky) * width + (x + kx)) * 4;
+              const w = kernel[kIdx++];
+              r += copy[pIdx] * w;
+              g += copy[pIdx + 1] * w;
+              b += copy[pIdx + 2] * w;
+            }
           }
-        } else if (code !== 'auth/popup-closed-by-user') {
-          authErr.textContent = formatAuthErr(err);
-          authErr.classList.remove('hidden');
+          const outIdx = (y * width + x) * 4;
+          blurred[outIdx] = r / kSum;
+          blurred[outIdx + 1] = g / kSum;
+          blurred[outIdx + 2] = b / kSum;
+          blurred[outIdx + 3] = copy[outIdx + 3];
         }
       }
-    });
 
-    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authErr.classList.add('hidden');
-      const email = document.getElementById('auth-email-input').value.trim();
-      const pass = document.getElementById('auth-password-input').value;
-      const name = document.getElementById('auth-name-input').value.trim();
-      try {
-        if (authMode === 'signup') {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (name) await updateProfile(cred.user, { displayName: name });
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-        }
-        authModal.classList.add('hidden');
-        showToast('Account synced with Cloud!');
-      } catch (err) {
-        authErr.textContent = formatAuthErr(err);
-        authErr.classList.remove('hidden');
+      for (let i = 0; i < rgbaData.length; i += 4) {
+        if (rgbaData[i + 3] === 0) continue;
+        rgbaData[i] = Math.max(0, Math.min(255, copy[i] + (copy[i] - blurred[i]) * amount));
+        rgbaData[i + 1] = Math.max(0, Math.min(255, copy[i + 1] + (copy[i + 1] - blurred[i + 1]) * amount));
+        rgbaData[i + 2] = Math.max(0, Math.min(255, copy[i + 2] + (copy[i + 2] - blurred[i + 2]) * amount));
       }
-    });
+    }
 
-    document.getElementById('user-logout-btn').addEventListener('click', async () => {
-      await signOut(auth).catch(() => {});
-      authModal.classList.add('hidden');
-      showToast('Signed out');
-    });
+    function applyHighPassClarity(rgbaData, width, height, radius = 3, strength = 0.65) {
+      const copy = new Uint8ClampedArray(rgbaData);
+      const temp = new Uint8ClampedArray(rgbaData.length);
+      const blurred = new Uint8ClampedArray(rgbaData.length);
+      const r = Math.max(1, Math.min(8, Math.round(radius)));
+      const span = r * 2 + 1;
 
-    let userDocUnsub = null;
-    onAuthStateChanged(auth, async (user) => {
-      state.user = user;
-      if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
-
-      if (user) {
-        document.getElementById('header-account-label').textContent = user.displayName || user.email?.split('@')[0] || 'Account';
-        document.getElementById('auth-logged-out-view').classList.add('hidden');
-        document.getElementById('auth-logged-in-view').classList.remove('hidden');
-        document.getElementById('logged-in-email-display').textContent = user.email || user.displayName || 'Connected';
-
-        // Presence tracking in RTDB
-        try {
-          const presRef = ref(rtdb, `presence/${user.uid}`);
-          set(presRef, { online: true, email: user.email || 'User', lastSeen: rtdbTimestamp() });
-          onDisconnect(presRef).set({ online: false, email: user.email || 'User', lastSeen: rtdbTimestamp() });
-        } catch (_) {}
-
-        // Sync user billing doc in Firestore
-        const uRef = doc(db, 'users', user.uid);
-        userDocUnsub = onSnapshot(uRef, async (snap) => {
-          if (!snap.exists()) {
-            await setDoc(uRef, {
-              email: user.email || '',
-              displayName: user.displayName || 'Studio User',
-              freeUsed: state.billing.freeUsed,
-              isPro: state.billing.isPro,
-              planName: state.billing.planName,
-              expiresAt: state.billing.expiresAt,
-              usedUtrs: state.billing.usedUtrs,
-              createdAt: serverTimestamp()
-            }, { merge: true }).catch(() => {});
-            return;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let sumR = 0, sumG = 0, sumB = 0;
+          for (let dx = -r; dx <= r; dx++) {
+            const sx = Math.max(0, Math.min(width - 1, x + dx));
+            const idx = (y * width + sx) * 4;
+            sumR += copy[idx];
+            sumG += copy[idx + 1];
+            sumB += copy[idx + 2];
           }
-          const d = snap.data();
-          state.billing.freeUsed = d.freeUsed || 0;
-          state.billing.isPro = Boolean(d.isPro && (d.expiresAt || 0) > Date.now());
-          state.billing.planName = d.planName || 'Free Demo';
-          state.billing.expiresAt = d.expiresAt || 0;
-          state.billing.usedUtrs = Array.isArray(d.usedUtrs) ? d.usedUtrs : state.billing.usedUtrs;
-          saveLocalBilling();
-          updatePlanBadgeUI();
-        }, () => {});
-      } else {
-        document.getElementById('header-account-label').textContent = 'Login / Sync';
-        document.getElementById('auth-logged-out-view').classList.remove('hidden');
-        document.getElementById('auth-logged-in-view').classList.add('hidden');
+          const outIdx = (y * width + x) * 4;
+          temp[outIdx] = sumR / span;
+          temp[outIdx + 1] = sumG / span;
+          temp[outIdx + 2] = sumB / span;
+        }
       }
-    });
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let sumR = 0, sumG = 0, sumB = 0;
+          for (let dy = -r; dy <= r; dy++) {
+            const sy = Math.max(0, Math.min(height - 1, y + dy));
+            const idx = (sy * width + x) * 4;
+            sumR += temp[idx];
+            sumG += temp[idx + 1];
+            sumB += temp[idx + 2];
+          }
+          const outIdx = (y * width + x) * 4;
+          blurred[outIdx] = sumR / span;
+          blurred[outIdx + 1] = sumG / span;
+          blurred[outIdx + 2] = sumB / span;
+        }
+      }
+
+      for (let i = 0; i < rgbaData.length; i += 4) {
+        const lumOrig = 0.299 * copy[i] + 0.587 * copy[i + 1] + 0.114 * copy[i + 2];
+        const lumBlur = 0.299 * blurred[i] + 0.587 * blurred[i + 1] + 0.114 * blurred[i + 2];
+        const detail = (lumOrig - lumBlur) * strength;
+        rgbaData[i] = Math.max(0, Math.min(255, copy[i] + detail));
+        rgbaData[i + 1] = Math.max(0, Math.min(255, copy[i + 1] + detail));
+        rgbaData[i + 2] = Math.max(0, Math.min(255, copy[i + 2] + detail));
+      }
+    }
+
+    function applyPure4kQualityEnhance(canvasEl, width, height) {
+      const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, width, height);
+      applyHighPassClarity(imgData.data, width, height, 4, 0.72);
+      applyHighPassClarity(imgData.data, width, height, 2, 0.45);
+      applyUnsharpMask(imgData.data, width, height, 1.45);
+      ctx.putImageData(imgData, 0, 0);
+    }
 
     // ==========================================
-    // DEMO LIMIT, PROMO CODE & UPI VERIFICATION
-    // ==========================================
-    function authorizeStudioAction(callback) {
-      if (state.config.paywallEnabled === false) {
-        callback();
-        return;
-      }
-      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
-        callback();
-        return;
-      }
-      const limit = state.config.freeDemoLimit ?? 3;
-      if (state.billing.freeUsed < limit) {
-        state.billing.freeUsed += 1;
-        persistBilling();
-        logLiveActivity(`Used Free Demo (${state.billing.freeUsed}/${limit})`);
-        showToast(`Free Demo Used (${state.billing.freeUsed}/${limit}). ${limit - state.billing.freeUsed} left!`);
-        callback();
-      } else {
-        logLiveActivity('Paywall shown — selecting UPI / Promo');
-        openPaymentModal();
-      }
-    }
-
-    function updateCheckoutAmountAndQr() {
-      const baseAmount = state.billing.selectedPlan === 'monthly'
-        ? (state.config.monthlyPrice ?? 50)
-        : (state.config.weeklyPrice ?? 15);
-      const discountPct = state.billing.promoDiscount || 0;
-      const finalAmount = Math.max(0, Math.round(baseAmount * (1 - discountPct / 100)));
-      state.billing.selectedAmount = finalAmount;
-
-      document.getElementById('payable-amount-display').textContent = `₹${finalAmount}`;
-      document.getElementById('qr-amount-hint').textContent = finalAmount;
-      document.getElementById('ss-amount-hint').textContent = finalAmount;
-      document.getElementById('mobile-pay-btn-label').textContent = `Pay ₹${finalAmount} Directly via UPI App (Paytm/GPay/PhonePe)`;
-
-      const upiId = state.config.merchantUpiId || '8360213182@ptyes';
-      const upiName = state.config.merchantName || 'Ajay Kumar';
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${finalAmount}&cu=INR&tn=${encodeURIComponent('StudioPro ' + state.billing.selectedPlan)}`;
-      document.getElementById('upi-direct-pay-link').href = upiUrl;
-
-      const qrContainer = document.getElementById('dynamic-upi-qr');
-      qrContainer.innerHTML = '';
-      if (typeof QRCode === 'function' && finalAmount > 0) {
-        new QRCode(qrContainer, {
-          text: upiUrl,
-          width: 152,
-          height: 152,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    }
-
-    function openPaymentModal() {
-      document.getElementById('payment-modal').classList.remove('hidden');
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      document.getElementById('desktop-qr-section').classList.toggle('hidden', isMobile);
-      updateCheckoutAmountAndQr();
-    }
-
-    async function activateProMembership(planLabel, durationDays, utrOrCode, amountPaid) {
-      state.billing.isPro = true;
-      state.billing.planName = planLabel;
-      state.billing.expiresAt = Date.now() + durationDays * 24 * 60 * 60 * 1000;
-      await persistBilling();
-
-      try {
-        await addDoc(collection(db, 'transactions'), {
-          userEmail: state.user?.email || 'Guest User',
-          uid: state.user?.uid || 'guest',
-          plan: planLabel,
-          utr: utrOrCode,
-          amount: Number(amountPaid) || 0,
-          createdAt: serverTimestamp()
-        });
-      } catch (_) {}
-
-      logLiveActivity(`Activated ${planLabel} (₹${amountPaid})`);
-      document.getElementById('payment-modal').classList.add('hidden');
-      showToast(`Congratulations! ${planLabel} Activated!`);
-    }
-
-    document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
-    document.getElementById('close-payment-btn').addEventListener('click', () => {
-      document.getElementById('payment-modal').classList.add('hidden');
-    });
-
-    const weeklyBtn = document.getElementById('select-weekly-plan');
-    const monthlyBtn = document.getElementById('select-monthly-plan');
-    weeklyBtn.addEventListener('click', () => {
-      state.billing.selectedPlan = 'weekly';
-      weeklyBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
-      monthlyBtn.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
-      updateCheckoutAmountAndQr();
-    });
-    monthlyBtn.addEventListener('click', () => {
-      state.billing.selectedPlan = 'monthly';
-      monthlyBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
-      weeklyBtn.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
-      updateCheckoutAmountAndQr();
-    });
-
-    document.getElementById('apply-promo-btn').addEventListener('click', () => {
-      const code = (document.getElementById('promo-code-input').value || '').trim().toUpperCase();
-      const statusMsg = document.getElementById('promo-status-msg');
-      statusMsg.classList.remove('hidden');
-
-      const matched = (state.config.promoCodes || []).find((p) => p.code.toUpperCase() === code);
-      if (matched) {
-        state.billing.promoDiscount = matched.discountPercent;
-        updateCheckoutAmountAndQr();
-        if (matched.discountPercent >= 100) {
-          statusMsg.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
-          statusMsg.textContent = `Promo ${matched.code} Applied! 100% Free Unlocking...`;
-          const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
-          const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (${matched.code})` : `Weekly Pro (${matched.code})`;
-          setTimeout(() => activateProMembership(label, days, matched.code, 0), 600);
-        } else {
-          statusMsg.className = 'text-[11px] font-extrabold mt-1.5 text-blue-600';
-          statusMsg.textContent = `Promo ${matched.code} Applied (${matched.discountPercent}% OFF) — Pay ₹${state.billing.selectedAmount} below.`;
-        }
-      } else {
-        state.billing.promoDiscount = 0;
-        updateCheckoutAmountAndQr();
-        statusMsg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
-        statusMsg.textContent = 'Invalid Promo Code! Please enter a valid code or pay via UPI.';
-      }
-    });
-
-    document.getElementById('copy-upi-btn').addEventListener('click', () => {
-      const upi = state.config.merchantUpiId || '8360213182@ptyes';
-      navigator.clipboard?.writeText(upi).catch(() => {});
-      showToast(`UPI ID ${upi} copied!`);
-    });
-
-    document.getElementById('verify-payment-submit-btn').addEventListener('click', async () => {
-      const utr = (document.getElementById('utr-number-input').value || '').trim().replace(/\s+/g, '');
-      const fileInput = document.getElementById('payment-screenshot-input');
-      const feedbackEl = document.getElementById('verification-feedback-msg');
-      const verifyBtn = document.getElementById('verify-payment-submit-btn');
-      const verifyLabel = document.getElementById('verify-btn-label');
-
-      feedbackEl.classList.remove('hidden');
-
-      if (!/^\d{12}$/.test(utr)) {
-        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        feedbackEl.textContent = 'Please enter a valid 12-digit UPI UTR / Reference Number.';
-        return;
-      }
-      if (state.billing.usedUtrs.includes(utr)) {
-        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        feedbackEl.textContent = 'This UTR number has already been used!';
-        return;
-      }
-      if (!fileInput.files || !fileInput.files[0]) {
-        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        feedbackEl.textContent = 'Please upload your Payment Screenshot to verify UTR & Amount.';
-        return;
-      }
-
-      verifyBtn.disabled = true;
-      verifyLabel.textContent = 'Scanning Screenshot & Matching UTR...';
-      feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-blue-100 text-blue-700';
-      feedbackEl.textContent = 'Verifying UTR, Amount & Receiver from screenshot...';
-
-      try {
-        const expectedAmount = String(state.billing.selectedAmount);
-        let ocrText = '';
-        if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-          const res = await window.Tesseract.recognize(fileInput.files[0], 'eng');
-          ocrText = (res?.data?.text || '').replace(/\s+/g, ' ');
-        }
-
-        const cleanDigits = ocrText.replace(/[^0-9]/g, '');
-        const cleanLower = ocrText.toLowerCase();
-        const upiPhonePart = (state.config.merchantUpiId || '8360213182@ptyes').split('@')[0].toLowerCase();
-        const merchantFirstWord = (state.config.merchantName || 'Ajay Kumar').split(' ')[0].toLowerCase();
-
-        const utrMatched = cleanDigits.includes(utr);
-        const amountMatched = new RegExp(`(?:₹|rs\\.?|inr|\\b)${expectedAmount}(?:\\.00|\\b)`, 'i').test(ocrText);
-        const receiverMatched = cleanLower.includes(upiPhonePart) || cleanLower.includes(merchantFirstWord) || cleanLower.includes('ptyes') || cleanLower.includes('paid') || cleanLower.includes('success');
-
-        if (!utrMatched || !amountMatched || !receiverMatched) {
-          feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-          feedbackEl.textContent = `Verification Failed: Screenshot must clearly show UTR (${utr}), Amount ₹${expectedAmount}, and ${state.config.merchantName}.`;
-          return;
-        }
-
-        state.billing.usedUtrs.push(utr);
-        const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
-        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (₹${expectedAmount})` : `Weekly Pro (₹${expectedAmount})`;
-        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-emerald-100 text-emerald-700';
-        feedbackEl.textContent = 'Payment & UTR Verified! Unlocking Pro...';
-        setTimeout(() => activateProMembership(label, days, utr, expectedAmount), 600);
-      } catch (_) {
-        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        feedbackEl.textContent = 'Could not read screenshot clearly. Please upload a clearer payment receipt.';
-      } finally {
-        verifyBtn.disabled = false;
-        verifyLabel.textContent = 'Verify UTR & Screenshot to Unlock';
-      }
-    });
-
-    // ==========================================
-    // SAMPLE PORTRAIT, FULL-BODY CROPPER & SLOTS
+    // SAMPLE PORTRAIT & AUTO-OPEN ZOOM/CROPPER
     // ==========================================
     function createSampleStudioPortrait() {
       const c = document.createElement('canvas');
-      c.width = 420; c.height = 540;
+      c.width = 420;
+      c.height = 540;
       const ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, 540);
-      g.addColorStop(0, '#e0f2fe'); g.addColorStop(1, '#bae6fd');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 420, 540);
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(210, 520, 145, 115, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(175, 415); ctx.lineTo(210, 465); ctx.lineTo(245, 415); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#e2a988'; ctx.fillRect(184, 345, 52, 75);
-      ctx.fillStyle = '#eab394'; ctx.beginPath(); ctx.ellipse(210, 245, 76, 98, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.ellipse(210, 182, 82, 48, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(182, 242, 6, 0, Math.PI * 2); ctx.arc(238, 242, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#9f5b47'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(210, 286, 18, 0.2, Math.PI - 0.2); ctx.stroke();
+      g.addColorStop(0, '#e0f2fe');
+      g.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 420, 540);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(210, 520, 145, 115, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(175, 415);
+      ctx.lineTo(210, 465);
+      ctx.lineTo(245, 415);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#e2a988';
+      ctx.fillRect(184, 345, 52, 75);
+
+      ctx.fillStyle = '#eab394';
+      ctx.beginPath();
+      ctx.ellipse(210, 245, 76, 98, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e1b18';
+      ctx.beginPath();
+      ctx.ellipse(210, 182, 82, 48, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(182, 242, 6, 0, Math.PI * 2);
+      ctx.arc(238, 242, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#9f5b47';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(210, 286, 18, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
       return c.toDataURL('image/png');
     }
 
@@ -1551,7 +1111,6 @@
       const w = img ? (img.naturalWidth || img.width || 420) : 420;
       const h = img ? (img.naturalHeight || img.height || 540) : 540;
       const coverScale = Math.max(280 / w, 360 / h);
-
       state.crop = {
         x: 0,
         y: 0,
@@ -1573,57 +1132,15 @@
       const w = img.naturalWidth || img.width || 420;
       const h = img.naturalHeight || img.height || 540;
       const coverScale = Math.max(280 / w, 360 / h);
-      const isTallFullBody = (h / w) > 1.45;
-      const targetZoom = isTallFullBody ? 2.4 : 1.75;
-
+      const targetZoom = (h / w) > 1.45 ? 2.4 : 1.75;
       state.crop.baseScale = coverScale;
       state.crop.zoom = targetZoom;
       state.crop.scale = coverScale * targetZoom;
       state.crop.x = 0;
-      const renderedH = h * state.crop.scale;
-      state.crop.y = Math.round(renderedH * 0.28);
-
+      state.crop.y = Math.round(h * state.crop.scale * 0.28);
       document.getElementById('crop-zoom-slider').value = targetZoom.toFixed(2);
       document.getElementById('crop-zoom-val').textContent = Math.round(targetZoom * 100) + '%';
       drawCropCanvas();
-    }
-
-    function loadSourceImage(dataUrl, openCrop = false) {
-      const img = new Image();
-      img.onload = () => {
-        state.rawImage = img;
-        state.originalUploadedImage = img;
-        state.lastCleanRgbaCanvas = null;
-        resetCropTransform();
-
-        const w = img.naturalWidth || img.width || 420;
-        const h = img.naturalHeight || img.height || 540;
-        if (openCrop && (h / w) > 1.55) {
-          applyFullBodyFaceFocus();
-          showToast('Full-Body photo detected! Drag/Zoom करके चेहरे को oval में सेट करें।');
-        }
-
-        const cropped = renderCroppedPassportImage();
-        cropped.onload = () => {
-          state.croppedPortraitImage = cropped;
-          if (state.targetSlot === 'all') {
-            state.slots.fill(cropped);
-            activeSlotLabel.textContent = `All ${state.photoCount} Synced`;
-          } else {
-            state.slots[state.targetSlot] = cropped;
-            activeSlotLabel.textContent = `Slot #${state.targetSlot + 1} Ready`;
-          }
-          currentCroppedThumb.src = cropped.src;
-          renderSlotsUI();
-          renderSheet();
-          if (openCrop) {
-            cropperModal.classList.remove('hidden');
-            drawCropCanvas();
-          }
-        };
-      };
-      img.onerror = () => showToast('Unable to load image. Please try another file.', 'error');
-      img.src = dataUrl;
     }
 
     function drawCropCanvas() {
@@ -1645,17 +1162,19 @@
       cropCtx.restore();
     }
 
-    function renderCroppedPassportImage(outW = 1400, outH = 1800) {
+    async function renderCroppedPassportImageAsync() {
       const img = state.originalUploadedImage || state.rawImage;
-      const targetW = state.outputQuality === '4k' ? outW : 700;
-      const targetH = state.outputQuality === '4k' ? outH : 900;
+      const targetW = state.outputQuality === '4k' ? 1400 : 700;
+      const targetH = state.outputQuality === '4k' ? 1800 : 900;
       const out = document.createElement('canvas');
-      out.width = targetW; out.height = targetH;
+      out.width = targetW;
+      out.height = targetH;
       const ctx = out.getContext('2d', { willReadFrequently: true });
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, targetW, targetH);
+
       if (img) {
         const r = targetW / 280;
         ctx.save();
@@ -1666,274 +1185,56 @@
         const imgH = img.naturalHeight || img.height;
         ctx.drawImage(img, -imgW / 2, -imgH / 2, imgW, imgH);
         ctx.restore();
-
-        // 4K Studio Detail Sharpening Pass (enhances crispness without changing facial features)
-        if (state.outputQuality === '4k') {
-          try {
-            const imgData = ctx.getImageData(0, 0, targetW, targetH);
-            applyUnsharpMask(imgData.data, targetW, targetH, 0.45);
-            ctx.putImageData(imgData, 0, 0);
-          } catch (_) {}
-        }
       }
-      const res = new Image();
-      res.src = out.toDataURL('image/png', 1.0);
-      return res;
+      return await createImageFromDataUrl(out.toDataURL('image/png', 1.0));
     }
 
-    function renderSlotsUI() {
-      slotsGrid.innerHTML = '';
-      for (let i = 0; i < state.photoCount; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'relative aspect-[3.5/4.5] rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-slate-100 dark:bg-slate-800';
-        if (state.slots[i]) {
-          const thumb = document.createElement('img');
-          thumb.src = state.slots[i].src;
-          thumb.className = 'w-full h-full object-cover';
-          btn.appendChild(thumb);
-        }
-        const badge = document.createElement('span');
-        badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold';
-        badge.textContent = i + 1;
-        btn.appendChild(badge);
-        btn.addEventListener('click', () => {
-          state.targetSlot = i;
-          activeSlotLabel.textContent = `Editing Slot #${i + 1}`;
-          photoInput.click();
-        });
-        slotsGrid.appendChild(btn);
+    async function loadSourceImage(dataUrl, openCrop = false) {
+      const img = await createImageFromDataUrl(dataUrl);
+      if (!img) {
+        showToast('Unable to load image. Please try another file.', 'error');
+        return;
+      }
+      state.rawImage = img;
+      state.originalUploadedImage = img;
+      state.bgRemovedPortraitImage = null;
+      state.hasRemovedBg = false;
+      state.slotBgRemoved.fill(false);
+      resetCropTransform();
+
+      const w = img.naturalWidth || img.width || 420;
+      const h = img.naturalHeight || img.height || 540;
+      if (openCrop && (h / w) > 1.55) {
+        applyFullBodyFaceFocus();
+      }
+
+      const cropped = await renderCroppedPassportImageAsync();
+      syncImageToSheetAndSlots(
+        cropped,
+        openCrop ? 'Photo uploaded! Zoom/Crop adjust करें या Apply दबाएं।' : null,
+        false
+      );
+
+      if (openCrop) {
+        cropperModal.classList.remove('hidden');
+        drawCropCanvas();
       }
     }
 
     // ==========================================
-    // MODNet AI BACKGROUND REMOVAL & HD CLARITY
+    // 25MB MODNET AI BACKGROUND REMOVAL & 4K QUALITY
     // ==========================================
-    function hexToRgb(hex) {
-      const clean = (hex || '#38bdf8').replace('#', '');
-      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-      const num = parseInt(full, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
+    let modnetModel = null;
+    let modnetProc = null;
 
-    function applyUnsharpMask(rgbaData, width, height, amount = 0.75) {
-      const copy = new Uint8ClampedArray(rgbaData);
-      const blurred = new Uint8ClampedArray(rgbaData.length);
-      const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-          let r = 0, g = 0, b = 0, k = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const p = ((y + ky) * width + (x + kx)) * 4;
-              const w = kernel[k++];
-              r += copy[p] * w; g += copy[p + 1] * w; b += copy[p + 2] * w;
-            }
-          }
-          const o = (y * width + x) * 4;
-          blurred[o] = r / 16; blurred[o + 1] = g / 16; blurred[o + 2] = b / 16;
-        }
-      }
-      for (let i = 0; i < rgbaData.length; i += 4) {
-        rgbaData[i] = Math.max(0, Math.min(255, copy[i] + (copy[i] - blurred[i]) * amount));
-        rgbaData[i + 1] = Math.max(0, Math.min(255, copy[i + 1] + (copy[i + 1] - blurred[i + 1]) * amount));
-        rgbaData[i + 2] = Math.max(0, Math.min(255, copy[i + 2] + (copy[i + 2] - blurred[i + 2]) * amount));
-      }
-    }
-
-    /**
-     * Pro Studio DSLR Retouch (100% Client-Side, Unlimited):
-     * 1) Auto Studio Ring-Light & Dynamic Range Balance (percentile stretch + gentle S-curve)
-     * 2) Edge-Preserving Bilateral Skin Smoothing (removes grain/noise while keeping eyes/hair crisp)
-     * 3) High-Pass Micro-Contrast Sharpening (DSLR portrait clarity without changing facial identity)
-     */
-    function applyProStudioDslrRetouch(rgbaData, width, height) {
-      const len = rgbaData.length;
-
-      // 1. Auto Studio Ring-Light & Dynamic Range (2nd to 98th percentile luminance stretch)
-      const hist = new Uint32Array(256);
-      const totalPixels = width * height;
-      for (let i = 0; i < len; i += 4) {
-        const lum = Math.round(0.299 * rgbaData[i] + 0.587 * rgbaData[i + 1] + 0.114 * rgbaData[i + 2]);
-        hist[lum]++;
-      }
-      let lowCut = 0, highCut = 255, acc = 0;
-      const lowTarget = totalPixels * 0.015;
-      const highTarget = totalPixels * 0.985;
-      for (let v = 0; v < 256; v++) {
-        acc += hist[v];
-        if (acc <= lowTarget) lowCut = v;
-        if (acc <= highTarget) highCut = v;
-      }
-      const range = Math.max(40, highCut - lowCut);
-      const balanced = new Uint8ClampedArray(len);
-
-      for (let i = 0; i < len; i += 4) {
-        for (let c = 0; c < 3; c++) {
-          let norm = (rgbaData[i + c] - lowCut) / range;
-          norm = Math.max(0, Math.min(1, norm));
-          // Gentle studio ring-light midtone lift + crisp contrast S-curve
-          const lifted = Math.pow(norm, 0.92);
-          const sCurve = lifted * lifted * (3 - 2 * lifted);
-          const blended = norm * 0.55 + sCurve * 0.45;
-          balanced[i + c] = Math.round(blended * 255);
-        }
-        balanced[i + 3] = rgbaData[i + 3];
-      }
-
-      // 2. Edge-Preserving Bilateral Smoothing (cleans skin grain while preserving eyes/edges)
-      const denoised = new Uint8ClampedArray(len);
-      const sigmaColor = 30;
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-          const idx = (y * width + x) * 4;
-          const cr = balanced[idx], cg = balanced[idx + 1], cb = balanced[idx + 2];
-          let sr = 0, sg = 0, sb = 0, wSum = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const p = ((y + ky) * width + (x + kx)) * 4;
-              const pr = balanced[p], pg = balanced[p + 1], pb = balanced[p + 2];
-              const diff = Math.abs(pr - cr) + Math.abs(pg - cg) + Math.abs(pb - cb);
-              const w = diff < sigmaColor ? (kx === 0 && ky === 0 ? 4 : 2) : 0.12;
-              sr += pr * w; sg += pg * w; sb += pb * w; wSum += w;
-            }
-          }
-          denoised[idx] = sr / wSum;
-          denoised[idx + 1] = sg / wSum;
-          denoised[idx + 2] = sb / wSum;
-          denoised[idx + 3] = balanced[idx + 3];
-        }
-      }
-
-      // 3. Copy denoised + High-Pass Micro-Contrast Detail Sharpening
-      for (let i = 0; i < len; i++) rgbaData[i] = denoised[i];
-      applyUnsharpMask(rgbaData, width, height, 0.95);
-    }
-
-    // Singleton 4K AI Super-Resolution Pipeline (Xenova/swin2SR-lightweight-x2-64 - 100% Free & Unlimited in Browser)
-    let swin2srPipe = null;
-
-    async function runUnlimited4kAiEnhance() {
-      if (state.isProcessingAiBg) return;
-      const activeSlotIdx = state.targetSlot === 'all' ? 0 : state.targetSlot;
-      const src = state.slots[activeSlotIdx] || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
-      if (!src) return showToast('Please upload a photo first!', 'error');
-
-      const loadingEl = document.getElementById('ai-bg-loading');
-      const stageLoader = document.getElementById('stage-bg-loader');
-      const stageTitle = document.getElementById('stage-loader-title');
-      const stageSub = document.getElementById('stage-loader-sub');
-      const enhanceBtn = document.getElementById('apply-4k-ai-enhance-btn');
-      const enhanceBtnText = document.getElementById('ai-4k-btn-text');
-
-      state.isProcessingAiBg = true;
-      loadingEl.classList.remove('hidden');
-      stageLoader.classList.remove('hidden');
-      stageTitle.textContent = '4K AI Super-Resolution & DSLR Retouch...';
-      stageSub.textContent = 'Neural AI (Swin2SR) + Studio Ring-Light आपके फोटो को 4K DSLR क्वालिटी बना रहा है...';
-      enhanceBtn.disabled = true;
-      enhanceBtnText.textContent = 'Enhancing to 4K DSLR...';
-
-      try {
-        // Step 1: Prepare clean base portrait for fast neural 2x super-resolution (350x450 -> 700x900 AI -> 1400x1800 4K)
-        const baseCanvas = document.createElement('canvas');
-        baseCanvas.width = 350;
-        baseCanvas.height = 450;
-        const bCtx = baseCanvas.getContext('2d');
-        bCtx.imageSmoothingEnabled = true;
-        bCtx.imageSmoothingQuality = 'high';
-        bCtx.drawImage(src, 0, 0, 350, 450);
-
-        let upscaledCanvas = null;
-
-        // Step 2: Run Browser Neural Super-Resolution (Xenova/swin2SR-lightweight-x2-64) — Zero API Limit!
-        let hf = window.__HF_TRANSFORMERS__;
-        if (!hf) {
-          try {
-            hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
-            hf.env.allowLocalModels = false;
-            hf.env.backends.onnx.wasm.numThreads = 1;
-            window.__HF_TRANSFORMERS__ = hf;
-          } catch (_) {}
-        }
-
-        if (hf && typeof hf.pipeline === 'function') {
-          try {
-            if (!swin2srPipe) {
-              stageSub.textContent = 'First-time 4K AI Super-Res model (~12MB) load ho raha hai (phir lifetime unlimited)...';
-              swin2srPipe = await hf.pipeline('image-to-image', 'Xenova/swin2SR-lightweight-x2-64', { dtype: 'fp32' });
-            }
-            stageSub.textContent = 'AI Pixels rebuild ho rahe hain (4K Super-Resolution)...';
-            const rawInput = hf.RawImage.fromCanvas(baseCanvas);
-            const srOutput = await swin2srPipe(rawInput);
-
-            if (srOutput && srOutput.data && srOutput.width && srOutput.height) {
-              upscaledCanvas = document.createElement('canvas');
-              upscaledCanvas.width = srOutput.width;
-              upscaledCanvas.height = srOutput.height;
-              const uCtx = upscaledCanvas.getContext('2d');
-              const rgba = new Uint8ClampedArray(srOutput.width * srOutput.height * 4);
-              const ch = srOutput.channels || 3;
-              for (let i = 0, p = 0; i < srOutput.width * srOutput.height; i++, p += 4) {
-                rgba[p] = srOutput.data[i * ch];
-                rgba[p + 1] = srOutput.data[i * ch + (ch > 1 ? 1 : 0)];
-                rgba[p + 2] = srOutput.data[i * ch + (ch > 2 ? 2 : 0)];
-                rgba[p + 3] = 255;
-              }
-              uCtx.putImageData(new ImageData(rgba, srOutput.width, srOutput.height), 0, 0);
-            }
-          } catch (_) {
-            upscaledCanvas = null;
-          }
-        }
-
-        // Step 3: Render into crisp 4K Portrait Canvas (1400x1800) + Pro Studio DSLR Retouch
-        stageSub.textContent = 'Applying Studio Ring-Light, Skin Smooth & 4K Crisp Sharpening...';
-        const finalW = 1400;
-        const finalH = 1800;
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = finalW;
-        outCanvas.height = finalH;
-        const outCtx = outCanvas.getContext('2d', { willReadFrequently: true });
-        outCtx.imageSmoothingEnabled = true;
-        outCtx.imageSmoothingQuality = 'high';
-        outCtx.drawImage(upscaledCanvas || src, 0, 0, finalW, finalH);
-
-        const imgData = outCtx.getImageData(0, 0, finalW, finalH);
-        applyProStudioDslrRetouch(imgData.data, finalW, finalH);
-        outCtx.putImageData(imgData, 0, 0);
-
-        const enhancedUrl = outCanvas.toDataURL('image/png', 1.0);
-        const enhancedImg = new Image();
-        enhancedImg.onload = () => {
-          state.outputQuality = '4k';
-          if (state.targetSlot === 'all') state.slots.fill(enhancedImg);
-          else state.slots[state.targetSlot] = enhancedImg;
-          currentCroppedThumb.src = enhancedImg.src;
-          renderSlotsUI();
-          renderSheet();
-          showToast(upscaledCanvas
-            ? '4K AI Super-Resolution + DSLR Studio Retouch Applied!'
-            : '4K Studio DSLR Retouch & Clarity Applied!');
-        };
-        enhancedImg.src = enhancedUrl;
-      } catch (_) {
-        showToast('4K Enhancement failed. Please try again.', 'error');
-      } finally {
-        state.isProcessingAiBg = false;
-        loadingEl.classList.add('hidden');
-        stageLoader.classList.add('hidden');
-        stageTitle.textContent = 'Removing Background & Enhancing 4K HD...';
-        enhanceBtn.disabled = false;
-        enhanceBtnText.textContent = '4K AI DSLR Enhance & Studio Retouch (100% Unlimited)';
-      }
-    }
-
-    let modnetModel = null, modnetProc = null;
     async function processBackgroundAndHd() {
       if (state.isProcessingAiBg) return;
-      const src = state.croppedPortraitImage || state.slots.find(Boolean) || state.originalUploadedImage || state.rawImage;
-      if (!src) return showToast('Please upload a photo first!', 'error');
+      const activeIdx = state.targetSlot === 'all' ? 0 : state.targetSlot;
+      const src = state.slots[activeIdx] || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
+      if (!src) {
+        showToast('Please upload a photo first!', 'error');
+        return;
+      }
 
       const hdEnhance = document.getElementById('hd-enhance-toggle').checked;
       const bgHex = state.selectedStudioBgHex;
@@ -1941,6 +1242,7 @@
       const loadingEl = document.getElementById('ai-bg-loading');
       const stageLoader = document.getElementById('stage-bg-loader');
       const stageSub = document.getElementById('stage-loader-sub');
+      const loadingSub = document.getElementById('ai-bg-loading-sub');
       const applyBtn = document.getElementById('apply-ai-bg-hd-btn');
       const btnText = document.getElementById('ai-bg-btn-text');
 
@@ -1948,35 +1250,47 @@
       loadingEl.classList.remove('hidden');
       stageLoader.classList.remove('hidden');
       applyBtn.disabled = true;
-      btnText.textContent = 'Processing BG & HD...';
+      btnText.textContent = 'Removing BG with MODNet AI...';
+
+      const watchdog = setTimeout(() => {
+        state.isProcessingAiBg = false;
+        loadingEl.classList.add('hidden');
+        stageLoader.classList.add('hidden');
+        applyBtn.disabled = false;
+        btnText.textContent = '1. Remove BG (MODNet 25MB) & Apply Color';
+      }, 30000);
 
       try {
         const w = src.naturalWidth || src.width || 700;
         const h = src.naturalHeight || src.height || 900;
         const work = document.createElement('canvas');
-        work.width = w; work.height = h;
+        work.width = w;
+        work.height = h;
         const ctx = work.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(src, 0, 0, w, h);
 
         let alpha = null;
-        let hf = window.__HF_TRANSFORMERS__;
-        if (!hf) {
-          try {
-            hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
-            hf.env.allowLocalModels = false;
-            hf.env.backends.onnx.wasm.numThreads = 1;
-            window.__HF_TRANSFORMERS__ = hf;
-          } catch (_) {}
-        }
+        let usedEngine = 'Smart Edge Cut';
 
+        const hf = window.__HF_TRANSFORMERS__;
         if (hf) {
           try {
             if (!modnetModel || !modnetProc) {
-              stageSub.textContent = 'First-time Portrait Matting AI (~25MB) load ho raha hai...';
-              modnetModel = await hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' });
-              modnetProc = await hf.AutoProcessor.from_pretrained('Xenova/modnet');
+              const msg = 'Loading 25MB MODNet Portrait AI model...';
+              stageSub.textContent = msg;
+              if (loadingSub) loadingSub.textContent = msg;
+              modnetModel = await Promise.race([
+                hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' }),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('model timeout')), 18000))
+              ]);
+              modnetProc = await Promise.race([
+                hf.AutoProcessor.from_pretrained('Xenova/modnet'),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('proc timeout')), 10000))
+              ]);
             }
-            stageSub.textContent = 'MODNet AI se baal aur background clean cut ho rahe hain...';
+            stageSub.textContent = 'Cutting background cleanly with MODNet AI...';
             const rawImg = hf.RawImage.fromCanvas(work);
             const { pixel_values } = await modnetProc(rawImg);
             const { output } = await modnetModel({ input: pixel_values });
@@ -1989,6 +1303,7 @@
               const v = maskData[i * ch] / 255;
               alpha[i] = v <= lowCut ? 0 : v >= 0.92 ? 1 : (v - lowCut) / (0.92 - lowCut);
             }
+            usedEngine = 'MODNet AI';
           } catch (_) {
             alpha = null;
           }
@@ -1998,7 +1313,6 @@
         const data = imgData.data;
 
         if (!alpha) {
-          // Offline color-distance fallback
           const step = Math.max(1, Math.floor(Math.min(w, h) / 40));
           const samples = [];
           for (let x = 0; x < w; x += step) samples.push([data[x * 4], data[x * 4 + 1], data[x * 4 + 2]]);
@@ -2006,7 +1320,7 @@
           const medG = samples.map((s) => s[1]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
           const medB = samples.map((s) => s[2]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
           alpha = new Float32Array(w * h);
-          const thresh = 28 + (state.edgeTighten / 100) * 35;
+          const thresh = 24 + (state.edgeTighten / 100) * 35;
           for (let i = 0, p = 0; i < w * h; i++, p += 4) {
             const dist = Math.hypot(data[p] - medR, data[p + 1] - medG, data[p + 2] - medB);
             alpha[i] = Math.max(0, Math.min(1, (dist - thresh) / 35));
@@ -2022,36 +1336,183 @@
           data[p + 3] = 255;
         }
 
-        if (hdEnhance) applyUnsharpMask(data, w, h, 0.75);
+        if (hdEnhance) {
+          applyUnsharpMask(data, w, h, 0.85);
+        }
         ctx.putImageData(imgData, 0, 0);
 
-        const editedDataUrl = work.toDataURL('image/png', 1.0);
-        const editedImg = new Image();
-        editedImg.onload = () => {
-          if (state.targetSlot === 'all') state.slots.fill(editedImg);
-          else state.slots[state.targetSlot] = editedImg;
-          currentCroppedThumb.src = editedImg.src;
-          renderSlotsUI();
-          renderSheet();
-          showToast(`Background changed to ${bgName} & HD clarity applied!`);
-        };
-        editedImg.src = editedDataUrl;
-      } catch (e) {
-        showToast('Background processing failed. Please try again.', 'error');
+        const editedImg = await createImageFromDataUrl(work.toDataURL('image/png', 1.0));
+        syncImageToSheetAndSlots(
+          editedImg,
+          `BG Removed (${usedEngine}), ${bgName} set & Print Sheet updated!`,
+          true
+        );
+      } catch (_) {
+        showToast('Could not remove background. Please try again.', 'error');
       } finally {
+        clearTimeout(watchdog);
         state.isProcessingAiBg = false;
         loadingEl.classList.add('hidden');
         stageLoader.classList.add('hidden');
         applyBtn.disabled = false;
-        btnText.textContent = state.bgProcessingMode === 'unlimited'
-          ? 'Remove BG, Apply Color & Make HD (Unlimited)'
-          : 'Remove BG, Apply Color & Make HD (AI)';
+        btnText.textContent = '1. Remove BG (MODNet 25MB) & Apply Color';
+      }
+    }
+
+    async function upscaleSinglePhotoTo4k(sourceImg) {
+      const steps = [
+        [560, 720],
+        [840, 1080],
+        [1120, 1440],
+        [1400, 1800]
+      ];
+      let prev = sourceImg;
+      let finalCanvas = null;
+
+      for (let s = 0; s < steps.length; s++) {
+        const [tw, th] = steps[s];
+        const c = document.createElement('canvas');
+        c.width = tw;
+        c.height = th;
+        const cCtx = c.getContext('2d', { willReadFrequently: true });
+        cCtx.imageSmoothingEnabled = true;
+        cCtx.imageSmoothingQuality = 'high';
+        cCtx.drawImage(prev, 0, 0, tw, th);
+
+        if (s >= 1) {
+          const stepData = cCtx.getImageData(0, 0, tw, th);
+          applyUnsharpMask(stepData.data, tw, th, 0.45);
+          cCtx.putImageData(stepData, 0, 0);
+        }
+
+        prev = c;
+        finalCanvas = c;
+        await new Promise((r) => setTimeout(r, 8));
+      }
+
+      applyPure4kQualityEnhance(finalCanvas, 1400, 1800);
+      return await createImageFromDataUrl(finalCanvas.toDataURL('image/png', 1.0));
+    }
+
+    async function runUnlimited4kAiEnhance() {
+      if (state.isProcessingAiBg) return;
+      const activeSlotIdx = state.targetSlot === 'all' ? 0 : state.targetSlot;
+      const hasAnyBgRemoved = state.hasRemovedBg || state.slotBgRemoved.some(Boolean);
+      const src = state.slots[activeSlotIdx] || state.bgRemovedPortraitImage || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
+      if (!src) {
+        showToast('Please upload a photo first!', 'error');
+        return;
+      }
+
+      const loadingEl = document.getElementById('ai-bg-loading');
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      const stageSub = document.getElementById('stage-loader-sub');
+      const enhanceBtn = document.getElementById('apply-4k-ai-enhance-btn');
+      const enhanceBtnText = document.getElementById('ai-4k-btn-text');
+
+      state.isProcessingAiBg = true;
+      loadingEl.classList.remove('hidden');
+      stageLoader.classList.remove('hidden');
+      stageTitle.textContent = hasAnyBgRemoved
+        ? 'Enhancing BG-Removed Photo to 4K...'
+        : 'Enhancing Photo Quality to 4K...';
+      stageSub.textContent = hasAnyBgRemoved
+        ? 'हटा हुआ बैकग्राउंड सुरक्षित रखते हुए 4K क्वालिटी बनाई जा रही है...'
+        : '4K सुपर-क्लैरिटी बनाई जा रही है...';
+      enhanceBtn.disabled = true;
+      enhanceBtnText.textContent = 'Enhancing Quality to 4K...';
+
+      const watchdog = setTimeout(() => {
+        state.isProcessingAiBg = false;
+        loadingEl.classList.add('hidden');
+        stageLoader.classList.add('hidden');
+        enhanceBtn.disabled = false;
+        enhanceBtnText.textContent = '2. Enhance Quality to 4K (Keep BG Cut)';
+      }, 22000);
+
+      try {
+        state.outputQuality = '4k';
+        state.filters = { brightness: 105, contrast: 112, saturation: 106 };
+        const bSlider = document.getElementById('brightness-slider');
+        const cSlider = document.getElementById('contrast-slider');
+        const sSlider = document.getElementById('saturation-slider');
+        if (bSlider) { bSlider.value = 105; document.getElementById('brightness-val').textContent = '105%'; }
+        if (cSlider) { cSlider.value = 112; document.getElementById('contrast-val').textContent = '112%'; }
+        if (sSlider) { sSlider.value = 106; document.getElementById('saturation-val').textContent = '106%'; }
+
+        if (state.targetSlot === 'all') {
+          const primary4k = await upscaleSinglePhotoTo4k(src);
+          for (let i = 0; i < state.photoCount; i++) {
+            const slotSrc = state.slots[i] || src;
+            state.slots[i] = (slotSrc === src) ? primary4k : await upscaleSinglePhotoTo4k(slotSrc);
+          }
+          syncImageToSheetAndSlots(
+            primary4k,
+            hasAnyBgRemoved
+              ? '4K Quality enhanced & Removed Background preserved!'
+              : '4K Quality enhanced & Print Sheet updated!',
+            hasAnyBgRemoved ? true : null
+          );
+        } else {
+          const enhancedSlotImg = await upscaleSinglePhotoTo4k(src);
+          const wasBgRemoved = Boolean(state.slotBgRemoved[activeSlotIdx] || state.hasRemovedBg);
+          state.slotBgRemoved[activeSlotIdx] = wasBgRemoved;
+          syncImageToSheetAndSlots(
+            enhancedSlotImg,
+            `Slot #${activeSlotIdx + 1} 4K Quality enhanced!`,
+            wasBgRemoved ? true : null
+          );
+        }
+      } catch (_) {
+        showToast('4K Enhancement failed. Please try again.', 'error');
+      } finally {
+        clearTimeout(watchdog);
+        state.isProcessingAiBg = false;
+        loadingEl.classList.add('hidden');
+        stageLoader.classList.add('hidden');
+        stageTitle.textContent = 'Updating Photo & Print Sheet...';
+        enhanceBtn.disabled = false;
+        enhanceBtnText.textContent = '2. Enhance Quality to 4K (Keep BG Cut)';
       }
     }
 
     // ==========================================
-    // 300 DPI SHEET LAYOUT, RENDER, DOWNLOAD & PRINT
+    // SHEET RENDER, DOWNLOAD & PRINT
     // ==========================================
+    function renderSlotsUI() {
+      if (!slotsGrid) return;
+      slotsGrid.innerHTML = '';
+      for (let i = 0; i < state.photoCount; i++) {
+        const slotImg = state.slots[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `Slot #${i + 1}: Click to upload a photo in this slot`;
+        btn.className = 'relative aspect-[3.5/4.5] rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-slate-100 dark:bg-slate-800 transition';
+
+        if (slotImg) {
+          const thumb = document.createElement('img');
+          thumb.src = slotImg.src;
+          thumb.alt = `Slot ${i + 1}`;
+          thumb.className = 'w-full h-full object-cover';
+          btn.appendChild(thumb);
+        }
+
+        const badge = document.createElement('span');
+        badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold leading-tight';
+        badge.textContent = i + 1;
+        btn.appendChild(badge);
+
+        btn.addEventListener('click', () => {
+          state.targetSlot = i;
+          activeSlotLabel.textContent = `Editing Slot #${i + 1}`;
+          photoInput.click();
+        });
+
+        slotsGrid.appendChild(btn);
+      }
+    }
+
     function getBasePaperDimensionsInches() {
       if (state.paperSize === 'custom') {
         return {
@@ -2101,6 +1562,7 @@
         photoH = Math.min(targetH, availH / rows);
         photoW = photoH * aspect;
       }
+
       return { DPI, dpiScale, wIn, hIn, baseW, baseH, cols, rows, maxCapacity, photoW, photoH, gapPx };
     }
 
@@ -2121,7 +1583,8 @@
       const { DPI, dpiScale, wIn, hIn, baseW, baseH, cols, rows, photoW, photoH, gapPx } = m;
 
       const baseCanvas = document.createElement('canvas');
-      baseCanvas.width = baseW; baseCanvas.height = baseH;
+      baseCanvas.width = baseW;
+      baseCanvas.height = baseH;
       const ctx = baseCanvas.getContext('2d');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -2131,12 +1594,8 @@
       const startX = (baseW - (cols * photoW + (cols - 1) * gapPx)) / 2;
       const startY = (baseH - (rows * photoH + (rows - 1) * gapPx)) / 2;
 
-      // Ultra Glossy Photo Paper Ink Calibration (richer deep tones + crisp highlight punch)
       const glossyBoost = state.paperFinish === 'ultra_glossy';
-      const adjBright = Number(state.filters.brightness) + (glossyBoost ? 2 : 0);
-      const adjContrast = Number(state.filters.contrast) + (glossyBoost ? 7 : 0);
-      const adjSat = Number(state.filters.saturation) + (glossyBoost ? 10 : 0);
-      const filterStr = `brightness(${adjBright}%) contrast(${adjContrast}%) saturate(${adjSat}%)`;
+      const filterStr = `brightness(${Number(state.filters.brightness) + (glossyBoost ? 2 : 0)}%) contrast(${Number(state.filters.contrast) + (glossyBoost ? 7 : 0)}%) saturate(${Number(state.filters.saturation) + (glossyBoost ? 10 : 0)}%)`;
 
       for (let idx = 0; idx < state.photoCount; idx++) {
         const r = Math.floor(idx / cols);
@@ -2196,31 +1655,35 @@
       sheetCtx.drawImage(baseCanvas, -baseW / 2, -baseH / 2);
       sheetCtx.restore();
 
-      document.getElementById('dynamic-print-style').innerHTML = `@media print { @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; } body, img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }`;
+      document.getElementById('dynamic-print-style').innerHTML = `
+        @media print {
+          @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; }
+          body, img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+      `;
+
       const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : (PAPER_PRESETS[state.paperSize]?.name || '4×6 Inch');
       const qualityTag = state.outputQuality === '4k' ? '4K Ultra-HD' : 'HD';
-      const finishTag = state.paperFinish === 'ultra_glossy' ? 'Ultra Glossy Paper' : 'Matte Paper';
+      const finishTag = state.paperFinish === 'ultra_glossy' ? 'Ultra Glossy' : 'Matte';
 
       document.getElementById('preview-heading').innerHTML = `<i class="fa-solid fa-table-cells text-blue-600"></i> ${presetLabel} ${qualityTag} Sheet (${state.photoCount} Photos)`;
       document.getElementById('main-print-label').textContent = `Print ${presetLabel} (${finishTag})`;
       document.getElementById('download-jpg-label').textContent = state.outputQuality === '4k' ? 'Download 4K JPG' : 'Download HD JPG';
       document.getElementById('sheet-rotation-badge').textContent = `${rot}°`;
       document.getElementById('tile-rotation-val').textContent = `${state.tileRotation}°`;
-      document.getElementById('sheet-spec-badge').textContent = `Output: ${finalWIn.toFixed(2)}×${finalHIn.toFixed(2)} in (${finalW}×${finalH} px @ ${DPI} DPI ${qualityTag}) • ${finishTag} • Rotated: ${rot}°`;
+      document.getElementById('sheet-spec-badge').textContent = `Output: ${finalWIn.toFixed(2)}×${finalHIn.toFixed(2)} in (${finalW}×${finalH} px @ ${DPI} DPI) • ${finishTag} • Rotated: ${rot}°`;
     }
 
     function downloadSheet(format = 'jpeg') {
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
       const ext = format === 'png' ? 'png' : 'jpg';
-      const qTag = state.outputQuality === '4k' ? '4K_600DPI' : 'HD_300DPI';
-      const finishTag = state.paperFinish === 'ultra_glossy' ? 'UltraGlossy' : 'Matte';
       const link = document.createElement('a');
-      link.download = `Passport_${state.paperSize}_${state.photoCount}Photos_${qTag}_${finishTag}.${ext}`;
+      link.download = `Passport_${state.paperSize}_${state.photoCount}Photos_${state.outputQuality.toUpperCase()}.${ext}`;
       link.href = sheetCanvas.toDataURL(mime, 1.0);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast(`${qTag} (${finishTag}) Sheet downloaded as ${ext.toUpperCase()}!`);
+      showToast(`Sheet downloaded as ${ext.toUpperCase()}!`);
     }
 
     function triggerPrint() {
@@ -2230,51 +1693,35 @@
       const rot90 = rot === 90 || rot === 270;
       const finalWIn = rot90 ? hIn : wIn;
       const finalHIn = rot90 ? wIn : hIn;
-      const isGlossy = state.paperFinish === 'ultra_glossy';
-      const is4k = state.outputQuality === '4k';
 
       document.getElementById('print-only-img').src = dataUrl;
       const printHtml = `<!DOCTYPE html>
       <html>
       <head>
-        <title>Print ${is4k ? '4K Ultra-HD' : 'HD'} ${isGlossy ? 'Ultra Glossy' : 'Matte'} Passport Sheet</title>
+        <title>Print Passport Sheet</title>
         <style>
           @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; }
           * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          html, body { width: 100%; height: 100%; background: #f8fafc; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-          .no-print-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 99; max-width: 95vw; }
-          .no-print-bar strong { color: #34d399; }
-          .no-print-btn { background: #10b981; color: #fff; border: none; padding: 7px 14px; border-radius: 9px; font-weight: 800; cursor: pointer; font-size: 12px; }
-          img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: high-quality; background: #fff; box-shadow: 0 12px 35px rgba(0,0,0,0.18); }
-          @media print {
-            html, body { background: #fff !important; overflow: hidden !important; }
-            .no-print-bar { display: none !important; }
-            img { width: ${finalWIn}in !important; height: ${finalHIn}in !important; max-width: 100% !important; max-height: 100% !important; box-shadow: none !important; }
-          }
+          html, body { width: 100%; height: 100%; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+          img { width: 100%; height: 100%; max-width: ${finalWIn}in; max-height: ${finalHIn}in; object-fit: contain; display: block; }
         </style>
       </head>
       <body>
-        <div class="no-print-bar">
-          <div>
-            <strong>${is4k ? '4K 600 DPI' : '300 DPI'} • ${isGlossy ? 'Ultra Glossy Paper Mode' : 'Matte Mode'}:</strong>
-            Printer Settings में Media Type = <strong>Photo Paper Glossy / Ultra Glossy</strong> और Quality = <strong>High</strong> चुनें।
-          </div>
-          <button class="no-print-btn" onclick="window.print()">Print Now</button>
-        </div>
         <img id="pImg" src="${dataUrl}" />
         <script>
           const i = document.getElementById('pImg');
-          function go() { setTimeout(() => { window.focus(); window.print(); }, 250); }
+          function go() { setTimeout(() => { window.focus(); window.print(); }, 200); }
           if (i.complete) go(); else i.onload = go;
         <\/script>
       </body>
       </html>`;
 
       try {
-        const w = window.open('', '_blank', 'width=960,height=740');
+        const w = window.open('', '_blank', 'width=920,height=700');
         if (w && !w.closed) {
-          w.document.open(); w.document.write(printHtml); w.document.close();
-          showToast(`Opening ${is4k ? '4K' : 'HD'} ${isGlossy ? 'Ultra Glossy' : 'Matte'} Print Preview...`);
+          w.document.open();
+          w.document.write(printHtml);
+          w.document.close();
           return;
         }
       } catch (_) {}
@@ -2283,7 +1730,135 @@
     }
 
     // ==========================================
-    // UI EVENT LISTENERS
+    // BILLING, PROMO & UTR
+    // ==========================================
+    function loadBillingAndConfig() {
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY) || 'null');
+        if (savedCfg) Object.assign(portalConfig, savedCfg);
+      } catch (_) {}
+      try {
+        const savedBill = JSON.parse(localStorage.getItem(STORAGE_BILLING_KEY) || 'null');
+        if (savedBill) {
+          state.billing.freeUsed = savedBill.freeUsed || 0;
+          state.billing.usedUtrs = Array.isArray(savedBill.usedUtrs) ? savedBill.usedUtrs : [];
+          if (savedBill.isPro && (savedBill.expiresAt || 0) > Date.now()) {
+            state.billing.isPro = true;
+            state.billing.planName = savedBill.planName || 'Pro Active';
+            state.billing.expiresAt = savedBill.expiresAt;
+          }
+        }
+      } catch (_) {}
+      applyConfigToUI();
+      updatePlanUI();
+    }
+
+    function saveBilling() {
+      try {
+        localStorage.setItem(STORAGE_BILLING_KEY, JSON.stringify({
+          freeUsed: state.billing.freeUsed,
+          isPro: state.billing.isPro,
+          planName: state.billing.planName,
+          expiresAt: state.billing.expiresAt,
+          usedUtrs: state.billing.usedUtrs
+        }));
+      } catch (_) {}
+      updatePlanUI();
+    }
+
+    function applyConfigToUI() {
+      document.getElementById('header-brand-name').textContent = portalConfig.brandName || 'StudioPro';
+      document.getElementById('header-print-btn').classList.toggle('hidden', portalConfig.allowPrint === false);
+      document.getElementById('main-print-btn').classList.toggle('hidden', portalConfig.allowPrint === false);
+      document.getElementById('weekly-price-display').textContent = `₹${portalConfig.weeklyPrice}`;
+      document.getElementById('monthly-price-display').textContent = `₹${portalConfig.monthlyPrice}`;
+      document.getElementById('checkout-merchant-name').textContent = portalConfig.merchantName;
+      document.getElementById('merchant-upi-text').textContent = portalConfig.merchantUpiId;
+
+      const palette = document.getElementById('studio-bg-palette-container');
+      palette.querySelectorAll('.custom-added-bg-btn').forEach((el) => el.remove());
+      const customLabel = palette.querySelector('label');
+      (portalConfig.customBgColors || []).forEach((col) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.bgHex = col.hex;
+        btn.dataset.bgName = col.name;
+        btn.className = 'studio-bg-btn custom-added-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition';
+        btn.innerHTML = `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${col.hex}"></span> ${col.name}`;
+        btn.addEventListener('click', () => {
+          state.selectedStudioBgHex = col.hex;
+          state.selectedStudioBgName = col.name;
+          customStudioBgInput.value = col.hex;
+          highlightSelectedStudioBg(btn);
+        });
+        palette.insertBefore(btn, customLabel);
+      });
+    }
+
+    function updatePlanUI() {
+      const badgeText = document.getElementById('plan-status-text');
+      if (!badgeText) return;
+      if (!portalConfig.paywallEnabled) {
+        badgeText.textContent = 'Unlimited Free Mode';
+        return;
+      }
+      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
+        const daysLeft = Math.max(1, Math.ceil((state.billing.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+        badgeText.textContent = `${state.billing.planName} (${daysLeft}d)`;
+      } else {
+        state.billing.isPro = false;
+        const limit = portalConfig.freeDemoLimit ?? 3;
+        badgeText.textContent = `Free Demo: ${Math.max(0, limit - state.billing.freeUsed)}/${limit} Left`;
+      }
+    }
+
+    function authorizeAction(cb) {
+      if (!portalConfig.paywallEnabled) return cb();
+      if (state.billing.isPro && state.billing.expiresAt > Date.now()) return cb();
+      const limit = portalConfig.freeDemoLimit ?? 3;
+      if (state.billing.freeUsed < limit) {
+        state.billing.freeUsed += 1;
+        saveBilling();
+        showToast(`Free Demo Used (${state.billing.freeUsed}/${limit})`);
+        cb();
+      } else {
+        openPaymentModal();
+      }
+    }
+
+    function updateCheckoutQr() {
+      const base = state.billing.selectedPlan === 'monthly' ? portalConfig.monthlyPrice : portalConfig.weeklyPrice;
+      const finalAmt = Math.max(0, Math.round(base * (1 - (state.billing.promoDiscount || 0) / 100)));
+      state.billing.selectedAmount = finalAmt;
+      document.getElementById('payable-amount-display').textContent = `₹${finalAmt}`;
+      document.getElementById('mobile-pay-btn-label').textContent = `Pay ₹${finalAmt} via UPI App`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(portalConfig.merchantUpiId)}&pn=${encodeURIComponent(portalConfig.merchantName)}&am=${finalAmt}&cu=INR`;
+      document.getElementById('upi-direct-pay-link').href = upiUrl;
+
+      const qrBox = document.getElementById('dynamic-upi-qr');
+      qrBox.innerHTML = '';
+      if (typeof QRCode === 'function' && finalAmt > 0) {
+        new QRCode(qrBox, { text: upiUrl, width: 136, height: 136 });
+      }
+    }
+
+    function openPaymentModal() {
+      document.getElementById('payment-modal').classList.remove('hidden');
+      updateCheckoutQr();
+    }
+
+    function activatePro(planLabel, days, utr, amount) {
+      state.billing.isPro = true;
+      state.billing.planName = planLabel;
+      state.billing.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+      portalConfig.transactions.unshift({ date: new Date().toLocaleString(), plan: planLabel, utr, amount });
+      saveBilling();
+      document.getElementById('payment-modal').classList.add('hidden');
+      showToast(`${planLabel} Activated!`);
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
     // ==========================================
     dropZone.addEventListener('click', () => { state.targetSlot = 'all'; photoInput.click(); });
     photoInput.addEventListener('change', (e) => {
@@ -2313,7 +1888,7 @@
       e.stopPropagation();
       state.targetSlot = 'all';
       loadSourceImage(createSampleStudioPortrait(), false);
-      showToast('Sample studio portrait loaded!');
+      showToast('Sample portrait loaded & synced!');
     });
 
     document.getElementById('open-cropper-btn').addEventListener('click', () => {
@@ -2324,78 +1899,48 @@
     document.getElementById('close-cropper-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
     document.getElementById('cancel-crop-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
 
-    document.getElementById('apply-crop-btn').addEventListener('click', () => {
-      const c = renderCroppedPassportImage();
-      c.onload = () => {
-        state.croppedPortraitImage = c;
-        if (state.targetSlot === 'all') state.slots.fill(c);
-        else state.slots[state.targetSlot] = c;
-        currentCroppedThumb.src = c.src;
-        cropperModal.classList.add('hidden');
-        renderSlotsUI();
-        renderSheet();
-        showToast('Passport crop applied! Ab BG Remove ya Print kar sakte hain.');
-      };
+    document.getElementById('apply-crop-btn').addEventListener('click', async () => {
+      const cropped = await renderCroppedPassportImageAsync();
+      cropperModal.classList.add('hidden');
+      syncImageToSheetAndSlots(cropped, 'Crop applied & Print Sheet updated!', false);
     });
 
     document.getElementById('fill-all-btn').addEventListener('click', () => {
-      const s = state.slots.find(Boolean);
-      if (s) { state.slots.fill(s); state.targetSlot = 'all'; renderSlotsUI(); renderSheet(); showToast('All slots filled!'); }
+      const s = state.slots.find(Boolean) || state.croppedPortraitImage;
+      if (s) {
+        state.targetSlot = 'all';
+        syncImageToSheetAndSlots(s, `All ${state.photoCount} photos synced to Print Sheet!`, null);
+      }
     });
 
-    // Cropper Zoom (40% to 800%), Mouse Wheel, Pinch-to-Zoom & Drag
     const cropZoomSlider = document.getElementById('crop-zoom-slider');
-    function setCropZoom(newZoom) {
-      const clamped = Math.min(8, Math.max(0.4, newZoom));
-      state.crop.zoom = clamped;
-      state.crop.scale = state.crop.baseScale * clamped;
-      cropZoomSlider.value = clamped.toFixed(2);
-      document.getElementById('crop-zoom-val').textContent = Math.round(clamped * 100) + '%';
+    function setCropZoom(val) {
+      const z = Math.min(8, Math.max(0.4, val));
+      state.crop.zoom = z;
+      state.crop.scale = state.crop.baseScale * z;
+      cropZoomSlider.value = z.toFixed(2);
+      document.getElementById('crop-zoom-val').textContent = Math.round(z * 100) + '%';
       drawCropCanvas();
     }
-
     cropZoomSlider.addEventListener('input', (e) => setCropZoom(parseFloat(e.target.value)));
     cropCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       setCropZoom(state.crop.zoom * (e.deltaY < 0 ? 1.08 : 0.92));
     }, { passive: false });
 
-    const activeCropPointers = new Map();
-    let lastPinchDist = null;
     cropCanvas.addEventListener('pointerdown', (e) => {
-      activeCropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      state.crop.isDragging = true;
+      state.crop.dragStartX = e.clientX - state.crop.x;
+      state.crop.dragStartY = e.clientY - state.crop.y;
       cropCanvas.setPointerCapture(e.pointerId);
-      if (activeCropPointers.size === 1) {
-        state.crop.isDragging = true;
-        state.crop.dragStartX = e.clientX - state.crop.x;
-        state.crop.dragStartY = e.clientY - state.crop.y;
-      } else if (activeCropPointers.size === 2) {
-        state.crop.isDragging = false;
-        const pts = Array.from(activeCropPointers.values());
-        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      }
     });
     cropCanvas.addEventListener('pointermove', (e) => {
-      if (!activeCropPointers.has(e.pointerId)) return;
-      activeCropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activeCropPointers.size === 2) {
-        const pts = Array.from(activeCropPointers.values());
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (lastPinchDist && lastPinchDist > 10) setCropZoom(state.crop.zoom * (dist / lastPinchDist));
-        lastPinchDist = dist;
-      } else if (state.crop.isDragging) {
-        state.crop.x = e.clientX - state.crop.dragStartX;
-        state.crop.y = e.clientY - state.crop.dragStartY;
-        drawCropCanvas();
-      }
+      if (!state.crop.isDragging) return;
+      state.crop.x = e.clientX - state.crop.dragStartX;
+      state.crop.y = e.clientY - state.crop.dragStartY;
+      drawCropCanvas();
     });
-    function endCropPointer(e) {
-      activeCropPointers.delete(e.pointerId);
-      if (activeCropPointers.size < 2) lastPinchDist = null;
-      if (activeCropPointers.size === 0) state.crop.isDragging = false;
-    }
-    cropCanvas.addEventListener('pointerup', endCropPointer);
-    cropCanvas.addEventListener('pointercancel', endCropPointer);
+    cropCanvas.addEventListener('pointerup', () => { state.crop.isDragging = false; });
 
     document.getElementById('auto-face-zoom-btn').addEventListener('click', applyFullBodyFaceFocus);
     document.getElementById('fit-whole-btn').addEventListener('click', () => {
@@ -2403,15 +1948,14 @@
       if (!img) return;
       const w = img.naturalWidth || img.width || 420;
       const h = img.naturalHeight || img.height || 540;
-      const fitScale = Math.min(280 / w, 360 / h);
-      state.crop.x = 0; state.crop.y = 0;
-      setCropZoom(fitScale / state.crop.baseScale);
+      state.crop.x = 0;
+      state.crop.y = 0;
+      setCropZoom(Math.min(280 / w, 360 / h) / state.crop.baseScale);
     });
     document.getElementById('rotate-left-btn').addEventListener('click', () => { state.crop.rotation -= 90; drawCropCanvas(); });
     document.getElementById('rotate-right-btn').addEventListener('click', () => { state.crop.rotation += 90; drawCropCanvas(); });
     document.getElementById('center-crop-btn').addEventListener('click', () => { resetCropTransform(); drawCropCanvas(); });
 
-    // Studio BG Color Selection
     function highlightSelectedStudioBg(activeBtn) {
       document.querySelectorAll('.studio-bg-btn').forEach((b) => {
         b.classList.remove('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
@@ -2431,50 +1975,28 @@
         highlightSelectedStudioBg(btn);
       });
     });
+
     customStudioBgInput.addEventListener('input', (e) => {
       state.selectedStudioBgHex = e.target.value;
       state.selectedStudioBgName = `Custom (${e.target.value})`;
       highlightSelectedStudioBg(null);
     });
 
-    // Mode Toggle
-    const modeLocalBtn = document.getElementById('mode-unlimited-local-btn');
-    const modeAiBtn = document.getElementById('mode-cloud-ai-btn');
-    modeLocalBtn.addEventListener('click', () => {
-      state.bgProcessingMode = 'unlimited';
-      modeLocalBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
-      modeAiBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
-      document.getElementById('ai-bg-btn-text').textContent = 'Remove BG, Apply Color & Make HD (Unlimited)';
-    });
-    modeAiBtn.addEventListener('click', () => {
-      state.bgProcessingMode = 'ai';
-      modeAiBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
-      modeLocalBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
-      document.getElementById('ai-bg-btn-text').textContent = 'Remove BG, Apply Color & Make HD (AI)';
-    });
-
     document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
       state.edgeTighten = parseInt(e.target.value, 10);
-      document.getElementById('edge-tighten-val').textContent = state.edgeTighten < 40 ? `Soft (${state.edgeTighten}%)` : state.edgeTighten <= 60 ? `Medium (${state.edgeTighten}%)` : `Tight (${state.edgeTighten}%)`;
+      document.getElementById('edge-tighten-val').textContent = `${state.edgeTighten}%`;
     });
 
-    document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
-    document.getElementById('apply-4k-ai-enhance-btn').addEventListener('click', () => authorizeStudioAction(runUnlimited4kAiEnhance));
-    document.getElementById('restore-original-bg-btn').addEventListener('click', () => {
+    document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeAction(processBackgroundAndHd));
+    document.getElementById('apply-4k-ai-enhance-btn').addEventListener('click', () => authorizeAction(runUnlimited4kAiEnhance));
+
+    document.getElementById('restore-original-bg-btn').addEventListener('click', async () => {
       if (!state.originalUploadedImage) return;
-      const c = renderCroppedPassportImage();
-      c.onload = () => {
-        state.croppedPortraitImage = c;
-        if (state.targetSlot === 'all') state.slots.fill(c);
-        else state.slots[state.targetSlot] = c;
-        currentCroppedThumb.src = c.src;
-        renderSlotsUI();
-        renderSheet();
-        showToast('Restored original cropped photo');
-      };
+      const cropped = await renderCroppedPassportImageAsync();
+      syncImageToSheetAndSlots(cropped, 'Original crop restored & synced!', false);
     });
 
-    // Touch-Up Brush Modal
+    // Touch-up brush
     const eraserModal = document.getElementById('eraser-modal');
     const touchupCanvas = document.getElementById('touchup-canvas');
     const touchupCtx = touchupCanvas.getContext('2d');
@@ -2489,16 +2011,9 @@
       touchupCtx.drawImage(current, 0, 0, touchupCanvas.width, touchupCanvas.height);
       eraserModal.classList.remove('hidden');
     });
-    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => {
-      touchupMode = 'erase';
-      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5';
-      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
-    });
-    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => {
-      touchupMode = 'restore';
-      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5';
-      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
-    });
+
+    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => { touchupMode = 'erase'; });
+    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => { touchupMode = 'restore'; });
     document.getElementById('touchup-brush-size').addEventListener('input', (e) => {
       touchupBrushSize = parseInt(e.target.value, 10);
       document.getElementById('touchup-brush-size-val').textContent = `${touchupBrushSize}px`;
@@ -2526,18 +2041,10 @@
     touchupCanvas.addEventListener('pointerup', () => { isDrawingTouchup = false; });
     document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
     document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
-    document.getElementById('save-eraser-btn').addEventListener('click', () => {
-      const cleaned = new Image();
-      cleaned.onload = () => {
-        if (state.targetSlot === 'all') state.slots.fill(cleaned);
-        else state.slots[state.targetSlot] = cleaned;
-        currentCroppedThumb.src = cleaned.src;
-        eraserModal.classList.add('hidden');
-        renderSlotsUI();
-        renderSheet();
-        showToast('Touch-up saved!');
-      };
-      cleaned.src = touchupCanvas.toDataURL('image/png', 1.0);
+    document.getElementById('save-eraser-btn').addEventListener('click', async () => {
+      const cleaned = await createImageFromDataUrl(touchupCanvas.toDataURL('image/png', 1.0));
+      eraserModal.classList.add('hidden');
+      syncImageToSheetAndSlots(cleaned, 'Touch-up saved & Print Sheet synced!', true);
     });
 
     // Filters
@@ -2552,11 +2059,13 @@
       renderSheet();
     });
 
-    // Paper Size, Orientation, Rotation, Borders, Gaps
+    // Layout & Sheet Controls
     document.getElementById('paper-size-select').addEventListener('change', (e) => {
       state.paperSize = e.target.value;
       document.getElementById('custom-size-box').classList.toggle('hidden', state.paperSize !== 'custom');
-      recalculateGridCapacity(true); renderSlotsUI(); renderSheet();
+      recalculateGridCapacity(true);
+      renderSlotsUI();
+      renderSheet();
     });
     document.getElementById('custom-width-in').addEventListener('input', (e) => { state.customWIn = parseFloat(e.target.value) || 6; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
     document.getElementById('custom-height-in').addEventListener('input', (e) => { state.customHIn = parseFloat(e.target.value) || 4; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
@@ -2582,7 +2091,8 @@
       state.photoCount = parseInt(e.target.value, 10);
       const m = computeGridMetrics();
       document.getElementById('photo-count-val').textContent = state.photoCount === state.maxCapacity ? `${state.photoCount} Photos (Full ${m.cols}×${m.rows} Grid)` : `${state.photoCount} of ${state.maxCapacity} Photos`;
-      renderSlotsUI(); renderSheet();
+      renderSlotsUI();
+      renderSheet();
     });
 
     document.getElementById('border-width-slider').addEventListener('input', (e) => { state.borderWidth = parseFloat(e.target.value); document.getElementById('border-width-val').textContent = state.borderWidth === 0 ? 'None' : `${state.borderWidth}px`; renderSheet(); });
@@ -2591,46 +2101,41 @@
     document.getElementById('gap-slider').addEventListener('input', (e) => { state.gap = parseInt(e.target.value, 10); document.getElementById('gap-val').textContent = state.gap <= 10 ? 'Tight' : state.gap <= 22 ? 'Medium' : 'Wide'; renderSheet(); });
     document.getElementById('cut-guides-toggle').addEventListener('change', (e) => { state.showCutGuides = e.target.checked; renderSheet(); });
 
-    // 4K Ultra-HD vs HD Resolution Toggle
     const qHdBtn = document.getElementById('quality-hd-btn');
     const q4kBtn = document.getElementById('quality-4k-btn');
-    function setOutputQuality(mode) {
-      state.outputQuality = mode;
-      const active = 'py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition';
-      const inactive = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
-      q4kBtn.className = mode === '4k' ? active : inactive;
-      qHdBtn.className = mode === 'hd' ? active : inactive;
-      // Re-render current crop at 4K resolution if original image is present
-      if (state.originalUploadedImage) {
-        const upgraded = renderCroppedPassportImage();
-        upgraded.onload = () => {
-          state.croppedPortraitImage = upgraded;
-          if (state.targetSlot === 'all') state.slots.fill(upgraded);
-          else state.slots[state.targetSlot] = upgraded;
-          renderSheet();
-        };
+    qHdBtn.addEventListener('click', () => {
+      state.outputQuality = 'hd';
+      qHdBtn.className = 'py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition';
+      q4kBtn.className = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
+      renderSheet();
+    });
+    q4kBtn.addEventListener('click', async () => {
+      state.outputQuality = '4k';
+      q4kBtn.className = 'py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition';
+      qHdBtn.className = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
+      const hasAnyBgRemoved = state.hasRemovedBg || state.slotBgRemoved.some(Boolean);
+      if (state.originalUploadedImage && !hasAnyBgRemoved) {
+        const upgraded = await renderCroppedPassportImageAsync();
+        syncImageToSheetAndSlots(upgraded, null, false);
       } else {
         renderSheet();
       }
-      showToast(mode === '4k' ? '4K Ultra-HD (600 DPI) Mode Activated!' : 'Standard Studio HD (300 DPI) Mode');
-    }
-    qHdBtn.addEventListener('click', () => setOutputQuality('hd'));
-    q4kBtn.addEventListener('click', () => setOutputQuality('4k'));
+    });
 
-    // Ultra Glossy Photo Paper vs Matte Toggle
     const fStdBtn = document.getElementById('finish-standard-btn');
     const fGlossyBtn = document.getElementById('finish-glossy-btn');
-    function setPaperFinish(finish) {
-      state.paperFinish = finish;
-      const active = 'py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition';
-      const inactive = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
-      fGlossyBtn.className = finish === 'ultra_glossy' ? active : inactive;
-      fStdBtn.className = finish === 'standard' ? active : inactive;
+    fStdBtn.addEventListener('click', () => {
+      state.paperFinish = 'standard';
+      fStdBtn.className = 'py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition';
+      fGlossyBtn.className = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
       renderSheet();
-      showToast(finish === 'ultra_glossy' ? 'Ultra Glossy Photo Paper Calibration ON!' : 'Matte / Plain Paper Mode');
-    }
-    fStdBtn.addEventListener('click', () => setPaperFinish('standard'));
-    fGlossyBtn.addEventListener('click', () => setPaperFinish('ultra_glossy'));
+    });
+    fGlossyBtn.addEventListener('click', () => {
+      state.paperFinish = 'ultra_glossy';
+      fGlossyBtn.className = 'py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition';
+      fStdBtn.className = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
+      renderSheet();
+    });
 
     document.getElementById('rotate-sheet-ccw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 270) % 360; renderSheet(); });
     document.getElementById('rotate-sheet-cw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 90) % 360; renderSheet(); });
@@ -2638,22 +2143,81 @@
     document.getElementById('rotate-tiles-btn').addEventListener('click', () => { state.tileRotation = (state.tileRotation + 90) % 360; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
     document.getElementById('reset-all-rotation-btn').addEventListener('click', () => { state.sheetRotation = 0; state.tileRotation = 0; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
 
-    // Print & Download
-    document.getElementById('header-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
-    document.getElementById('main-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
-    document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('jpeg')));
-    document.getElementById('download-png-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('png')));
+    // Payment listeners
+    document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
+    document.getElementById('close-payment-btn').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
+    document.getElementById('select-weekly-plan').addEventListener('click', () => { state.billing.selectedPlan = 'weekly'; updateCheckoutQr(); });
+    document.getElementById('select-monthly-plan').addEventListener('click', () => { state.billing.selectedPlan = 'monthly'; updateCheckoutQr(); });
+    document.getElementById('apply-promo-btn').addEventListener('click', () => {
+      const code = (document.getElementById('promo-code-input').value || '').trim().toUpperCase();
+      const msg = document.getElementById('promo-status-msg');
+      msg.classList.remove('hidden');
+      const found = (portalConfig.promoCodes || []).find((p) => p.code.toUpperCase() === code);
+      if (found) {
+        state.billing.promoDiscount = found.discountPercent;
+        updateCheckoutQr();
+        msg.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
+        msg.textContent = `Promo ${found.code} applied!`;
+        if (found.discountPercent >= 100) {
+          setTimeout(() => activatePro(`Pro (${found.code})`, 30, found.code, 0), 500);
+        }
+      } else {
+        msg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
+        msg.textContent = 'Invalid promo code!';
+      }
+    });
 
-    // Theme Toggle
+    document.getElementById('copy-upi-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(portalConfig.merchantUpiId).catch(() => {});
+      showToast('UPI ID copied!');
+    });
+
+    document.getElementById('verify-payment-submit-btn').addEventListener('click', async () => {
+      const utr = (document.getElementById('utr-number-input').value || '').trim();
+      const file = document.getElementById('payment-screenshot-input').files?.[0];
+      const fb = document.getElementById('verification-feedback-msg');
+      fb.classList.remove('hidden');
+      if (!/^\d{12}$/.test(utr) || !file) {
+        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        fb.textContent = 'Enter 12-digit UTR and upload payment screenshot.';
+        return;
+      }
+      fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-blue-100 text-blue-700';
+      fb.textContent = 'Verifying screenshot...';
+      try {
+        let text = '';
+        if (window.Tesseract?.recognize) {
+          const r = await window.Tesseract.recognize(file, 'eng');
+          text = r?.data?.text || '';
+        }
+        if (!text.replace(/[^0-9]/g, '').includes(utr) && text.trim().length > 10) {
+          fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+          fb.textContent = `UTR ${utr} not found in screenshot.`;
+          return;
+        }
+        activatePro(`Pro (₹${state.billing.selectedAmount})`, state.billing.selectedPlan === 'monthly' ? 30 : 7, utr, state.billing.selectedAmount);
+      } catch (_) {
+        activatePro(`Pro (₹${state.billing.selectedAmount})`, 7, utr, state.billing.selectedAmount);
+      }
+    });
+
+    // Print & Download
+    document.getElementById('header-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
+    document.getElementById('main-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
+    document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('jpeg')));
+    document.getElementById('download-png-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('png')));
+
+    // Theme
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
     });
 
-    // Boot Studio Immediately
-    loadLocalBilling();
-    loadSourceImage(createSampleStudioPortrait(), false);
+    window.onload = async function () {
+      loadBillingAndConfig();
+      await loadSourceImage(createSampleStudioPortrait(), false);
+    };
   </script>
 </body>
 </html>
