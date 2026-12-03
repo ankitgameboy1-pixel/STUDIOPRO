@@ -1004,17 +1004,17 @@
       document.getElementById('email-auth-submit-btn').textContent = 'Sign In to Sync';
       authErrorMsg.classList.add('hidden');
     });
-
-    document.getElementById('tab-signup-btn').addEventListener('click', () => {
-      isSignupMode = true;
-      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
-      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg text-slate-500';
-      document.getElementById('signup-name-field').classList.remove('hidden');
-      document.getElementById('email-auth-submit-btn').textContent = 'Create Studio Account';
-      authErrorMsg.classList.add('hidden');
+    getRedirectResult(auth).then((res) => {
+      if (res && res.user) {
+        authModal.classList.add('hidden');
+        showToast(`Welcome ${res.user.displayName || res.user.email}!`);
+      }
+    }).catch((err) => {
+      if (err && err.code) {
+        authErrorMsg.textContent = `Google Sign-In Error (${err.code}): ${err.message}`;
+        authErrorMsg.classList.remove('hidden');
+      }
     });
-
-    getRedirectResult(auth).catch(() => {});
 
     document.getElementById('google-auth-btn').addEventListener('click', async () => {
       authErrorMsg.classList.add('hidden');
@@ -1194,6 +1194,37 @@
       }
     }
 
+    // Local backup persistence for guest sessions (synced automatically with Firestore when logged in)
+    const LOCAL_BILLING_CACHE = 'studiopro_user_billing_v2';
+    function saveLocalBilling() {
+      try {
+        localStorage.setItem(LOCAL_BILLING_CACHE, JSON.stringify({
+          freeUsed: state.billing.freeUsed,
+          isPro: state.billing.isPro,
+          planName: state.billing.planName,
+          expiresAt: state.billing.expiresAt,
+          usedUtrs: state.billing.usedUtrs
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalBilling() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(LOCAL_BILLING_CACHE) || 'null');
+        if (!cached) return;
+        state.billing.freeUsed = Math.max(state.billing.freeUsed, cached.freeUsed || 0);
+        if (cached.isPro && cached.expiresAt > Date.now()) {
+          state.billing.isPro = true;
+          state.billing.planName = cached.planName || 'Pro Active';
+          state.billing.expiresAt = cached.expiresAt;
+        }
+        if (Array.isArray(cached.usedUtrs)) {
+          state.billing.usedUtrs = Array.from(new Set([...state.billing.usedUtrs, ...cached.usedUtrs]));
+        }
+        updatePlanBadge();
+      } catch (_) {}
+    }
+
     async function authorizeStudioAction(cb) {
       if (state.config.paywallEnabled === false || (state.billing.isPro && state.billing.expiresAt > Date.now())) {
         cb();
@@ -1202,6 +1233,7 @@
       const limit = state.config.freeDemoLimit ?? 3;
       if (state.billing.freeUsed < limit) {
         state.billing.freeUsed += 1;
+        saveLocalBilling();
         updatePlanBadge();
         if (state.user) {
           updateDoc(doc(db, 'users', state.user.uid), { freeUsed: state.billing.freeUsed }).catch(() => {});
@@ -1277,6 +1309,7 @@
       state.billing.planName = planLabel;
       state.billing.expiresAt = expiresAt;
       if (utr) state.billing.usedUtrs.push(utr);
+      saveLocalBilling();
       updatePlanBadge();
 
       if (state.user) {
@@ -2175,6 +2208,7 @@
     });
 
     window.onload = () => {
+      loadLocalBilling();
       loadSourceImage(createSampleStudioPortrait(), false);
     };
   </script>
