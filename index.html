@@ -135,6 +135,11 @@
 
       <!-- Header Quick Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
+        <button id="user-auth-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-user-check text-blue-600 dark:text-blue-400"></i>
+          <span id="user-auth-btn-text">Login / Sync</span>
+        </button>
+
         <button id="plan-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/60 text-xs font-extrabold flex items-center gap-1.5 transition">
           <i class="fa-solid fa-crown text-amber-500"></i>
           <span id="plan-status-text">Free Demo: 3/3 Left</span>
@@ -570,6 +575,58 @@
     </section>
   </main>
 
+  <!-- USER ACCOUNT / FIREBASE LOGIN MODAL -->
+  <div id="user-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            StudioPro Cloud Sync (Firebase)
+          </h3>
+          <p class="text-[11px] text-blue-100">Login करें ताकि आपका Pro Plan और Demo Usage हर डिवाइस पर सिंक रहे</p>
+        </div>
+        <button id="close-user-auth-btn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="logged-in-profile-box" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-3">
+          <div class="text-xs">
+            <p id="profile-name-display" class="font-extrabold text-emerald-900 dark:text-emerald-200">Studio User</p>
+            <p id="profile-email-display" class="text-[11px] text-emerald-700 dark:text-emerald-400"></p>
+          </div>
+          <button type="button" id="firebase-logout-btn" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+            Logout
+          </button>
+        </div>
+
+        <button type="button" id="firebase-google-btn" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 border border-slate-300 dark:border-slate-700 text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm transition">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4" />
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-2 text-[10px] font-bold uppercase text-slate-400">
+          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+          <span>OR Email Login / Signup</span>
+          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+        </div>
+
+        <form id="firebase-email-form" class="space-y-2.5">
+          <input type="email" id="auth-email-input" required placeholder="Email address" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+          <input type="password" id="auth-password-input" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="submit" id="auth-signin-btn" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Login</button>
+            <button type="button" id="auth-signup-btn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Create Account</button>
+          </div>
+        </form>
+
+        <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/50 p-2.5 rounded-xl"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- CROPPER MODAL -->
   <div id="cropper-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
@@ -785,6 +842,248 @@
     </div>
   </div>
 
+  <!-- FIREBASE INTEGRATION MODULE (Auth, Firestore Sync with Admin Panel & Realtime DB) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      onSnapshot,
+      collection,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onDisconnect
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA89M0kBiiJUr2Obk3UZdQZuJb_XzMJplE",
+      authDomain: "studiopro-14e13.firebaseapp.com",
+      databaseURL: "https://studiopro-14e13-default-rtdb.firebaseio.com",
+      projectId: "studiopro-14e13",
+      storageBucket: "studiopro-14e13.firebasestorage.app",
+      messagingSenderId: "875175315572",
+      appId: "1:875175315572:web:adc2448714d5bf10b66921"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const SETTINGS_DOC = doc(db, 'studio_config', 'global');
+    let currentUser = null;
+    let userDocUnsub = null;
+
+    function logLiveActivity(actionText) {
+      try {
+        const who = currentUser?.email || currentUser?.displayName || 'Guest User';
+        push(ref(rtdb, 'activity_feed'), {
+          user: who,
+          action: actionText,
+          ts: Date.now()
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function setupPresence(user) {
+      try {
+        const id = user ? user.uid : 'guest_' + (localStorage.getItem('studiopro_guest_id') || (() => {
+          const gid = Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('studiopro_guest_id', gid);
+          return gid;
+        })());
+        const presRef = ref(rtdb, `presence/${id}`);
+        set(presRef, {
+          online: true,
+          email: user?.email || 'Guest',
+          lastSeen: Date.now()
+        }).catch(() => {});
+        onDisconnect(presRef).set({ online: false, lastSeen: Date.now() }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function syncUserDocToFirestore(user) {
+      if (!user) return;
+      const uRef = doc(db, 'users', user.uid);
+      const st = window.StudioApp?.state;
+      if (!st) return;
+
+      try {
+        await setDoc(uRef, {
+          email: user.email || '',
+          displayName: user.displayName || user.email?.split('@')[0] || 'Studio User',
+          freeUsed: st.billing.freeUsed || 0,
+          isPro: Boolean(st.billing.isPro),
+          planName: st.billing.planName || 'Free Demo',
+          expiresAt: st.billing.expiresAt || 0,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+
+      if (userDocUnsub) userDocUnsub();
+      userDocUnsub = onSnapshot(uRef, (snap) => {
+        if (!snap.exists() || !window.StudioApp) return;
+        const data = snap.data();
+        const bill = window.StudioApp.state.billing;
+        bill.freeUsed = Math.max(bill.freeUsed || 0, Number(data.freeUsed) || 0);
+        if (data.isPro && (Number(data.expiresAt) || 0) > Date.now()) {
+          bill.isPro = true;
+          bill.planName = data.planName || 'Pro Active';
+          bill.expiresAt = Number(data.expiresAt);
+        } else if (data.isPro === false && !data.expiresAt) {
+          bill.isPro = false;
+          bill.freeUsed = Number(data.freeUsed) || 0;
+          bill.planName = 'Free Demo';
+        }
+        window.StudioApp.saveBilling();
+        window.StudioApp.updatePlanUI();
+      }, () => {});
+    }
+
+    // Listen to global config pushed from Admin Panel
+    onSnapshot(SETTINGS_DOC, (snap) => {
+      if (!snap.exists() || !window.StudioApp) return;
+      const cfg = snap.data();
+      Object.assign(window.StudioApp.portalConfig, cfg);
+      window.StudioApp.applyConfigToUI();
+      window.StudioApp.updatePlanUI();
+      if (window.StudioApp.state.billing.selectedAmount !== undefined) {
+        window.StudioApp.updateCheckoutQr();
+      }
+    }, () => {});
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const btnText = document.getElementById('user-auth-btn-text');
+      const subtitle = document.getElementById('user-profile-subtitle');
+      const profBox = document.getElementById('logged-in-profile-box');
+
+      if (user) {
+        btnText.textContent = user.displayName || user.email?.split('@')[0] || 'Account';
+        if (subtitle) subtitle.textContent = `Cloud Synced: ${user.email || 'User'} • Print Sheet Auto-Updates`;
+        if (profBox) {
+          profBox.classList.remove('hidden');
+          document.getElementById('profile-name-display').textContent = user.displayName || 'Studio User';
+          document.getElementById('profile-email-display').textContent = user.email || '';
+        }
+        await syncUserDocToFirestore(user);
+      } else {
+        btnText.textContent = 'Login / Sync';
+        if (profBox) profBox.classList.add('hidden');
+        if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
+      }
+      setupPresence(user);
+    });
+
+    window.StudioFirebase = {
+      logLiveActivity,
+      recordProActivation: async (planLabel, days, utr, amount) => {
+        if (currentUser) {
+          try {
+            await updateDoc(doc(db, 'users', currentUser.uid), {
+              isPro: true,
+              planName: planLabel,
+              expiresAt: Date.now() + days * 24 * 60 * 60 * 1000,
+              updatedAt: serverTimestamp()
+            });
+          } catch (_) {}
+        }
+        try {
+          await addDoc(collection(db, 'transactions'), {
+            uid: currentUser?.uid || 'guest',
+            userEmail: currentUser?.email || 'Guest User',
+            plan: planLabel,
+            utr: utr || '',
+            amount: Number(amount) || 0,
+            createdAt: serverTimestamp()
+          });
+        } catch (_) {}
+        logLiveActivity(`Activated ${planLabel} (UTR: ${utr || 'PROMO'})`);
+      }
+    };
+
+    // Auth Modal Controls
+    const authModal = document.getElementById('user-auth-modal');
+    const authErr = document.getElementById('auth-error-msg');
+    document.getElementById('user-auth-btn').addEventListener('click', () => {
+      authErr.classList.add('hidden');
+      authModal.classList.remove('hidden');
+    });
+    document.getElementById('close-user-auth-btn').addEventListener('click', () => authModal.classList.add('hidden'));
+
+    document.getElementById('firebase-google-btn').addEventListener('click', async () => {
+      authErr.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+        authModal.classList.add('hidden');
+        window.StudioApp?.showToast('Logged in with Google & synced!');
+      } catch (err) {
+        authErr.textContent = err?.message || 'Google login failed';
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('firebase-email-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authErr.classList.add('hidden');
+      const email = document.getElementById('auth-email-input').value.trim();
+      const pass = document.getElementById('auth-password-input').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        authModal.classList.add('hidden');
+        window.StudioApp?.showToast('Logged in!');
+      } catch (err) {
+        authErr.textContent = err?.message || 'Login failed';
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('auth-signup-btn').addEventListener('click', async () => {
+      authErr.classList.add('hidden');
+      const email = document.getElementById('auth-email-input').value.trim();
+      const pass = document.getElementById('auth-password-input').value;
+      if (!email || pass.length < 6) {
+        authErr.textContent = 'Enter valid email and password (min 6 chars).';
+        authErr.classList.remove('hidden');
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        authModal.classList.add('hidden');
+        window.StudioApp?.showToast('Account created & synced!');
+      } catch (err) {
+        authErr.textContent = err?.message || 'Signup failed';
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('firebase-logout-btn').addEventListener('click', async () => {
+      await signOut(auth).catch(() => {});
+      authModal.classList.add('hidden');
+      window.StudioApp?.showToast('Logged out');
+    });
+  </script>
+
+  <!-- MAIN STUDIO SCRIPT -->
   <script>
     const PAPER_PRESETS = {
       '4x6':    { name: '4×6 Inch', wIn: 4.0,  hIn: 6.0  },
@@ -862,9 +1161,12 @@
       monthlyPrice: 50,
       freeDemoLimit: 3,
       paywallEnabled: true,
+      showBgTool: true,
+      showFiltersTool: true,
       allowPrint: true,
       promoCodes: [{ code: 'ANKIT100', discountPercent: 100 }],
       customBgColors: [],
+      customPaperSizes: [],
       transactions: []
     };
 
@@ -1051,9 +1353,6 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // ==========================================
-    // SAMPLE PORTRAIT & AUTO-OPEN ZOOM/CROPPER
-    // ==========================================
     function createSampleStudioPortrait() {
       const c = document.createElement('canvas');
       c.width = 420;
@@ -1221,9 +1520,6 @@
       }
     }
 
-    // ==========================================
-    // 25MB MODNET AI BACKGROUND REMOVAL & 4K QUALITY
-    // ==========================================
     let modnetModel = null;
     let modnetProc = null;
 
@@ -1347,6 +1643,7 @@
           `BG Removed (${usedEngine}), ${bgName} set & Print Sheet updated!`,
           true
         );
+        window.StudioFirebase?.logLiveActivity(`Removed BG (${bgName}) via ${usedEngine}`);
       } catch (_) {
         showToast('Could not remove background. Please try again.', 'error');
       } finally {
@@ -1464,6 +1761,7 @@
             wasBgRemoved ? true : null
           );
         }
+        window.StudioFirebase?.logLiveActivity('Enhanced photo quality to 4K');
       } catch (_) {
         showToast('4K Enhancement failed. Please try again.', 'error');
       } finally {
@@ -1477,9 +1775,6 @@
       }
     }
 
-    // ==========================================
-    // SHEET RENDER, DOWNLOAD & PRINT
-    // ==========================================
     function renderSlotsUI() {
       if (!slotsGrid) return;
       slotsGrid.innerHTML = '';
@@ -1519,6 +1814,12 @@
           wIn: Math.max(2, Math.min(24, parseFloat(state.customWIn) || 6)),
           hIn: Math.max(2, Math.min(24, parseFloat(state.customHIn) || 4))
         };
+      }
+      const customMatch = (portalConfig.customPaperSizes || []).find((p) => p.id === state.paperSize);
+      if (customMatch) {
+        const shortS = Math.min(customMatch.wIn, customMatch.hIn);
+        const longS = Math.max(customMatch.wIn, customMatch.hIn);
+        return state.orientation === 'landscape' ? { wIn: longS, hIn: shortS } : { wIn: shortS, hIn: longS };
       }
       const preset = PAPER_PRESETS[state.paperSize] || PAPER_PRESETS['4x6'];
       const shortS = Math.min(preset.wIn, preset.hIn);
@@ -1662,7 +1963,12 @@
         }
       `;
 
-      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : (PAPER_PRESETS[state.paperSize]?.name || '4×6 Inch');
+      const customMatch = (portalConfig.customPaperSizes || []).find((p) => p.id === state.paperSize);
+      const presetLabel = state.paperSize === 'custom'
+        ? `${finalWIn}×${finalHIn} Inch`
+        : customMatch
+          ? customMatch.name
+          : (PAPER_PRESETS[state.paperSize]?.name || '4×6 Inch');
       const qualityTag = state.outputQuality === '4k' ? '4K Ultra-HD' : 'HD';
       const finishTag = state.paperFinish === 'ultra_glossy' ? 'Ultra Glossy' : 'Matte';
 
@@ -1684,6 +1990,7 @@
       link.click();
       document.body.removeChild(link);
       showToast(`Sheet downloaded as ${ext.toUpperCase()}!`);
+      window.StudioFirebase?.logLiveActivity(`Downloaded ${ext.toUpperCase()} sheet (${state.photoCount} photos)`);
     }
 
     function triggerPrint() {
@@ -1722,16 +2029,15 @@
           w.document.open();
           w.document.write(printHtml);
           w.document.close();
+          window.StudioFirebase?.logLiveActivity(`Printed ${state.paperSize} sheet (${state.photoCount} photos)`);
           return;
         }
       } catch (_) {}
 
       window.print();
+      window.StudioFirebase?.logLiveActivity(`Printed ${state.paperSize} sheet (${state.photoCount} photos)`);
     }
 
-    // ==========================================
-    // BILLING, PROMO & UTR
-    // ==========================================
     function loadBillingAndConfig() {
       try {
         const savedCfg = JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY) || 'null');
@@ -1768,6 +2074,8 @@
 
     function applyConfigToUI() {
       document.getElementById('header-brand-name').textContent = portalConfig.brandName || 'StudioPro';
+      document.getElementById('user-bg-tool-card')?.classList.toggle('hidden', portalConfig.showBgTool === false);
+      document.getElementById('user-filters-card')?.classList.toggle('hidden', portalConfig.showFiltersTool === false);
       document.getElementById('header-print-btn').classList.toggle('hidden', portalConfig.allowPrint === false);
       document.getElementById('main-print-btn').classList.toggle('hidden', portalConfig.allowPrint === false);
       document.getElementById('weekly-price-display').textContent = `₹${portalConfig.weeklyPrice}`;
@@ -1792,6 +2100,17 @@
           highlightSelectedStudioBg(btn);
         });
         palette.insertBefore(btn, customLabel);
+      });
+
+      const paperSelect = document.getElementById('paper-size-select');
+      paperSelect.querySelectorAll('.admin-added-paper-opt').forEach((el) => el.remove());
+      const customOpt = paperSelect.querySelector('option[value="custom"]');
+      (portalConfig.customPaperSizes || []).forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.className = 'admin-added-paper-opt';
+        opt.textContent = `${p.name} (${p.wIn}×${p.hIn}")`;
+        paperSelect.insertBefore(opt, customOpt);
       });
     }
 
@@ -1853,13 +2172,11 @@
       state.billing.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
       portalConfig.transactions.unshift({ date: new Date().toLocaleString(), plan: planLabel, utr, amount });
       saveBilling();
+      window.StudioFirebase?.recordProActivation(planLabel, days, utr, amount);
       document.getElementById('payment-modal').classList.add('hidden');
       showToast(`${planLabel} Activated!`);
     }
 
-    // ==========================================
-    // EVENT LISTENERS
-    // ==========================================
     dropZone.addEventListener('click', () => { state.targetSlot = 'all'; photoInput.click(); });
     photoInput.addEventListener('change', (e) => {
       const f = e.target.files[0];
@@ -1996,7 +2313,6 @@
       syncImageToSheetAndSlots(cropped, 'Original crop restored & synced!', false);
     });
 
-    // Touch-up brush
     const eraserModal = document.getElementById('eraser-modal');
     const touchupCanvas = document.getElementById('touchup-canvas');
     const touchupCtx = touchupCanvas.getContext('2d');
@@ -2047,7 +2363,6 @@
       syncImageToSheetAndSlots(cleaned, 'Touch-up saved & Print Sheet synced!', true);
     });
 
-    // Filters
     document.getElementById('brightness-slider').addEventListener('input', (e) => { state.filters.brightness = e.target.value; document.getElementById('brightness-val').textContent = e.target.value + '%'; renderSheet(); });
     document.getElementById('contrast-slider').addEventListener('input', (e) => { state.filters.contrast = e.target.value; document.getElementById('contrast-val').textContent = e.target.value + '%'; renderSheet(); });
     document.getElementById('saturation-slider').addEventListener('input', (e) => { state.filters.saturation = e.target.value; document.getElementById('saturation-val').textContent = e.target.value + '%'; renderSheet(); });
@@ -2059,7 +2374,6 @@
       renderSheet();
     });
 
-    // Layout & Sheet Controls
     document.getElementById('paper-size-select').addEventListener('change', (e) => {
       state.paperSize = e.target.value;
       document.getElementById('custom-size-box').classList.toggle('hidden', state.paperSize !== 'custom');
@@ -2143,7 +2457,6 @@
     document.getElementById('rotate-tiles-btn').addEventListener('click', () => { state.tileRotation = (state.tileRotation + 90) % 360; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
     document.getElementById('reset-all-rotation-btn').addEventListener('click', () => { state.sheetRotation = 0; state.tileRotation = 0; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
 
-    // Payment listeners
     document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
     document.getElementById('close-payment-btn').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
     document.getElementById('select-weekly-plan').addEventListener('click', () => { state.billing.selectedPlan = 'weekly'; updateCheckoutQr(); });
@@ -2201,18 +2514,26 @@
       }
     });
 
-    // Print & Download
     document.getElementById('header-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
     document.getElementById('main-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
     document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('jpeg')));
     document.getElementById('download-png-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('png')));
 
-    // Theme
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
     });
+
+    window.StudioApp = {
+      state,
+      portalConfig,
+      saveBilling,
+      applyConfigToUI,
+      updatePlanUI,
+      updateCheckoutQr,
+      showToast
+    };
 
     window.onload = async function () {
       loadBillingAndConfig();
