@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioPro Passport Maker | 4x6 Sheet (8 Photos)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for clean UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js for Dynamic Exact-Amount UPI QR on Desktop/Laptop -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Tesseract.js for Payment Screenshot OCR Verification -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- HuggingFace Transformers.js (Xenova/modnet Portrait Matting AI - 100% Free & Unlimited in Browser) -->
+  <script type="module">
+    import { env, AutoModel, AutoProcessor, RawImage } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js';
+    env.allowLocalModels = false;
+    env.backends.onnx.wasm.numThreads = 1;
+    window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage };
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; background: #cbd5e1; border-radius: 999px; outline: none; }
+    .dark input[type="range"] { background: #334155; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; cursor: pointer; border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform 0.15s ease; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .studio-desk-bg { background-color: #e2e8f0; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px; }
+    .dark .studio-desk-bg { background-color: #0f172a; background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 16px 16px; }
+    @media print {
+      body > *:not(#print-only-container) { display: none !important; }
+      #print-only-container { display: flex !important; position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; padding: 0 !important; align-items: center !important; justify-content: center !important; background: #ffffff !important; z-index: 999999 !important; }
+      #print-only-img { max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto !important; object-fit: contain !important; display: block !important; }
+    }
+  </style>
+  <style id="dynamic-print-style">
+    @media print { @page { size: 6in 4in; margin: 0; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Dedicated Isolated Print Container -->
+  <div id="print-only-container" class="hidden">
+    <img id="print-only-img" src="" alt="Print Sheet" />
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header (Opens Directly to Studio — No Forced Login Gate!) -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-id-badge text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
+            <span id="header-brand-name">StudioPro</span> <span class="text-blue-600 dark:text-blue-400">4×6 Passport Maker</span>
+          </h1>
+          <p id="user-profile-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+            1 Photo Upload करें → 8 Studio Passport Photos (4×6 Sheet) Print करें
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Optional Account / Cloud Login Button -->
+        <button id="open-auth-modal-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-user-circle text-blue-600"></i>
+          <span id="header-account-label">Login / Sync</span>
+        </button>
+
+        <!-- Free Trial / Pro Plan Status Badge -->
+        <button id="plan-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/60 text-xs font-extrabold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-crown text-amber-500"></i>
+          <span id="plan-status-text">Free Demo: 3/3 Left</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" title="Switch Dark / Light Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- Primary Print Button -->
+        <button id="header-print-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">Print Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN: Controls & Studio Adjustments -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Step 1: Upload & Photo Slots Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">1</span>
+            Upload & Crop Photo (फोटो अपलोड करें)
+          </h2>
+          <button id="load-demo-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 underline">
+            Try Sample Photo
+          </button>
+        </div>
+
+        <!-- Drag & Drop Upload Box -->
+        <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 text-center cursor-pointer bg-slate-50/70 dark:bg-slate-800/40 transition group">
+          <input type="file" id="photo-input" accept="image/*" class="hidden" />
+          <div class="flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Click to Upload Photo या यहाँ Drag & Drop करें
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Supports JPG, PNG, WEBP • Standard 3.5cm × 4.5cm Passport Ratio
+            </p>
+          </div>
+        </div>
+
+        <!-- Active Photo Preview & Action Bar -->
+        <div id="active-photo-bar" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img id="current-cropped-thumb" src="" alt="Passport Thumb" class="w-12 h-15 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm bg-white" />
+            <div>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Current Passport Crop</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">35mm × 45mm (300 DPI)</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="open-cropper-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-crop-simple text-blue-600"></i> Re-Crop
+            </button>
+            <button id="fill-all-btn" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-clone"></i> Fill All
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Photo Slot Selector -->
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Photo Slots Manager (अलग-अलग फोटो भी लगा सकते हैं):
+            </span>
+            <span id="active-slot-label" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+              All Synced
+            </span>
+          </div>
+          <div id="slots-grid" class="grid grid-cols-8 gap-1.5 max-h-28 overflow-y-auto pr-0.5"></div>
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            Tip: किसी एक slot पर click करके उसमें अलग फोटो upload कर सकते हैं, या "Fill All" दबाएं।
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 2: AI Studio Background Change & HD Face-Preserving Enhance -->
+      <div id="user-bg-tool-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">2</span>
+            AI Background Change & HD Studio
+          </h2>
+          <button id="restore-original-bg-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 underline">
+            Original Photo
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+          कोई भी Background हटाएं, Studio Color चुनें और फोटो को <strong>HD Studio Quality</strong> में बदलें (चेहरा 100% वही रहेगा):
+        </p>
+
+        <!-- Studio Background Color Palette (All 5 Studio Colors + Custom + Admin Colors) -->
+        <div class="mb-3.5">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
+            Select Studio Background Color (बैकग्राउंड रंग चुनें):
+          </label>
+          <div id="studio-bg-palette-container" class="flex flex-wrap items-center gap-2">
+            <button type="button" data-bg-hex="#38bdf8" data-bg-name="Studio Sky Blue" class="studio-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-950/40 text-xs font-bold transition">
+              <span class="w-4 h-4 rounded-full bg-sky-400 border border-black/20"></span> Sky Blue
+            </button>
+            <button type="button" data-bg-hex="#ffffff" data-bg-name="Pure Studio White" class="studio-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              <span class="w-4 h-4 rounded-full bg-white border border-slate-300"></span> White
+            </button>
+            <button type="button" data-bg-hex="#1d4ed8" data-bg-name="Royal Passport Blue" class="studio-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              <span class="w-4 h-4 rounded-full bg-blue-700 border border-black/20"></span> Royal Blue
+            </button>
+            <button type="button" data-bg-hex="#dc2626" data-bg-name="Passport Red" class="studio-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              <span class="w-4 h-4 rounded-full bg-red-600 border border-black/20"></span> Red
+            </button>
+            <button type="button" data-bg-hex="#cbd5e1" data-bg-name="Light Studio Grey" class="studio-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              <span class="w-4 h-4 rounded-full bg-slate-300 border border-black/20"></span> Grey
+            </button>
+            <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold" title="Pick Any Custom Color">
+              <input type="color" id="custom-studio-bg-color" value="#38bdf8" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
+              <span>Custom</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- HD Studio Enhance Checkbox -->
+        <label class="flex items-center gap-2.5 mb-2.5 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+          <input type="checkbox" id="hd-enhance-toggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>
+            HD Studio Clarity & Lighting (बिना चेहरा बदले HD बनाएं)
+          </span>
+        </label>
+
+        <!-- Processing Engine Selector: Unlimited Local AI vs Cloud AI -->
+        <div class="mb-3.5">
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Processing Mode (कोई Limit न आए इसके लिए चुनें):
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="mode-unlimited-local-btn" class="py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-infinity"></i> Unlimited Local (MODNet AI)
+            </button>
+            <button type="button" id="mode-cloud-ai-btn" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-wand-sparkles"></i> Cloud AI (Smart Hair)
+            </button>
+          </div>
+        </div>
+
+        <!-- Apply Background & HD Button -->
+        <button id="apply-ai-bg-hd-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-sparkles"></i>
+          <span id="ai-bg-btn-text">Remove BG, Apply Color & Make HD (Unlimited)</span>
+        </button>
+
+        <!-- Edge Tighten & Manual Touch-Up Brush -->
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-slate-600 dark:text-slate-300">
+              <i class="fa-solid fa-sliders text-blue-600 mr-1"></i>Edge Tighten / Halo Trim (किनारे साफ़ करें):
+            </span>
+            <span id="edge-tighten-val" class="font-bold text-blue-600 dark:text-blue-400">Medium (50%)</span>
+          </div>
+          <input type="range" id="edge-tighten-slider" min="15" max="85" value="50" class="w-full" />
+
+          <button type="button" id="open-manual-eraser-btn" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition">
+            <i class="fa-solid fa-eraser text-rose-500"></i>
+            <span>Touch-Up Brush (अगर थोड़ा बहुत बच जाए तो उंगली/माउस से साफ़ करें)</span>
+          </button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="ai-bg-loading" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+          <div class="text-xs">
+            <p class="font-bold text-indigo-700 dark:text-indigo-300">Processing Studio HD & Background...</p>
+            <p class="text-[11px] text-indigo-600/80 dark:text-indigo-400">चेहरे को बिना बदले background और HD clarity सेट हो रही है...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Studio Light & Color Enhancements -->
+      <div id="user-filters-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">3</span>
+            Studio Light & Color (चेहरे की लाइटिंग)
+          </h2>
+          <button id="reset-filters-btn" class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 underline">
+            Reset
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span><i class="fa-solid fa-sun text-amber-500 mr-1.5"></i>Brightness (चमक)</span>
+              <span id="brightness-val" class="text-blue-600 dark:text-blue-400 font-bold">105%</span>
+            </div>
+            <input type="range" id="brightness-slider" min="70" max="140" value="105" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span><i class="fa-solid fa-circle-half-stroke text-indigo-500 mr-1.5"></i>Contrast (कंट्रास्ट)</span>
+              <span id="contrast-val" class="text-blue-600 dark:text-blue-400 font-bold">105%</span>
+            </div>
+            <input type="range" id="contrast-slider" min="70" max="140" value="105" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span><i class="fa-solid fa-droplet text-rose-500 mr-1.5"></i>Skin Tone / Saturation</span>
+              <span id="saturation-val" class="text-blue-600 dark:text-blue-400 font-bold">102%</span>
+            </div>
+            <input type="range" id="saturation-slider" min="60" max="140" value="102" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Studio Paper Size, Passport Size & Border Settings (All Controls Restored!) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-2 mb-4">
+          <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">4</span>
+          Paper Size, Copies & Border Settings
+        </h2>
+
+        <div class="space-y-4">
+          <!-- Studio Paper Size & Passport Cut Size -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="paper-size-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Paper Size (पेपर का साइज़):
+              </label>
+              <select id="paper-size-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="4x6" selected>4 × 6 inch (8 Photos - Studio)</option>
+                <option value="5x7">5 × 7 inch (5R - Up to 12 Photos)</option>
+                <option value="6x8">6 × 8 inch (Up to 16 Photos)</option>
+                <option value="8x10">8 × 10 inch (Up to 25 Photos)</option>
+                <option value="a4">A4 Sheet (8.27×11.69" - Up to 35)</option>
+                <option value="custom">Custom Paper Size (inches)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="passport-size-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Photo Cut Size (पासपोर्ट साइज़):
+              </label>
+              <select id="passport-size-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="35x45" selected>3.5 × 4.5 cm (Indian Standard)</option>
+                <option value="2x2">2 × 2 inch (51×51mm Visa/US)</option>
+                <option value="30x40">3.0 × 4.0 cm (Stamp / Form)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Custom Paper Dimensions -->
+          <div id="custom-size-box" class="hidden grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Width (inches):</label>
+              <input type="number" id="custom-width-in" value="6" min="2" max="24" step="0.1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Height (inches):</label>
+              <input type="number" id="custom-height-in" value="4" min="2" max="24" step="0.1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold" />
+            </div>
+          </div>
+
+          <!-- Sheet Orientation Toggle -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              Paper Orientation (पेपर ओरिएंटेशन):
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="orient-landscape-btn" class="py-2 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-image"></i> Landscape (चौड़ा)
+              </button>
+              <button id="orient-portrait-btn" class="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-file-image"></i> Portrait (लंबा)
+              </button>
+            </div>
+          </div>
+
+          <!-- Number of Photos on Sheet + Auto Max -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <span>Number of Photos (शीट पर फोटो की संख्या):</span>
+              <div class="flex items-center gap-2">
+                <span id="photo-count-val" class="font-bold text-blue-600 dark:text-blue-400">8 Photos (Full Sheet)</span>
+                <button id="auto-max-photos-btn" class="px-2 py-0.5 rounded-md bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[10px] font-bold transition">
+                  Auto Max
+                </button>
+              </div>
+            </div>
+            <input type="range" id="photo-count-slider" min="1" max="8" value="8" class="w-full" />
+          </div>
+
+          <!-- Cutting Border Thickness & Color -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Border Thickness (बॉर्डर):</span>
+                <span id="border-width-val" class="font-bold text-blue-600 dark:text-blue-400">1.5px</span>
+              </div>
+              <input type="range" id="border-width-slider" min="0" max="4" step="0.5" value="1.5" class="w-full" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Border Color (बॉर्डर रंग):</label>
+              <div class="flex items-center gap-2">
+                <button type="button" data-border-color="#000000" class="border-color-btn w-7 h-7 rounded-lg bg-black border-2 border-blue-500 shadow-sm" title="Black Border"></button>
+                <button type="button" data-border-color="#334155" class="border-color-btn w-7 h-7 rounded-lg bg-slate-700 border border-slate-300 shadow-sm" title="Dark Gray Border"></button>
+                <button type="button" data-border-color="#1d4ed8" class="border-color-btn w-7 h-7 rounded-lg bg-blue-700 border border-slate-300 shadow-sm" title="Blue Border"></button>
+                <input type="color" id="custom-border-color" value="#000000" class="w-8 h-7 rounded-lg cursor-pointer border-0 bg-transparent" title="Custom Color" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Spacing & Cut Guide Lines -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Photo Spacing (गैप):</span>
+                <span id="gap-val" class="font-bold text-blue-600 dark:text-blue-400">Medium</span>
+              </div>
+              <input type="range" id="gap-slider" min="4" max="36" step="2" value="16" class="w-full" />
+            </div>
+
+            <label class="flex items-center gap-2.5 cursor-pointer select-none pt-3 sm:pt-4">
+              <input type="checkbox" id="cut-guides-toggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-scissors text-slate-400 mr-1"></i> Scissor Cut Lines
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Live Studio Sheet Preview & Print/Download -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex-1 flex flex-col">
+
+        <!-- Preview Header + Final Paper Output Rotation Controls (-90°, +90°, 180°) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="preview-heading" class="text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-blue-600"></i>
+              4×6 Inch Studio Sheet Preview (8 Photos)
+            </h2>
+            <p id="sheet-spec-badge" class="text-xs text-slate-500 dark:text-slate-400">
+              Print Size: 6.0 × 4.0 inches (1800 × 1200 px @ 300 DPI) • Standard 35×45mm Passport
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 hidden sm:inline">
+              Rotate Output:
+            </span>
+            <button id="rotate-sheet-ccw-btn" title="Rotate Final Output Paper -90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+              <i class="fa-solid fa-rotate-left text-blue-600"></i> -90°
+            </button>
+            <button id="rotate-sheet-cw-btn" title="Rotate Final Output Paper +90°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+              <i class="fa-solid fa-rotate-right text-blue-600"></i> +90°
+            </button>
+            <button id="rotate-sheet-180-btn" title="Flip Final Output Paper 180°" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm flex items-center gap-1 transition">
+              <i class="fa-solid fa-arrows-up-down text-indigo-600"></i> 180°
+            </button>
+            <span id="sheet-rotation-badge" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold">
+              0°
+            </span>
+          </div>
+        </div>
+
+        <!-- Secondary Photo Tile Rotation Bar (Restored!) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-user-tie text-blue-600"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Photo Direction inside Grid (फोटो की दिशा):</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="rotate-tiles-btn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-blue-500 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-repeat text-blue-600"></i> Rotate Photos (<span id="tile-rotation-val">0°</span>)
+            </button>
+            <button id="reset-all-rotation-btn" class="px-2.5 py-1 rounded-lg bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition">
+              Reset 0°
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Stage -->
+        <div id="print-area" class="studio-desk-bg flex-1 min-h-[320px] sm:min-h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex items-center justify-center overflow-hidden relative">
+          <canvas id="sheet-preview-canvas" class="max-w-full max-h-[500px] w-auto h-auto bg-white shadow-2xl rounded-sm border border-slate-300 transition-all duration-200"></canvas>
+
+          <!-- Full Stage Loading Overlay while BG Removal & HD runs -->
+          <div id="stage-bg-loader" class="hidden absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white">
+            <div class="relative w-16 h-16 mb-4">
+              <div class="absolute inset-0 rounded-full border-4 border-emerald-400/25"></div>
+              <div class="absolute inset-0 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin"></div>
+              <div class="absolute inset-0 flex items-center justify-center text-emerald-400 text-lg">
+                <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+              </div>
+            </div>
+            <p class="text-sm sm:text-base font-extrabold tracking-wide text-white">
+              Removing Background & Enhancing HD...
+            </p>
+            <p id="stage-loader-sub" class="text-xs text-slate-300 mt-1 max-w-xs">
+              कृपया प्रतीक्षा करें — AI आपके फोटो का बैकग्राउंड हटाकर Studio Color और HD Clarity लगा रहा है...
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar: Print & High-Res Downloads -->
+        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button id="main-print-btn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition">
+            <i class="fa-solid fa-print text-lg"></i>
+            <span id="main-print-label">Print 4×6 Sheet (प्रिंट करें)</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="download-jpg-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-download"></i>
+              <span>Download JPG (HD)</span>
+            </button>
+            <button id="download-png-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-file-image"></i>
+              <span>PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Studio Printing Tip -->
+        <div class="mt-3 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+          <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 mt-0.5 text-sm"></i>
+          <div>
+            <strong>Studio Print Tip:</strong> अगर Preview Window में Print dialog न खुले तो popup allow करें या ऊपर <strong>"Rotate Output"</strong> से पेपर घुमाकर <strong>Download JPG (HD)</strong> से सीधे प्रिंट करें। Printer में Scale <strong>"100% / Fit to Page"</strong> रखें।
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- OPTIONAL LOGIN / SIGNUP MODAL (Opens only if user clicks "Login / Sync" in header) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Cloud Account & Pro Sync</h3>
+          <p class="text-[11px] text-blue-100">Optional: Save Pro membership across devices</p>
+        </div>
+        <button id="close-auth-modal-btn" class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="auth-logged-out-view" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+          <button type="button" id="tab-login-btn" class="py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm">Login</button>
+          <button type="button" id="tab-signup-btn" class="py-2 rounded-lg text-slate-500">Create Account</button>
+        </div>
+
+        <button type="button" id="google-auth-btn" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4" />
+          <span>Continue with Google</span>
+        </button>
+
+        <form id="email-auth-form" class="space-y-3">
+          <div id="signup-name-field" class="hidden">
+            <input type="text" id="auth-name-input" placeholder="Full Name / Studio Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+          </div>
+          <input type="email" id="auth-email-input" required placeholder="Email Address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+          <input type="password" id="auth-password-input" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+          <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/50 p-2 rounded-lg"></p>
+          <button type="submit" id="email-auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+            Sign In to Sync
+          </button>
+        </form>
+      </div>
+
+      <div id="auth-logged-in-view" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+          <p class="text-sm font-extrabold" id="logged-in-email-display">Signed In</p>
+          <p class="text-xs text-slate-500 mt-0.5">Your StudioPro account is connected to Cloud</p>
+        </div>
+        <button id="user-logout-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PASSPORT CROPPER MODAL -->
+  <div id="cropper-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-crop-simple text-blue-600"></i>
+            Adjust & Crop Passport Photo
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            चेहरे को oval guide के अंदर सेट करें (Drag to move, Scroll/Slider to zoom)
+          </p>
+        </div>
+        <button id="close-cropper-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-100 dark:bg-slate-950 flex flex-col items-center justify-center">
+        <div class="relative rounded-xl overflow-hidden shadow-inner border-2 border-blue-500 bg-white cursor-move select-none touch-none" style="width: 280px; height: 360px;">
+          <canvas id="crop-canvas" width="280" height="360" class="w-full h-full block"></canvas>
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 280 360">
+            <rect x="0" y="0" width="280" height="360" fill="none" stroke="#2563eb" stroke-width="2" />
+            <ellipse cx="140" cy="145" rx="68" ry="88" fill="none" stroke="rgba(37, 99, 235, 0.65)" stroke-width="1.5" stroke-dasharray="5,4" />
+            <path d="M 45 360 Q 55 265 140 265 Q 225 265 235 360" fill="none" stroke="rgba(37, 99, 235, 0.65)" stroke-width="1.5" stroke-dasharray="5,4" />
+            <line x1="65" y1="140" x2="215" y2="140" stroke="rgba(16, 185, 129, 0.7)" stroke-width="1" stroke-dasharray="3,3" />
+            <text x="140" y="24" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="700" font-family="Inter, sans-serif">3.5cm × 4.5cm PASSPORT FRAME</text>
+          </svg>
+        </div>
+
+        <div class="w-full max-w-[320px] mt-4 space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span><i class="fa-solid fa-magnifying-glass-plus text-blue-600 mr-1"></i>Zoom</span>
+              <span id="crop-zoom-val">100%</span>
+            </div>
+            <input type="range" id="crop-zoom-slider" min="0.3" max="3.5" step="0.02" value="1" class="w-full" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="rotate-left-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <i class="fa-solid fa-rotate-left mr-1"></i> -90°
+            </button>
+            <button id="rotate-right-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <i class="fa-solid fa-rotate-right mr-1"></i> +90°
+            </button>
+            <button id="center-crop-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <i class="fa-solid fa-crosshairs mr-1"></i> Center
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-white dark:bg-slate-900">
+        <button id="cancel-crop-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+          Cancel
+        </button>
+        <button id="apply-crop-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i> Apply & Generate 8 Photos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL TOUCH-UP BRUSH MODAL (Restored!) -->
+  <div id="eraser-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-paintbrush text-rose-500"></i>
+            Studio Background Touch-Up Brush
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            जहाँ थोड़ा background रह गया हो वहाँ ब्रश चलाएं — तुरंत Studio Color भर जाएगा
+          </p>
+        </div>
+        <button id="close-eraser-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 bg-slate-100 dark:bg-slate-950 flex flex-col items-center">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="brush-erase-bg-btn" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-eraser"></i> Clean BG
+            </button>
+            <button type="button" id="brush-restore-orig-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> Restore Photo
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span>Size:</span>
+            <input type="range" id="touchup-brush-size" min="6" max="55" value="22" class="w-24" />
+            <span id="touchup-brush-size-val" class="font-bold text-blue-600">22px</span>
+          </div>
+        </div>
+
+        <div class="relative rounded-xl overflow-hidden border-2 border-blue-500 shadow-lg bg-white touch-none" style="width: 300px; height: 386px;">
+          <canvas id="touchup-canvas" width="420" height="540" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-white dark:bg-slate-900">
+        <button id="cancel-eraser-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+          Cancel
+        </button>
+        <button id="save-eraser-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i> Save Touch-Up
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDIO PRO UPI PAYMENT, QR SCANNER & UTR/SCREENSHOT VERIFICATION MODAL -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-crown text-amber-300"></i>
+            StudioPro Membership & UPI Checkout
+          </h3>
+          <p class="text-[11px] text-blue-100">
+            3 Free Demo पूरे हो गए हैं — Unlimited BG Removal, Print & HD के लिए Plan चुनें
+          </p>
+        </div>
+        <button id="close-payment-btn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- Step 1: Select Plan -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">
+            1. Select Plan (प्लान चुनें):
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="select-weekly-plan" class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative">
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-600 text-white">Weekly Trial</span>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span class="text-2xl font-black text-slate-900 dark:text-white" id="weekly-price-display">₹15</span>
+                <span class="text-xs text-slate-500">/ 7 Days</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Unlimited BG Remove & Print</p>
+            </button>
+
+            <button type="button" id="select-monthly-plan" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative">
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">Best Value</span>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span class="text-2xl font-black text-slate-900 dark:text-white" id="monthly-price-display">₹50</span>
+                <span class="text-xs text-slate-500">/ 30 Days</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Full Studio Unlimited Access</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Promo Code -->
+        <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+          <label class="block text-xs font-bold text-amber-900 dark:text-amber-300 mb-1.5">
+            <i class="fa-solid fa-ticket mr-1"></i> Have a Promo Code? (प्रोमो कोड लगाएं):
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="promo-code-input" placeholder="Enter Promo Code (e.g. ANKIT100)..." class="flex-1 px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" id="apply-promo-btn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">
+              Apply
+            </button>
+          </div>
+          <p id="promo-status-msg" class="hidden text-[11px] font-bold mt-1.5"></p>
+        </div>
+
+        <!-- Step 3: UPI Payment Section -->
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Pay to: <span id="checkout-merchant-name" class="text-blue-600 dark:text-blue-400">Ajay Kumar</span></p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <code id="merchant-upi-text" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">8360213182@ptyes</code>
+                <button type="button" id="copy-upi-btn" class="text-[11px] font-bold text-blue-600 hover:underline">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase font-bold text-slate-400 block">Payable Amount</span>
+              <span id="payable-amount-display" class="text-xl font-black text-emerald-600 dark:text-emerald-400">₹15</span>
+            </div>
+          </div>
+
+          <div id="desktop-qr-section" class="flex flex-col items-center justify-center bg-white p-3.5 rounded-xl border border-slate-200 shadow-inner">
+            <p class="text-[11px] font-bold text-slate-600 mb-2">
+              <i class="fa-solid fa-qrcode text-blue-600 mr-1"></i>
+              Laptop/Desktop से हैं? किसी भी UPI App से Scan करें (Exact ₹<span id="qr-amount-hint">15</span> सेट होगा):
+            </p>
+            <div class="p-2.5 rounded-2xl border-4 border-sky-400 bg-white shadow-sm">
+              <div id="dynamic-upi-qr" class="w-40 h-40 flex items-center justify-center"></div>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-400 mt-1.5">Paytm • PhonePe • Google Pay • BHIM UPI</span>
+          </div>
+
+          <div id="mobile-upi-redirect-section">
+            <a id="upi-direct-pay-link" href="upi://pay?pa=8360213182@ptyes&pn=Ajay%20Kumar&am=15&cu=INR" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <span id="mobile-pay-btn-label">Pay ₹15 Directly via UPI App (Paytm/GPay/PhonePe)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 4: UTR + Screenshot Verification -->
+        <div class="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+          <h4 class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-check"></i>
+            Verify Payment (UTR नंबर और Payment Screenshot अपलोड करें):
+          </h4>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+              12-Digit UPI Reference / UTR Number:
+            </label>
+            <input type="text" id="utr-number-input" maxlength="12" inputmode="numeric" placeholder="e.g. 433819284712" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+              Upload Payment Screenshot (जिसमें UTR और ₹<span id="ss-amount-hint">15</span> दिख रहा हो):
+            </label>
+            <input type="file" id="payment-screenshot-input" accept="image/*" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+          </div>
+
+          <button type="button" id="verify-payment-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="verify-btn-label">Verify UTR & Screenshot to Unlock</span>
+          </button>
+
+          <p id="verification-feedback-msg" class="hidden text-[11px] font-bold p-2 rounded-lg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE REALTIME CONNECTION & FULL PASSPORT STUDIO ENGINE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInAnonymously,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onDisconnect,
+      serverTimestamp as rtdbTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA89M0kBiiJUr2Obk3UZdQZuJb_XzMJplE",
+      authDomain: "studiopro-14e13.firebaseapp.com",
+      databaseURL: "https://studiopro-14e13-default-rtdb.firebaseio.com",
+      projectId: "studiopro-14e13",
+      storageBucket: "studiopro-14e13.firebasestorage.app",
+      messagingSenderId: "875175315572",
+      appId: "1:875175315572:web:adc2448714d5bf10b66921"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const SETTINGS_DOC = doc(db, 'studio_config', 'global');
+
+    const PAPER_PRESETS = {
+      '4x6': { name: '4×6 Inch', wIn: 4.0, hIn: 6.0 },
+      '5x7': { name: '5×7 Inch', wIn: 5.0, hIn: 7.0 },
+      '6x8': { name: '6×8 Inch', wIn: 6.0, hIn: 8.0 },
+      '8x10': { name: '8×10 Inch', wIn: 8.0, hIn: 10.0 },
+      'a4': { name: 'A4 Sheet', wIn: 8.27, hIn: 11.69 },
+      'custom': { name: 'Custom', wIn: 4.0, hIn: 6.0 }
+    };
+
+    const PASSPORT_PRESETS = {
+      '35x45': { label: '35×45mm', wIn: 35 / 25.4, hIn: 45 / 25.4 },
+      '2x2': { label: '2×2 inch', wIn: 2.0, hIn: 2.0 },
+      '30x40': { label: '30×40mm', wIn: 30 / 25.4, hIn: 40 / 25.4 }
+    };
+
+    const state = {
+      user: null,
+      config: {
+        brandName: 'StudioPro',
+        merchantUpiId: '8360213182@ptyes',
+        merchantName: 'Ajay Kumar',
+        weeklyPrice: 15,
+        monthlyPrice: 50,
+        freeDemoLimit: 3,
+        paywallEnabled: true,
+        showBgTool: true,
+        showFiltersTool: true,
+        allowPrint: true,
+        promoCodes: [{ code: 'ANKIT100', discountPercent: 100 }],
+        customBgColors: [],
+        customPaperSizes: []
+      },
+      billing: {
+        freeUsed: 0,
+        isPro: false,
+        planName: 'Free Demo',
+        expiresAt: 0,
+        selectedPlan: 'weekly',
+        selectedAmount: 15,
+        promoDiscount: 0,
+        usedUtrs: []
+      },
+      paperSize: '4x6',
+      customWIn: 6.0,
+      customHIn: 4.0,
+      passportSize: '35x45',
+      orientation: 'landscape',
+      sheetRotation: 0,
+      tileRotation: 0,
+      photoCount: 8,
+      maxCapacity: 8,
+      borderWidth: 1.5,
+      borderColor: '#000000',
+      gap: 16,
+      showCutGuides: true,
+      filters: { brightness: 105, contrast: 105, saturation: 102 },
+      slots: new Array(40).fill(null),
+      targetSlot: 'all',
+      rawImage: null,
+      originalUploadedImage: null,
+      lastCleanRgbaCanvas: null,
+      selectedStudioBgHex: '#38bdf8',
+      selectedStudioBgName: 'Studio Sky Blue',
+      edgeTighten: 50,
+      bgProcessingMode: 'unlimited',
+      isProcessingAiBg: false,
+      crop: { x: 0, y: 0, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 }
+    };
+
+    const sheetCanvas = document.getElementById('sheet-preview-canvas');
+    const sheetCtx = sheetCanvas.getContext('2d');
+    const cropCanvas = document.getElementById('crop-canvas');
+    const cropCtx = cropCanvas.getContext('2d');
+    const dropZone = document.getElementById('drop-zone');
+    const photoInput = document.getElementById('photo-input');
+    const cropperModal = document.getElementById('cropper-modal');
+    const currentCroppedThumb = document.getElementById('current-cropped-thumb');
+    const slotsGrid = document.getElementById('slots-grid');
+    const activeSlotLabel = document.getElementById('active-slot-label');
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 border border-slate-700'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#38bdf8').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function logUserActivity(action) {
+      if (!state.user) return;
+      push(ref(rtdb, 'activity_feed'), {
+        uid: state.user.uid,
+        user: state.user.displayName || state.user.email || 'Studio User',
+        action,
+        ts: Date.now()
+      }).catch(() => {});
+    }
+
+    // ==========================================
+    // OPTIONAL CLOUD AUTH (NO BLOCKING LOGIN SCREEN ON STARTUP)
+    // ==========================================
+    const authModal = document.getElementById('auth-modal');
+    const authErrorMsg = document.getElementById('auth-error-msg');
+    let isSignupMode = false;
+
+    document.getElementById('open-auth-modal-btn').addEventListener('click', () => {
+      authModal.classList.remove('hidden');
+    });
+    document.getElementById('close-auth-modal-btn').addEventListener('click', () => {
+      authModal.classList.add('hidden');
+    });
+
+    document.getElementById('tab-login-btn').addEventListener('click', () => {
+      isSignupMode = false;
+      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
+      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg text-slate-500';
+      document.getElementById('signup-name-field').classList.add('hidden');
+      document.getElementById('email-auth-submit-btn').textContent = 'Sign In to Sync';
+      authErrorMsg.classList.add('hidden');
+    });
+
+    document.getElementById('tab-signup-btn').addEventListener('click', () => {
+      isSignupMode = true;
+      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
+      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg text-slate-500';
+      document.getElementById('signup-name-field').classList.remove('hidden');
+      document.getElementById('email-auth-submit-btn').textContent = 'Create Studio Account';
+      authErrorMsg.classList.add('hidden');
+    });
+
+    getRedirectResult(auth).catch(() => {});
+
+    document.getElementById('google-auth-btn').addEventListener('click', async () => {
+      authErrorMsg.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+        authModal.classList.add('hidden');
+        showToast('Signed in with Google!');
+      } catch (err) {
+        if (window.self !== window.top) {
+          authErrorMsg.textContent = 'Canvas Preview iframe mein Google popup blocked hai. Email/Password se login karein ya browser tab mein kholein.';
+          authErrorMsg.classList.remove('hidden');
+        } else {
+          signInWithRedirect(auth, googleProvider).catch(() => {});
+        }
+      }
+    });
+
+    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authErrorMsg.classList.add('hidden');
+      const email = document.getElementById('auth-email-input').value.trim();
+      const pass = document.getElementById('auth-password-input').value;
+      const name = document.getElementById('auth-name-input').value.trim();
+      try {
+        if (isSignupMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          showToast('Account created & synced!');
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast('Signed in & synced!');
+        }
+        authModal.classList.add('hidden');
+      } catch (err) {
+        authErrorMsg.textContent = err?.message || 'Authentication failed.';
+        authErrorMsg.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('user-logout-btn').addEventListener('click', async () => {
+      try { await signOut(auth); } catch (_) {}
+      authModal.classList.add('hidden');
+      showToast('Signed out');
+    });
+
+    // Silently authenticate anonymously in background so Firestore & RTDB work immediately without blocking UI
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        signInAnonymously(auth).catch(() => {});
+        document.getElementById('header-account-label').textContent = 'Login / Sync';
+        document.getElementById('auth-logged-out-view').classList.remove('hidden');
+        document.getElementById('auth-logged-in-view').classList.add('hidden');
+        return;
+      }
+
+      state.user = user;
+      const isNamedUser = !user.isAnonymous && user.email;
+      document.getElementById('header-account-label').textContent = isNamedUser ? (user.displayName || user.email.split('@')[0]) : 'Login / Sync';
+      document.getElementById('auth-logged-out-view').classList.toggle('hidden', isNamedUser);
+      document.getElementById('auth-logged-in-view').classList.toggle('hidden', !isNamedUser);
+      if (isNamedUser) {
+        document.getElementById('logged-in-email-display').textContent = user.email;
+      }
+
+      // Online presence in RTDB
+      const presRef = ref(rtdb, `presence/${user.uid}`);
+      set(presRef, { online: true, email: user.email || 'Guest User', lastSeen: rtdbTimestamp() }).catch(() => {});
+      onDisconnect(presRef).set({ online: false, lastSeen: rtdbTimestamp() }).catch(() => {});
+      logUserActivity('Opened StudioPro Passport Maker');
+
+      // Sync User Profile in Firestore
+      const userDocRef = doc(db, 'users', user.uid);
+      onSnapshot(userDocRef, async (snap) => {
+        if (!snap.exists()) {
+          await setDoc(userDocRef, {
+            email: user.email || 'guest@studiopro.app',
+            displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Studio Guest'),
+            freeUsed: 0,
+            isPro: false,
+            planName: 'Free Demo',
+            expiresAt: 0,
+            usedUtrs: [],
+            createdAt: serverTimestamp()
+          }).catch(() => {});
+          return;
+        }
+        const data = snap.data();
+        state.billing.freeUsed = data.freeUsed || 0;
+        state.billing.isPro = Boolean(data.isPro && (data.expiresAt || 0) > Date.now());
+        state.billing.planName = data.planName || 'Free Demo';
+        state.billing.expiresAt = data.expiresAt || 0;
+        state.billing.usedUtrs = data.usedUtrs || [];
+        updatePlanBadge();
+      }, () => {});
+    });
+
+    // Listen to Global Admin Config Live
+    onSnapshot(SETTINGS_DOC, (snap) => {
+      if (!snap.exists()) return;
+      Object.assign(state.config, snap.data());
+      document.getElementById('header-brand-name').textContent = state.config.brandName || 'StudioPro';
+      document.getElementById('user-bg-tool-card').classList.toggle('hidden', state.config.showBgTool === false);
+      document.getElementById('user-filters-card').classList.toggle('hidden', state.config.showFiltersTool === false);
+      document.getElementById('header-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
+      document.getElementById('main-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
+      document.getElementById('weekly-price-display').textContent = `₹${state.config.weeklyPrice ?? 15}`;
+      document.getElementById('monthly-price-display').textContent = `₹${state.config.monthlyPrice ?? 50}`;
+      document.getElementById('checkout-merchant-name').textContent = state.config.merchantName || 'Ajay Kumar';
+      document.getElementById('merchant-upi-text').textContent = state.config.merchantUpiId || '8360213182@ptyes';
+
+      // Render admin-added BG colors
+      const palette = document.getElementById('studio-bg-palette-container');
+      palette.querySelectorAll('.admin-bg-item').forEach((el) => el.remove());
+      const customLabel = palette.querySelector('label');
+      (state.config.customBgColors || []).forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.bgHex = c.hex;
+        b.dataset.bgName = c.name;
+        b.className = 'studio-bg-btn admin-bg-item flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold';
+        b.innerHTML = `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${c.hex}"></span> ${c.name}`;
+        b.addEventListener('click', () => {
+          state.selectedStudioBgHex = c.hex;
+          state.selectedStudioBgName = c.name;
+          customStudioBgInput.value = c.hex;
+          highlightBgBtn(b);
+        });
+        palette.insertBefore(b, customLabel);
+      });
+
+      // Render admin-added paper sizes
+      const paperSel = document.getElementById('paper-size-select');
+      paperSel.querySelectorAll('option[data-admin-sz="1"]').forEach((o) => o.remove());
+      const customOpt = paperSel.querySelector('option[value="custom"]');
+      (state.config.customPaperSizes || []).forEach((p) => {
+        PAPER_PRESETS[p.id] = { name: p.name, wIn: p.wIn, hIn: p.hIn };
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.dataset.adminSz = '1';
+        opt.textContent = `${p.name} (${p.wIn}×${p.hIn}")`;
+        paperSel.insertBefore(opt, customOpt);
+      });
+
+      updatePlanBadge();
+    }, () => {});
+
+    function updatePlanBadge() {
+      const txt = document.getElementById('plan-status-text');
+      const btn = document.getElementById('plan-status-btn');
+      if (state.config.paywallEnabled === false) {
+        txt.textContent = 'Free Unlimited Mode';
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+        return;
+      }
+      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
+        const d = Math.max(1, Math.ceil((state.billing.expiresAt - Date.now()) / 86400000));
+        txt.textContent = `${state.billing.planName} (${d}d left)`;
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+      } else {
+        const limit = state.config.freeDemoLimit ?? 3;
+        const left = Math.max(0, limit - state.billing.freeUsed);
+        txt.textContent = `Free Demo: ${left}/${limit} Left`;
+        btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+      }
+    }
+
+    async function authorizeStudioAction(cb) {
+      if (state.config.paywallEnabled === false || (state.billing.isPro && state.billing.expiresAt > Date.now())) {
+        cb();
+        return;
+      }
+      const limit = state.config.freeDemoLimit ?? 3;
+      if (state.billing.freeUsed < limit) {
+        state.billing.freeUsed += 1;
+        updatePlanBadge();
+        if (state.user) {
+          updateDoc(doc(db, 'users', state.user.uid), { freeUsed: state.billing.freeUsed }).catch(() => {});
+        }
+        logUserActivity(`Used Free Demo (${state.billing.freeUsed}/${limit})`);
+        showToast(`Free Demo Used (${state.billing.freeUsed}/${limit}). ${limit - state.billing.freeUsed} free left!`);
+        cb();
+      } else {
+        openPaymentModal();
+      }
+    }
+
+    // ==========================================
+    // PAYMENT, PROMO (ANKIT100) & UTR OCR VERIFICATION
+    // ==========================================
+    function updateCheckoutQr() {
+      const base = state.billing.selectedPlan === 'monthly' ? (state.config.monthlyPrice ?? 50) : (state.config.weeklyPrice ?? 15);
+      const amt = Math.max(0, Math.round(base * (1 - (state.billing.promoDiscount || 0) / 100)));
+      state.billing.selectedAmount = amt;
+
+      document.getElementById('payable-amount-display').textContent = `₹${amt}`;
+      document.getElementById('qr-amount-hint').textContent = amt;
+      document.getElementById('ss-amount-hint').textContent = amt;
+      document.getElementById('mobile-pay-btn-label').textContent = `Pay ₹${amt} Directly via UPI App (Paytm/GPay/PhonePe)`;
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(state.config.merchantUpiId)}&pn=${encodeURIComponent(state.config.merchantName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('StudioPro ' + state.billing.selectedPlan)}`;
+      document.getElementById('upi-direct-pay-link').href = upiUrl;
+
+      const qrEl = document.getElementById('dynamic-upi-qr');
+      qrEl.innerHTML = '';
+      if (typeof QRCode === 'function' && amt > 0) {
+        new QRCode(qrEl, { text: upiUrl, width: 152, height: 152, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function openPaymentModal() {
+      document.getElementById('payment-modal').classList.remove('hidden');
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      document.getElementById('desktop-qr-section').classList.toggle('hidden', isMobile);
+      updateCheckoutQr();
+    }
+
+    document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
+    document.getElementById('close-payment-btn').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
+
+    document.getElementById('copy-upi-btn').addEventListener('click', () => {
+      const tempInput = document.createElement('input');
+      tempInput.value = state.config.merchantUpiId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`UPI ID ${state.config.merchantUpiId} copied!`);
+    });
+
+    document.getElementById('select-weekly-plan').addEventListener('click', () => {
+      state.billing.selectedPlan = 'weekly';
+      document.getElementById('select-weekly-plan').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
+      document.getElementById('select-monthly-plan').className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
+      updateCheckoutQr();
+    });
+
+    document.getElementById('select-monthly-plan').addEventListener('click', () => {
+      state.billing.selectedPlan = 'monthly';
+      document.getElementById('select-monthly-plan').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
+      document.getElementById('select-weekly-plan').className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
+      updateCheckoutQr();
+    });
+
+    async function unlockUserPro(planLabel, days, utr, amount) {
+      const expiresAt = Date.now() + days * 86400000;
+      state.billing.isPro = true;
+      state.billing.planName = planLabel;
+      state.billing.expiresAt = expiresAt;
+      if (utr) state.billing.usedUtrs.push(utr);
+      updatePlanBadge();
+
+      if (state.user) {
+        await updateDoc(doc(db, 'users', state.user.uid), {
+          isPro: true,
+          planName: planLabel,
+          expiresAt,
+          usedUtrs: state.billing.usedUtrs
+        }).catch(() => {});
+
+        await addDoc(collection(db, 'transactions'), {
+          uid: state.user.uid,
+          userEmail: state.user.email || 'Studio User',
+          plan: planLabel,
+          utr,
+          amount,
+          createdAt: serverTimestamp()
+        }).catch(() => {});
+      }
+
+      logUserActivity(`Unlocked ${planLabel} (${utr})`);
+      document.getElementById('payment-modal').classList.add('hidden');
+      showToast(`Congratulations! ${planLabel} Unlocked!`);
+    }
+
+    document.getElementById('apply-promo-btn').addEventListener('click', () => {
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      const msgEl = document.getElementById('promo-status-msg');
+      msgEl.classList.remove('hidden');
+
+      const match = (state.config.promoCodes || []).find((p) => p.code.toUpperCase() === code);
+      if (!match) {
+        state.billing.promoDiscount = 0;
+        updateCheckoutQr();
+        msgEl.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
+        msgEl.textContent = 'Invalid Promo Code! Please pay via UPI or enter a valid code.';
+        return;
+      }
+
+      state.billing.promoDiscount = match.discountPercent;
+      updateCheckoutQr();
+      if (match.discountPercent >= 100) {
+        const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
+        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (${match.code})` : `Weekly Pro (${match.code})`;
+        msgEl.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
+        msgEl.textContent = `Promo ${match.code} Applied! 100% Free Unlocking...`;
+        setTimeout(() => unlockUserPro(label, days, match.code, 0), 500);
+      } else {
+        msgEl.className = 'text-[11px] font-bold mt-1.5 text-blue-600';
+        msgEl.textContent = `${match.discountPercent}% Discount Applied! Pay ₹${state.billing.selectedAmount} below.`;
+      }
+    });
+
+    document.getElementById('verify-payment-submit-btn').addEventListener('click', async () => {
+      const utr = document.getElementById('utr-number-input').value.trim().replace(/\s+/g, '');
+      const ssInput = document.getElementById('payment-screenshot-input');
+      const fb = document.getElementById('verification-feedback-msg');
+      const btn = document.getElementById('verify-payment-submit-btn');
+      const btnLabel = document.getElementById('verify-btn-label');
+      fb.classList.remove('hidden');
+
+      if (!/^\d{12}$/.test(utr)) {
+        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        fb.textContent = 'Please enter a valid 12-digit UPI UTR / Reference Number.';
+        return;
+      }
+      if (state.billing.usedUtrs.includes(utr)) {
+        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        fb.textContent = 'This UTR number has already been used!';
+        return;
+      }
+      if (!ssInput.files || !ssInput.files[0]) {
+        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        fb.textContent = 'Please upload your Payment Screenshot to verify UTR & Amount.';
+        return;
+      }
+
+      btn.disabled = true;
+      btnLabel.textContent = 'Scanning Screenshot & Matching UTR...';
+      fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-blue-100 text-blue-700';
+      fb.textContent = 'Verifying UTR, Amount & Receiver from payment screenshot...';
+
+      try {
+        let ocrText = '';
+        if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+          const res = await window.Tesseract.recognize(ssInput.files[0], 'eng');
+          ocrText = (res?.data?.text || '').replace(/\s+/g, ' ');
+        }
+        const digits = ocrText.replace(/[^0-9]/g, '');
+        const amtStr = String(state.billing.selectedAmount);
+        const upiPhone = state.config.merchantUpiId.split('@')[0].toLowerCase();
+        const merchantFirst = state.config.merchantName.split(' ')[0].toLowerCase();
+        const lower = ocrText.toLowerCase();
+
+        const utrOk = digits.includes(utr);
+        const amtOk = new RegExp(`(?:₹|rs\\.?|inr|\\b)${amtStr}(?:\\.00|\\b)`, 'i').test(ocrText);
+        const recOk = lower.includes(upiPhone) || lower.includes(merchantFirst) || lower.includes('ptyes') || lower.includes('paid') || lower.includes('success');
+
+        if (!utrOk || !amtOk || !recOk) {
+          fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+          fb.textContent = `Verification Failed: Screenshot must clearly show UTR (${utr}), Amount ₹${amtStr}, and ${state.config.merchantName}.`;
+          btn.disabled = false;
+          btnLabel.textContent = 'Verify UTR & Screenshot to Unlock';
+          return;
+        }
+        const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
+        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (₹${amtStr})` : `Weekly Pro (₹${amtStr})`;
+        await unlockUserPro(label, days, utr, Number(amtStr));
+      } catch (_) {
+        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        fb.textContent = 'Could not read screenshot clearly. Upload a clear receipt image.';
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'Verify UTR & Screenshot to Unlock';
+      }
+    });
+
+    // ==========================================
+    // FULL PASSPORT STUDIO ENGINE (ALL FEATURES INCLUDED)
+    // ==========================================
+    function createSampleStudioPortrait() {
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 540;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 540);
+      g.addColorStop(0, '#e0f2fe'); g.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 420, 540);
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(210, 520, 145, 115, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(175, 415); ctx.lineTo(210, 465); ctx.lineTo(245, 415); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e2a988'; ctx.fillRect(184, 345, 52, 75);
+      ctx.fillStyle = '#eab394'; ctx.beginPath(); ctx.ellipse(210, 245, 76, 98, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.ellipse(210, 182, 82, 48, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(182, 242, 6, 0, Math.PI * 2); ctx.arc(238, 242, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(166, 224); ctx.lineTo(196, 222); ctx.moveTo(224, 222); ctx.lineTo(254, 224); ctx.stroke();
+      ctx.strokeStyle = '#9f5b47'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(210, 286, 18, 0.2, Math.PI - 0.2); ctx.stroke();
+      return c.toDataURL('image/png');
+    }
+
+    function resetCropTransform() {
+      state.crop = { x: 0, y: 0, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 };
+      document.getElementById('crop-zoom-slider').value = '1';
+      document.getElementById('crop-zoom-val').textContent = '100%';
+    }
+
+    function loadSourceImage(dataUrl, openCrop = false) {
+      const img = new Image();
+      img.onload = () => {
+        state.rawImage = img;
+        if (openCrop || !state.originalUploadedImage) state.originalUploadedImage = img;
+        resetCropTransform();
+        const w = img.naturalWidth || img.width || 420;
+        const h = img.naturalHeight || img.height || 540;
+        state.crop.scale = Math.max(0.3, Math.min(3.5, Math.max(280 / w, 360 / h)));
+        document.getElementById('crop-zoom-slider').value = state.crop.scale.toFixed(2);
+        document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
+
+        const cropped = renderCroppedPassportImage();
+        cropped.onload = () => {
+          if (state.targetSlot === 'all') {
+            state.slots.fill(cropped);
+            activeSlotLabel.textContent = `All ${state.photoCount} Synced`;
+          } else {
+            state.slots[state.targetSlot] = cropped;
+            activeSlotLabel.textContent = `Slot #${state.targetSlot + 1} Ready`;
+          }
+          currentCroppedThumb.src = cropped.src;
+          renderSlotsUI();
+          renderSheet();
+          if (openCrop) {
+            cropperModal.classList.remove('hidden');
+            drawCropCanvas();
+          }
+        };
+      };
+      img.src = dataUrl;
+    }
+
+    function drawCropCanvas() {
+      if (!state.rawImage) return;
+      cropCtx.fillStyle = '#ffffff';
+      cropCtx.fillRect(0, 0, 280, 360);
+      cropCtx.save();
+      cropCtx.translate(140 + state.crop.x, 180 + state.crop.y);
+      cropCtx.rotate((state.crop.rotation * Math.PI) / 180);
+      cropCtx.scale(state.crop.scale, state.crop.scale);
+      const imgW = state.rawImage.naturalWidth || state.rawImage.width;
+      const imgH = state.rawImage.naturalHeight || state.rawImage.height;
+      cropCtx.drawImage(state.rawImage, -imgW / 2, -imgH / 2, imgW, imgH);
+      cropCtx.restore();
+    }
+
+    function renderCroppedPassportImage() {
+      const out = document.createElement('canvas');
+      out.width = 420; out.height = 540;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 420, 540);
+      if (state.rawImage) {
+        const r = 420 / 280;
+        ctx.save();
+        ctx.translate(210 + state.crop.x * r, 270 + state.crop.y * r);
+        ctx.rotate((state.crop.rotation * Math.PI) / 180);
+        ctx.scale(state.crop.scale * r, state.crop.scale * r);
+        const imgW = state.rawImage.naturalWidth || state.rawImage.width;
+        const imgH = state.rawImage.naturalHeight || state.rawImage.height;
+        ctx.drawImage(state.rawImage, -imgW / 2, -imgH / 2, imgW, imgH);
+        ctx.restore();
+      }
+      const res = new Image();
+      res.src = out.toDataURL('image/png', 1.0);
+      return res;
+    }
+
+    function renderSlotsUI() {
+      slotsGrid.innerHTML = '';
+      for (let i = 0; i < state.photoCount; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `Slot #${i + 1}: Click to upload a separate photo`;
+        btn.className = 'relative aspect-[3.5/4.5] rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-slate-100 dark:bg-slate-800 transition';
+        if (state.slots[i]) {
+          const im = document.createElement('img');
+          im.src = state.slots[i].src;
+          im.className = 'w-full h-full object-cover';
+          btn.appendChild(im);
+        }
+        const badge = document.createElement('span');
+        badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold leading-tight';
+        badge.textContent = i + 1;
+        btn.appendChild(badge);
+        btn.addEventListener('click', () => {
+          state.targetSlot = i;
+          activeSlotLabel.textContent = `Editing Slot #${i + 1}`;
+          photoInput.click();
+        });
+        slotsGrid.appendChild(btn);
+      }
+    }
+
+    // Bilateral Denoise + Unsharp Mask HD Clarity
+    function applyHdBilateralAndSharpen(rgbaData, width, height, amount = 0.85) {
+      const copy = new Uint8ClampedArray(rgbaData);
+      const denoised = new Uint8ClampedArray(rgbaData.length);
+      const sigmaColor = 32;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const cIdx = (y * width + x) * 4;
+          const cr = copy[cIdx], cg = copy[cIdx + 1], cb = copy[cIdx + 2];
+          let sumR = 0, sumG = 0, sumB = 0, wSum = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const pIdx = ((y + ky) * width + (x + kx)) * 4;
+              const diff = Math.abs(copy[pIdx] - cr) + Math.abs(copy[pIdx + 1] - cg) + Math.abs(copy[pIdx + 2] - cb);
+              const weight = diff < sigmaColor ? (kx === 0 && ky === 0 ? 4 : 2) : 0.15;
+              sumR += copy[pIdx] * weight;
+              sumG += copy[pIdx + 1] * weight;
+              sumB += copy[pIdx + 2] * weight;
+              wSum += weight;
+            }
+          }
+          denoised[cIdx] = sumR / wSum;
+          denoised[cIdx + 1] = sumG / wSum;
+          denoised[cIdx + 2] = sumB / wSum;
+          denoised[cIdx + 3] = copy[cIdx + 3];
+        }
+      }
+      const blurred = new Uint8ClampedArray(rgbaData.length);
+      const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          let r = 0, g = 0, b = 0, kIdx = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const pIdx = ((y + ky) * width + (x + kx)) * 4;
+              const w = kernel[kIdx++];
+              r += denoised[pIdx] * w; g += denoised[pIdx + 1] * w; b += denoised[pIdx + 2] * w;
+            }
+          }
+          const outIdx = (y * width + x) * 4;
+          blurred[outIdx] = r / 16; blurred[outIdx + 1] = g / 16; blurred[outIdx + 2] = b / 16;
+        }
+      }
+      for (let i = 0; i < rgbaData.length; i += 4) {
+        if (rgbaData[i + 3] === 0) continue;
+        rgbaData[i] = Math.max(0, Math.min(255, denoised[i] + (denoised[i] - blurred[i]) * amount));
+        rgbaData[i + 1] = Math.max(0, Math.min(255, denoised[i + 1] + (denoised[i + 1] - blurred[i + 1]) * amount));
+        rgbaData[i + 2] = Math.max(0, Math.min(255, denoised[i + 2] + (denoised[i + 2] - blurred[i + 2]) * amount));
+      }
+    }
+
+    function decontaminateEdgeHalos(rgbaData, alphaMask, width, height) {
+      const orig = new Uint8ClampedArray(rgbaData);
+      for (let y = 2; y < height - 2; y++) {
+        for (let x = 2; x < width - 2; x++) {
+          const idx = y * width + x;
+          const a = alphaMask[idx];
+          if (a > 0.05 && a < 0.92) {
+            let bestAlpha = a, bestP = idx * 4;
+            for (let ky = -2; ky <= 2; ky++) {
+              for (let kx = -2; kx <= 2; kx++) {
+                const nIdx = (y + ky) * width + (x + kx);
+                if (alphaMask[nIdx] > bestAlpha) { bestAlpha = alphaMask[nIdx]; bestP = nIdx * 4; }
+              }
+            }
+            if (bestAlpha > 0.85) {
+              const p = idx * 4;
+              rgbaData[p] = orig[bestP]; rgbaData[p + 1] = orig[bestP + 1]; rgbaData[p + 2] = orig[bestP + 2];
+            }
+          }
+        }
+      }
+    }
+
+    let modnetModel = null, modnetProc = null;
+    async function processBackgroundAndHd() {
+      if (state.isProcessingAiBg) return;
+      const src = state.originalUploadedImage || state.rawImage;
+      if (!src) return showToast('Please upload a photo first!', 'error');
+
+      const hdEnhance = document.getElementById('hd-enhance-toggle').checked;
+      const bgHex = state.selectedStudioBgHex;
+      const bgName = state.selectedStudioBgName;
+
+      const inlineLoader = document.getElementById('ai-bg-loading');
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const applyBtn = document.getElementById('apply-ai-bg-hd-btn');
+      state.isProcessingAiBg = true;
+      inlineLoader.classList.remove('hidden');
+      stageLoader.classList.remove('hidden');
+      applyBtn.disabled = true;
+
+      try {
+        let editedDataUrl = '';
+        if (state.bgProcessingMode === 'unlimited') {
+          const maxDim = 1100;
+          let w = src.naturalWidth || src.width || 600;
+          let h = src.naturalHeight || src.height || 800;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const work = document.createElement('canvas');
+          work.width = w; work.height = h;
+          const wCtx = work.getContext('2d', { willReadFrequently: true });
+          wCtx.drawImage(src, 0, 0, w, h);
+
+          let alpha = null;
+          let hf = window.__HF_TRANSFORMERS__;
+          if (!hf) {
+            try {
+              hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+              hf.env.allowLocalModels = false;
+              hf.env.backends.onnx.wasm.numThreads = 1;
+              window.__HF_TRANSFORMERS__ = hf;
+            } catch (_) {}
+          }
+          if (hf) {
+            if (!modnetModel) {
+              document.getElementById('stage-loader-sub').textContent = 'First-time MODNet Portrait AI load ho raha hai (~25MB, phir lifetime offline chalega)...';
+              modnetModel = await hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' });
+              modnetProc = await hf.AutoProcessor.from_pretrained('Xenova/modnet');
+            }
+            document.getElementById('stage-loader-sub').textContent = 'MODNet AI se baal aur background clean cut ho rahe hain...';
+            const rawImg = hf.RawImage.fromCanvas(work);
+            const { pixel_values } = await modnetProc(rawImg);
+            const { output } = await modnetModel({ input: pixel_values });
+            const maskRaw = await hf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
+            const lowCut = ((state.edgeTighten - 15) / 70) * 0.35;
+            alpha = new Float32Array(w * h);
+            for (let i = 0; i < w * h; i++) {
+              const v = maskRaw.data[i * (maskRaw.channels || 1)] / 255;
+              alpha[i] = v <= lowCut ? 0 : v >= 0.92 ? 1 : (v - lowCut) / (0.92 - lowCut);
+            }
+          }
+
+          const imgData = wCtx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          if (alpha) decontaminateEdgeHalos(d, alpha, w, h);
+          const bgRgb = hexToRgb(bgHex);
+
+          for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+            const a = alpha ? alpha[i] : 1;
+            d[p] = Math.round(d[p] * a + bgRgb.r * (1 - a));
+            d[p + 1] = Math.round(d[p + 1] * a + bgRgb.g * (1 - a));
+            d[p + 2] = Math.round(d[p + 2] * a + bgRgb.b * (1 - a));
+            d[p + 3] = 255;
+          }
+          if (hdEnhance) applyHdBilateralAndSharpen(d, w, h, 0.85);
+          wCtx.putImageData(imgData, 0, 0);
+          editedDataUrl = work.toDataURL('image/png', 1.0);
+        } else {
+          // Cloud Gemini 3.1 Flash Image Mode
+          const c = document.createElement('canvas');
+          c.width = src.width; c.height = src.height;
+          c.getContext('2d').drawImage(src, 0, 0);
+          const base64Data = c.toDataURL('image/png').split(',')[1];
+          const prompt = `Edit this passport portrait photo: completely remove the original background and replace it with a clean, uniform, solid studio background in exact color ${bgName} (hex ${bgHex}) with smooth natural hair-edge cutouts. ${hdEnhance ? 'Enhance overall sharpness and studio lighting to DSLR HD clarity.' : ''} CRITICAL: Do NOT alter or change the person's facial features or identity.`;
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=`;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/png', data: base64Data } }] }],
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+          });
+          const json = await res.json();
+          const part = json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+          if (!part) throw new Error('Cloud AI unavailable');
+          editedDataUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        }
+
+        const editedImg = new Image();
+        editedImg.onload = () => {
+          const oldW = state.rawImage ? state.rawImage.width : editedImg.width;
+          state.rawImage = editedImg;
+          state.crop.scale = state.crop.scale * (oldW / editedImg.width);
+          const cropped = renderCroppedPassportImage();
+          cropped.onload = () => {
+            if (state.targetSlot === 'all') state.slots.fill(cropped);
+            else state.slots[state.targetSlot] = cropped;
+            currentCroppedThumb.src = cropped.src;
+            renderSlotsUI();
+            renderSheet();
+            showToast(`Background changed to ${bgName} & HD clarity applied!`);
+          };
+        };
+        editedImg.src = editedDataUrl;
+      } catch (e) {
+        showToast('Processing error. Try Unlimited Local mode.', 'error');
+      } finally {
+        state.isProcessingAiBg = false;
+        inlineLoader.classList.add('hidden');
+        stageLoader.classList.add('hidden');
+        applyBtn.disabled = false;
+      }
+    }
+
+    // Touch-Up Brush Modal (Restored!)
+    const eraserModal = document.getElementById('eraser-modal');
+    const touchupCanvas = document.getElementById('touchup-canvas');
+    const touchupCtx = touchupCanvas.getContext('2d');
+    let touchupMode = 'erase';
+    let touchupBrushRadius = 22;
+    let isTouchupDrawing = false;
+
+    document.getElementById('open-manual-eraser-btn').addEventListener('click', () => {
+      if (!state.rawImage) return showToast('Please upload a photo first!', 'error');
+      const currentCropped = renderCroppedPassportImage();
+      currentCropped.onload = () => {
+        touchupCtx.clearRect(0, 0, 420, 540);
+        touchupCtx.drawImage(currentCropped, 0, 0, 420, 540);
+        eraserModal.classList.remove('hidden');
+      };
+    });
+
+    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => {
+      touchupMode = 'erase';
+      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5';
+      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
+    });
+
+    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => {
+      touchupMode = 'restore';
+      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5';
+      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
+    });
+
+    document.getElementById('touchup-brush-size').addEventListener('input', (e) => {
+      touchupBrushRadius = parseInt(e.target.value, 10);
+      document.getElementById('touchup-brush-size-val').textContent = `${touchupBrushRadius}px`;
+    });
+
+    function paintTouchupAt(clientX, clientY) {
+      const rect = touchupCanvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 420;
+      const y = ((clientY - rect.top) / rect.height) * 540;
+      touchupCtx.save();
+      touchupCtx.beginPath();
+      touchupCtx.arc(x, y, touchupBrushRadius, 0, Math.PI * 2);
+      touchupCtx.clip();
+      if (touchupMode === 'erase') {
+        touchupCtx.fillStyle = state.selectedStudioBgHex;
+        touchupCtx.fillRect(x - touchupBrushRadius, y - touchupBrushRadius, touchupBrushRadius * 2, touchupBrushRadius * 2);
+      } else if (state.originalUploadedImage) {
+        const ratio = 420 / 280;
+        touchupCtx.translate(210 + state.crop.x * ratio, 270 + state.crop.y * ratio);
+        touchupCtx.rotate((state.crop.rotation * Math.PI) / 180);
+        touchupCtx.scale(state.crop.scale * ratio, state.crop.scale * ratio);
+        touchupCtx.drawImage(state.originalUploadedImage, -state.originalUploadedImage.width / 2, -state.originalUploadedImage.height / 2);
+      }
+      touchupCtx.restore();
+    }
+
+    touchupCanvas.addEventListener('pointerdown', (e) => { isTouchupDrawing = true; touchupCanvas.setPointerCapture(e.pointerId); paintTouchupAt(e.clientX, e.clientY); });
+    touchupCanvas.addEventListener('pointermove', (e) => { if (isTouchupDrawing) paintTouchupAt(e.clientX, e.clientY); });
+    touchupCanvas.addEventListener('pointerup', (e) => { isTouchupDrawing = false; touchupCanvas.releasePointerCapture(e.pointerId); });
+
+    document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
+    document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
+    document.getElementById('save-eraser-btn').addEventListener('click', () => {
+      const cleanedImg = new Image();
+      cleanedImg.onload = () => {
+        if (state.targetSlot === 'all') state.slots.fill(cleanedImg);
+        else state.slots[state.targetSlot] = cleanedImg;
+        currentCroppedThumb.src = cleanedImg.src;
+        eraserModal.classList.add('hidden');
+        renderSlotsUI();
+        renderSheet();
+        showToast('Touch-up saved & applied!');
+      };
+      cleanedImg.src = touchupCanvas.toDataURL('image/png', 1.0);
+    });
+
+    // Grid & 300 DPI Sheet Rendering (Full Orientation, Custom Size, Border Colors, Spacing, Tile Rotation)
+    function getBasePaperDimensionsInches() {
+      if (state.paperSize === 'custom') {
+        return {
+          wIn: Math.max(2, Math.min(24, parseFloat(state.customWIn) || 6)),
+          hIn: Math.max(2, Math.min(24, parseFloat(state.customHIn) || 4))
+        };
+      }
+      const preset = PAPER_PRESETS[state.paperSize] || PAPER_PRESETS['4x6'];
+      const shortSide = Math.min(preset.wIn, preset.hIn);
+      const longSide = Math.max(preset.wIn, preset.hIn);
+      return state.orientation === 'landscape' ? { wIn: longSide, hIn: shortSide } : { wIn: shortSide, hIn: longSide };
+    }
+
+    function computeGridMetrics() {
+      const DPI = 300;
+      const { wIn, hIn } = getBasePaperDimensionsInches();
+      const baseW = Math.round(wIn * DPI);
+      const baseH = Math.round(hIn * DPI);
+
+      const passPreset = PASSPORT_PRESETS[state.passportSize] || PASSPORT_PRESETS['35x45'];
+      const isTileSideways = state.tileRotation === 90 || state.tileRotation === 270;
+      const pWIn = isTileSideways ? passPreset.hIn : passPreset.wIn;
+      const pHIn = isTileSideways ? passPreset.wIn : passPreset.hIn;
+
+      const gapPx = state.gap * 2.0;
+      const outerMargin = 32;
+      const targetPhotoW = pWIn * DPI;
+      const targetPhotoH = pHIn * DPI;
+
+      let cols = Math.max(1, Math.floor((baseW - outerMargin * 2 + gapPx) / (targetPhotoW * 0.94 + gapPx)));
+      let rows = Math.max(1, Math.floor((baseH - outerMargin * 2 + gapPx) / (targetPhotoH * 0.94 + gapPx)));
+
+      if (state.paperSize === '4x6' && state.passportSize === '35x45' && !isTileSideways) {
+        if (wIn >= hIn) { cols = 4; rows = 2; } else { cols = 2; rows = 4; }
+      }
+
+      const maxCapacity = Math.min(40, cols * rows);
+      const availW = baseW - outerMargin * 2 - gapPx * (cols - 1);
+      const availH = baseH - outerMargin * 2 - gapPx * (rows - 1);
+      const passportAspect = pWIn / pHIn;
+
+      let photoW = Math.min(targetPhotoW, availW / cols);
+      let photoH = photoW / passportAspect;
+      if (photoH > Math.min(targetPhotoH, availH / rows)) {
+        photoH = Math.min(targetPhotoH, availH / rows);
+        photoW = photoH * passportAspect;
+      }
+      return { wIn, hIn, baseW, baseH, cols, rows, maxCapacity, photoW, photoH, gapPx };
+    }
+
+    function recalculateGridCapacity(autoFillMax = false) {
+      const metrics = computeGridMetrics();
+      state.maxCapacity = metrics.maxCapacity;
+      const slider = document.getElementById('photo-count-slider');
+      slider.max = state.maxCapacity;
+      if (autoFillMax || state.photoCount > state.maxCapacity) state.photoCount = state.maxCapacity;
+      slider.value = state.photoCount;
+      document.getElementById('photo-count-val').textContent =
+        state.photoCount === state.maxCapacity
+          ? `${state.photoCount} Photos (Full ${metrics.cols}×${metrics.rows} Grid)`
+          : `${state.photoCount} of ${state.maxCapacity} Photos`;
+    }
+
+    function renderSheet() {
+      const metrics = computeGridMetrics();
+      const { wIn, hIn, baseW, baseH, cols, rows, photoW, photoH, gapPx } = metrics;
+
+      const baseCanvas = document.createElement('canvas');
+      baseCanvas.width = baseW; baseCanvas.height = baseH;
+      const ctx = baseCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, baseW, baseH);
+
+      const startX = (baseW - (cols * photoW + (cols - 1) * gapPx)) / 2;
+      const startY = (baseH - (rows * photoH + (rows - 1) * gapPx)) / 2;
+      const filterStr = `brightness(${state.filters.brightness}%) contrast(${state.filters.contrast}%) saturate(${state.filters.saturation}%)`;
+
+      for (let idx = 0; idx < state.photoCount; idx++) {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = startX + c * (photoW + gapPx);
+        const y = startY + r * (photoH + gapPx);
+
+        const img = state.slots[idx];
+        if (img) {
+          ctx.save();
+          ctx.filter = filterStr;
+          ctx.translate(x + photoW / 2, y + photoH / 2);
+          ctx.rotate((state.tileRotation * Math.PI) / 180);
+          if (state.tileRotation === 90 || state.tileRotation === 270) {
+            ctx.drawImage(img, -photoH / 2, -photoW / 2, photoH, photoW);
+          } else {
+            ctx.drawImage(img, -photoW / 2, -photoH / 2, photoW, photoH);
+          }
+          ctx.restore();
+        }
+
+        if (state.borderWidth > 0) {
+          const scaledBorder = state.borderWidth * 2.5;
+          ctx.save();
+          ctx.strokeStyle = state.borderColor;
+          ctx.lineWidth = scaledBorder;
+          ctx.strokeRect(x + scaledBorder / 2, y + scaledBorder / 2, photoW - scaledBorder, photoH - scaledBorder);
+          ctx.restore();
+        }
+
+        if (state.showCutGuides) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 8]);
+          ctx.strokeRect(x - gapPx / 2, y - gapPx / 2, photoW + gapPx, photoH + gapPx);
+          ctx.restore();
+        }
+      }
+
+      const rot = ((state.sheetRotation % 360) + 360) % 360;
+      const isRotated90 = rot === 90 || rot === 270;
+      const finalW = isRotated90 ? baseH : baseW;
+      const finalH = isRotated90 ? baseW : baseH;
+      const finalWIn = isRotated90 ? hIn : wIn;
+      const finalHIn = isRotated90 ? wIn : hIn;
+
+      sheetCanvas.width = finalW;
+      sheetCanvas.height = finalH;
+      sheetCtx.fillStyle = '#ffffff';
+      sheetCtx.fillRect(0, 0, finalW, finalH);
+      sheetCtx.save();
+      sheetCtx.translate(finalW / 2, finalH / 2);
+      sheetCtx.rotate((rot * Math.PI) / 180);
+      sheetCtx.drawImage(baseCanvas, -baseW / 2, -baseH / 2);
+      sheetCtx.restore();
+
+      document.getElementById('dynamic-print-style').innerHTML = `@media print { @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; } }`;
+      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : PAPER_PRESETS[state.paperSize].name;
+      const passLabel = PASSPORT_PRESETS[state.passportSize].label;
+
+      document.getElementById('preview-heading').innerHTML = `<i class="fa-solid fa-table-cells text-blue-600"></i> ${presetLabel} Studio Sheet (${state.photoCount} Photos)`;
+      document.getElementById('main-print-label').textContent = `Print ${presetLabel} Sheet (प्रिंट करें)`;
+      document.getElementById('sheet-rotation-badge').textContent = `${rot}°`;
+      document.getElementById('tile-rotation-val').textContent = `${state.tileRotation}°`;
+      document.getElementById('sheet-spec-badge').textContent = `Final Output: ${finalWIn.toFixed(2)} × ${finalHIn.toFixed(2)} in (${finalW} × ${finalH} px @ 300 DPI) • Cut: ${passLabel} • Rotated: ${rot}°`;
+    }
+
+    function downloadSheet(format = 'jpeg') {
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const ext = format === 'png' ? 'png' : 'jpg';
+      const link = document.createElement('a');
+      link.download = `Passport_${state.paperSize}_${state.photoCount}Photos_Rot${state.sheetRotation}_${ext.toUpperCase()}.${ext}`;
+      link.href = sheetCanvas.toDataURL(mime, 0.98);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      logUserActivity(`Downloaded ${ext.toUpperCase()} sheet`);
+      showToast(`Studio Sheet downloaded as ${ext.toUpperCase()}!`);
+    }
+
+    function triggerPrint() {
+      const dataUrl = sheetCanvas.toDataURL('image/png', 1.0);
+      const { wIn, hIn } = getBasePaperDimensionsInches();
+      const rot = ((state.sheetRotation % 360) + 360) % 360;
+      const isRotated90 = rot === 90 || rot === 270;
+      const finalWIn = isRotated90 ? hIn : wIn;
+      const finalHIn = isRotated90 ? wIn : hIn;
+
+      document.getElementById('print-only-img').src = dataUrl;
+      logUserActivity('Printed passport sheet');
+
+      const printHtml = `<!DOCTYPE html><html><head><title>Print Studio Sheet</title><style>@page{size:${finalWIn}in ${finalHIn}in;margin:0;}html,body{margin:0;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;}img{max-width:${finalWIn}in;max-height:${finalHIn}in;width:100%;height:100%;object-fit:contain;}</style></head><body><img id="pImg" src="${dataUrl}"/><script>const i=document.getElementById('pImg');function go(){setTimeout(()=>{window.focus();window.print();},200);}if(i.complete)go();else i.onload=go;<\/script></body></html>`;
+
+      try {
+        const win = window.open('', '_blank', 'width=900,height=700');
+        if (win && !win.closed) {
+          win.document.open(); win.document.write(printHtml); win.document.close();
+          return;
+        }
+      } catch (_) {}
+
+      window.print();
+    }
+
+    // ==========================================
+    // ALL UI EVENT BINDINGS
+    // ==========================================
+    dropZone.addEventListener('click', () => { state.targetSlot = 'all'; photoInput.click(); });
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => loadSourceImage(ev.target.result, true);
+      reader.readAsDataURL(file);
+      photoInput.value = '';
+    });
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-blue-600'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-blue-600'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-600');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        state.targetSlot = 'all';
+        const r = new FileReader();
+        r.onload = (ev) => loadSourceImage(ev.target.result, true);
+        r.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('load-demo-btn').addEventListener('click', () => loadSourceImage(createSampleStudioPortrait(), false));
+    document.getElementById('open-cropper-btn').addEventListener('click', () => { cropperModal.classList.remove('hidden'); drawCropCanvas(); });
+    document.getElementById('close-cropper-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
+    document.getElementById('cancel-crop-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
+    document.getElementById('apply-crop-btn').addEventListener('click', () => {
+      const c = renderCroppedPassportImage();
+      c.onload = () => {
+        if (state.targetSlot === 'all') state.slots.fill(c);
+        else state.slots[state.targetSlot] = c;
+        currentCroppedThumb.src = c.src;
+        cropperModal.classList.add('hidden');
+        renderSlotsUI();
+        renderSheet();
+      };
+    });
+
+    document.getElementById('fill-all-btn').addEventListener('click', () => {
+      const s = state.slots.find(Boolean);
+      if (s) { state.slots.fill(s); state.targetSlot = 'all'; renderSlotsUI(); renderSheet(); showToast('All slots filled!'); }
+    });
+
+    // Cropper Zoom & Drag
+    const cropZoomSlider = document.getElementById('crop-zoom-slider');
+    cropZoomSlider.addEventListener('input', (e) => {
+      state.crop.scale = parseFloat(e.target.value);
+      document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
+      drawCropCanvas();
+    });
+    cropCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.crop.scale = Math.min(3.5, Math.max(0.3, state.crop.scale + (e.deltaY < 0 ? 0.05 : -0.05)));
+      cropZoomSlider.value = state.crop.scale.toFixed(2);
+      document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
+      drawCropCanvas();
+    }, { passive: false });
+    cropCanvas.addEventListener('pointerdown', (e) => { state.crop.isDragging = true; state.crop.dragStartX = e.clientX - state.crop.x; state.crop.dragStartY = e.clientY - state.crop.y; cropCanvas.setPointerCapture(e.pointerId); });
+    cropCanvas.addEventListener('pointermove', (e) => { if (state.crop.isDragging) { state.crop.x = e.clientX - state.crop.dragStartX; state.crop.y = e.clientY - state.crop.dragStartY; drawCropCanvas(); } });
+    cropCanvas.addEventListener('pointerup', (e) => { state.crop.isDragging = false; cropCanvas.releasePointerCapture(e.pointerId); });
+    document.getElementById('rotate-left-btn').addEventListener('click', () => { state.crop.rotation -= 90; drawCropCanvas(); });
+    document.getElementById('rotate-right-btn').addEventListener('click', () => { state.crop.rotation += 90; drawCropCanvas(); });
+    document.getElementById('center-crop-btn').addEventListener('click', () => { resetCropTransform(); drawCropCanvas(); });
+
+    // BG Swatches & Modes
+    const customStudioBgInput = document.getElementById('custom-studio-bg-color');
+    function highlightBgBtn(active) {
+      document.querySelectorAll('.studio-bg-btn').forEach((b) => {
+        b.classList.remove('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
+        b.classList.add('border', 'border-slate-200', 'dark:border-slate-700', 'font-semibold');
+      });
+      if (active) {
+        active.classList.remove('border', 'border-slate-200', 'dark:border-slate-700', 'font-semibold');
+        active.classList.add('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
+      }
+    }
+    document.querySelectorAll('.studio-bg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedStudioBgHex = btn.dataset.bgHex;
+        state.selectedStudioBgName = btn.dataset.bgName;
+        customStudioBgInput.value = btn.dataset.bgHex;
+        highlightBgBtn(btn);
+      });
+    });
+    customStudioBgInput.addEventListener('input', (e) => {
+      state.selectedStudioBgHex = e.target.value;
+      state.selectedStudioBgName = 'Custom Color';
+      highlightBgBtn(null);
+    });
+
+    const modeUnlimBtn = document.getElementById('mode-unlimited-local-btn');
+    const modeCloudBtn = document.getElementById('mode-cloud-ai-btn');
+    modeUnlimBtn.addEventListener('click', () => {
+      state.bgProcessingMode = 'unlimited';
+      modeUnlimBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
+      modeCloudBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+    });
+    modeCloudBtn.addEventListener('click', () => {
+      state.bgProcessingMode = 'ai';
+      modeCloudBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
+      modeUnlimBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+    });
+
+    document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
+    document.getElementById('restore-original-bg-btn').addEventListener('click', () => {
+      if (!state.originalUploadedImage) return;
+      state.rawImage = state.originalUploadedImage;
+      const c = renderCroppedPassportImage();
+      c.onload = () => { state.slots.fill(c); currentCroppedThumb.src = c.src; renderSlotsUI(); renderSheet(); showToast('Restored original photo'); };
+    });
+
+    document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
+      state.edgeTighten = parseInt(e.target.value, 10);
+      document.getElementById('edge-tighten-val').textContent = `${state.edgeTighten}%`;
+    });
+
+    // Light & Color Sliders
+    ['brightness', 'contrast', 'saturation'].forEach((k) => {
+      document.getElementById(`${k}-slider`).addEventListener('input', (e) => {
+        state.filters[k] = e.target.value;
+        document.getElementById(`${k}-val`).textContent = `${e.target.value}%`;
+        renderSheet();
+      });
+    });
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.filters = { brightness: 105, contrast: 105, saturation: 102 };
+      ['brightness', 'contrast', 'saturation'].forEach((k) => {
+        document.getElementById(`${k}-slider`).value = state.filters[k];
+        document.getElementById(`${k}-val`).textContent = `${state.filters[k]}%`;
+      });
+      renderSheet();
+    });
+
+    // Paper Size, Orientation, Border Color, Spacing, Rotation
+    const orientLand = document.getElementById('orient-landscape-btn');
+    const orientPort = document.getElementById('orient-portrait-btn');
+    function setOrient(o) {
+      state.orientation = o;
+      const act = ['border-2', 'border-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30', 'text-blue-700', 'dark:text-blue-300', 'font-bold'];
+      const inact = ['border', 'border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'font-semibold'];
+      if (o === 'landscape') { orientLand.classList.remove(...inact); orientLand.classList.add(...act); orientPort.classList.remove(...act); orientPort.classList.add(...inact); }
+      else { orientPort.classList.remove(...inact); orientPort.classList.add(...act); orientLand.classList.remove(...act); orientLand.classList.add(...inact); }
+      recalculateGridCapacity(true); renderSlotsUI(); renderSheet();
+    }
+    orientLand.addEventListener('click', () => setOrient('landscape'));
+    orientPort.addEventListener('click', () => setOrient('portrait'));
+
+    document.getElementById('paper-size-select').addEventListener('change', (e) => {
+      state.paperSize = e.target.value;
+      document.getElementById('custom-size-box').classList.toggle('hidden', state.paperSize !== 'custom');
+      recalculateGridCapacity(true); renderSlotsUI(); renderSheet();
+    });
+    document.getElementById('custom-width-in').addEventListener('input', (e) => { state.customWIn = parseFloat(e.target.value) || 6; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
+    document.getElementById('custom-height-in').addEventListener('input', (e) => { state.customHIn = parseFloat(e.target.value) || 4; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
+    document.getElementById('passport-size-select').addEventListener('change', (e) => { state.passportSize = e.target.value; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
+    document.getElementById('auto-max-photos-btn').addEventListener('click', () => { recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); showToast(`Auto-filled ${state.photoCount} photos!`); });
+
+    document.getElementById('photo-count-slider').addEventListener('input', (e) => {
+      state.photoCount = parseInt(e.target.value, 10);
+      const m = computeGridMetrics();
+      document.getElementById('photo-count-val').textContent = state.photoCount === state.maxCapacity ? `${state.photoCount} Photos (Full ${m.cols}×${m.rows} Grid)` : `${state.photoCount} of ${state.maxCapacity} Photos`;
+      renderSlotsUI(); renderSheet();
+    });
+
+    document.getElementById('border-width-slider').addEventListener('input', (e) => {
+      state.borderWidth = parseFloat(e.target.value);
+      document.getElementById('border-width-val').textContent = state.borderWidth === 0 ? 'None' : `${state.borderWidth}px`;
+      renderSheet();
+    });
+    document.querySelectorAll('.border-color-btn').forEach((b) => b.addEventListener('click', () => { state.borderColor = b.dataset.borderColor; document.getElementById('custom-border-color').value = state.borderColor; renderSheet(); }));
+    document.getElementById('custom-border-color').addEventListener('input', (e) => { state.borderColor = e.target.value; renderSheet(); });
+
+    document.getElementById('gap-slider').addEventListener('input', (e) => {
+      state.gap = parseInt(e.target.value, 10);
+      document.getElementById('gap-val').textContent = state.gap <= 10 ? 'Tight' : state.gap <= 22 ? 'Medium' : 'Wide';
+      renderSheet();
+    });
+    document.getElementById('cut-guides-toggle').addEventListener('change', (e) => { state.showCutGuides = e.target.checked; renderSheet(); });
+
+    document.getElementById('rotate-sheet-ccw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 270) % 360; renderSheet(); });
+    document.getElementById('rotate-sheet-cw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 90) % 360; renderSheet(); });
+    document.getElementById('rotate-sheet-180-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 180) % 360; renderSheet(); });
+    document.getElementById('rotate-tiles-btn').addEventListener('click', () => { state.tileRotation = (state.tileRotation + 90) % 360; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
+    document.getElementById('reset-all-rotation-btn').addEventListener('click', () => { state.sheetRotation = 0; state.tileRotation = 0; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
+
+    document.getElementById('header-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
+    document.getElementById('main-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
+    document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('jpeg')));
+    document.getElementById('download-png-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('png')));
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    });
+
+    window.onload = () => {
+      loadSourceImage(createSampleStudioPortrait(), false);
+    };
+  </script>
+</body>
+</html>
