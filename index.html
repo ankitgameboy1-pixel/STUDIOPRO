@@ -16,12 +16,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- Tesseract.js for Payment Screenshot OCR Verification -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- HuggingFace Transformers.js (Xenova/modnet Portrait Matting AI - 100% Free & Unlimited in Browser) -->
+  <!-- HuggingFace Transformers.js (Xenova/modnet Portrait Matting + Xenova/swin2SR 4K AI Super-Resolution - 100% Free & Unlimited in Browser) -->
   <script type="module">
-    import { env, AutoModel, AutoProcessor, RawImage } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js';
+    import { env, AutoModel, AutoProcessor, RawImage, pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js';
     env.allowLocalModels = false;
     env.backends.onnx.wasm.numThreads = 1;
-    window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage };
+    window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage, pipeline };
   </script>
 
   <style>
@@ -241,6 +241,15 @@
           <i class="fa-solid fa-sparkles"></i>
           <span id="ai-bg-btn-text">Remove BG, Apply Color & Make HD (Unlimited)</span>
         </button>
+
+        <!-- Dedicated 100% Unlimited 4K AI DSLR Enhancer Button (Swin2SR + Frequency Retouch) -->
+        <button id="apply-4k-ai-enhance-btn" class="mt-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-700 hover:via-purple-700 hover:to-blue-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span id="ai-4k-btn-text">4K AI DSLR Enhance & Studio Retouch (100% Unlimited)</span>
+        </button>
+        <p class="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
+          <i class="fa-solid fa-infinity text-emerald-500 mr-0.5"></i> Zero API Limit • Browser Neural 4K Super-Res + Skin Smooth + Studio Ring-Light
+        </p>
 
         <!-- Edge Tighten & Manual Touch-Up Brush -->
         <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
@@ -1732,6 +1741,194 @@
       }
     }
 
+    /**
+     * Pro Studio DSLR Retouch (100% Client-Side, Unlimited):
+     * 1) Auto Studio Ring-Light & Dynamic Range Balance (percentile stretch + gentle S-curve)
+     * 2) Edge-Preserving Bilateral Skin Smoothing (removes grain/noise while keeping eyes/hair crisp)
+     * 3) High-Pass Micro-Contrast Sharpening (DSLR portrait clarity without changing facial identity)
+     */
+    function applyProStudioDslrRetouch(rgbaData, width, height) {
+      const len = rgbaData.length;
+
+      // 1. Auto Studio Ring-Light & Dynamic Range (2nd to 98th percentile luminance stretch)
+      const hist = new Uint32Array(256);
+      const totalPixels = width * height;
+      for (let i = 0; i < len; i += 4) {
+        const lum = Math.round(0.299 * rgbaData[i] + 0.587 * rgbaData[i + 1] + 0.114 * rgbaData[i + 2]);
+        hist[lum]++;
+      }
+      let lowCut = 0, highCut = 255, acc = 0;
+      const lowTarget = totalPixels * 0.015;
+      const highTarget = totalPixels * 0.985;
+      for (let v = 0; v < 256; v++) {
+        acc += hist[v];
+        if (acc <= lowTarget) lowCut = v;
+        if (acc <= highTarget) highCut = v;
+      }
+      const range = Math.max(40, highCut - lowCut);
+      const balanced = new Uint8ClampedArray(len);
+
+      for (let i = 0; i < len; i += 4) {
+        for (let c = 0; c < 3; c++) {
+          let norm = (rgbaData[i + c] - lowCut) / range;
+          norm = Math.max(0, Math.min(1, norm));
+          // Gentle studio ring-light midtone lift + crisp contrast S-curve
+          const lifted = Math.pow(norm, 0.92);
+          const sCurve = lifted * lifted * (3 - 2 * lifted);
+          const blended = norm * 0.55 + sCurve * 0.45;
+          balanced[i + c] = Math.round(blended * 255);
+        }
+        balanced[i + 3] = rgbaData[i + 3];
+      }
+
+      // 2. Edge-Preserving Bilateral Smoothing (cleans skin grain while preserving eyes/edges)
+      const denoised = new Uint8ClampedArray(len);
+      const sigmaColor = 30;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = (y * width + x) * 4;
+          const cr = balanced[idx], cg = balanced[idx + 1], cb = balanced[idx + 2];
+          let sr = 0, sg = 0, sb = 0, wSum = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const p = ((y + ky) * width + (x + kx)) * 4;
+              const pr = balanced[p], pg = balanced[p + 1], pb = balanced[p + 2];
+              const diff = Math.abs(pr - cr) + Math.abs(pg - cg) + Math.abs(pb - cb);
+              const w = diff < sigmaColor ? (kx === 0 && ky === 0 ? 4 : 2) : 0.12;
+              sr += pr * w; sg += pg * w; sb += pb * w; wSum += w;
+            }
+          }
+          denoised[idx] = sr / wSum;
+          denoised[idx + 1] = sg / wSum;
+          denoised[idx + 2] = sb / wSum;
+          denoised[idx + 3] = balanced[idx + 3];
+        }
+      }
+
+      // 3. Copy denoised + High-Pass Micro-Contrast Detail Sharpening
+      for (let i = 0; i < len; i++) rgbaData[i] = denoised[i];
+      applyUnsharpMask(rgbaData, width, height, 0.95);
+    }
+
+    // Singleton 4K AI Super-Resolution Pipeline (Xenova/swin2SR-lightweight-x2-64 - 100% Free & Unlimited in Browser)
+    let swin2srPipe = null;
+
+    async function runUnlimited4kAiEnhance() {
+      if (state.isProcessingAiBg) return;
+      const activeSlotIdx = state.targetSlot === 'all' ? 0 : state.targetSlot;
+      const src = state.slots[activeSlotIdx] || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
+      if (!src) return showToast('Please upload a photo first!', 'error');
+
+      const loadingEl = document.getElementById('ai-bg-loading');
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      const stageSub = document.getElementById('stage-loader-sub');
+      const enhanceBtn = document.getElementById('apply-4k-ai-enhance-btn');
+      const enhanceBtnText = document.getElementById('ai-4k-btn-text');
+
+      state.isProcessingAiBg = true;
+      loadingEl.classList.remove('hidden');
+      stageLoader.classList.remove('hidden');
+      stageTitle.textContent = '4K AI Super-Resolution & DSLR Retouch...';
+      stageSub.textContent = 'Neural AI (Swin2SR) + Studio Ring-Light आपके फोटो को 4K DSLR क्वालिटी बना रहा है...';
+      enhanceBtn.disabled = true;
+      enhanceBtnText.textContent = 'Enhancing to 4K DSLR...';
+
+      try {
+        // Step 1: Prepare clean base portrait for fast neural 2x super-resolution (350x450 -> 700x900 AI -> 1400x1800 4K)
+        const baseCanvas = document.createElement('canvas');
+        baseCanvas.width = 350;
+        baseCanvas.height = 450;
+        const bCtx = baseCanvas.getContext('2d');
+        bCtx.imageSmoothingEnabled = true;
+        bCtx.imageSmoothingQuality = 'high';
+        bCtx.drawImage(src, 0, 0, 350, 450);
+
+        let upscaledCanvas = null;
+
+        // Step 2: Run Browser Neural Super-Resolution (Xenova/swin2SR-lightweight-x2-64) — Zero API Limit!
+        let hf = window.__HF_TRANSFORMERS__;
+        if (!hf) {
+          try {
+            hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+            hf.env.allowLocalModels = false;
+            hf.env.backends.onnx.wasm.numThreads = 1;
+            window.__HF_TRANSFORMERS__ = hf;
+          } catch (_) {}
+        }
+
+        if (hf && typeof hf.pipeline === 'function') {
+          try {
+            if (!swin2srPipe) {
+              stageSub.textContent = 'First-time 4K AI Super-Res model (~12MB) load ho raha hai (phir lifetime unlimited)...';
+              swin2srPipe = await hf.pipeline('image-to-image', 'Xenova/swin2SR-lightweight-x2-64', { dtype: 'fp32' });
+            }
+            stageSub.textContent = 'AI Pixels rebuild ho rahe hain (4K Super-Resolution)...';
+            const rawInput = hf.RawImage.fromCanvas(baseCanvas);
+            const srOutput = await swin2srPipe(rawInput);
+
+            if (srOutput && srOutput.data && srOutput.width && srOutput.height) {
+              upscaledCanvas = document.createElement('canvas');
+              upscaledCanvas.width = srOutput.width;
+              upscaledCanvas.height = srOutput.height;
+              const uCtx = upscaledCanvas.getContext('2d');
+              const rgba = new Uint8ClampedArray(srOutput.width * srOutput.height * 4);
+              const ch = srOutput.channels || 3;
+              for (let i = 0, p = 0; i < srOutput.width * srOutput.height; i++, p += 4) {
+                rgba[p] = srOutput.data[i * ch];
+                rgba[p + 1] = srOutput.data[i * ch + (ch > 1 ? 1 : 0)];
+                rgba[p + 2] = srOutput.data[i * ch + (ch > 2 ? 2 : 0)];
+                rgba[p + 3] = 255;
+              }
+              uCtx.putImageData(new ImageData(rgba, srOutput.width, srOutput.height), 0, 0);
+            }
+          } catch (_) {
+            upscaledCanvas = null;
+          }
+        }
+
+        // Step 3: Render into crisp 4K Portrait Canvas (1400x1800) + Pro Studio DSLR Retouch
+        stageSub.textContent = 'Applying Studio Ring-Light, Skin Smooth & 4K Crisp Sharpening...';
+        const finalW = 1400;
+        const finalH = 1800;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = finalW;
+        outCanvas.height = finalH;
+        const outCtx = outCanvas.getContext('2d', { willReadFrequently: true });
+        outCtx.imageSmoothingEnabled = true;
+        outCtx.imageSmoothingQuality = 'high';
+        outCtx.drawImage(upscaledCanvas || src, 0, 0, finalW, finalH);
+
+        const imgData = outCtx.getImageData(0, 0, finalW, finalH);
+        applyProStudioDslrRetouch(imgData.data, finalW, finalH);
+        outCtx.putImageData(imgData, 0, 0);
+
+        const enhancedUrl = outCanvas.toDataURL('image/png', 1.0);
+        const enhancedImg = new Image();
+        enhancedImg.onload = () => {
+          state.outputQuality = '4k';
+          if (state.targetSlot === 'all') state.slots.fill(enhancedImg);
+          else state.slots[state.targetSlot] = enhancedImg;
+          currentCroppedThumb.src = enhancedImg.src;
+          renderSlotsUI();
+          renderSheet();
+          showToast(upscaledCanvas
+            ? '4K AI Super-Resolution + DSLR Studio Retouch Applied!'
+            : '4K Studio DSLR Retouch & Clarity Applied!');
+        };
+        enhancedImg.src = enhancedUrl;
+      } catch (_) {
+        showToast('4K Enhancement failed. Please try again.', 'error');
+      } finally {
+        state.isProcessingAiBg = false;
+        loadingEl.classList.add('hidden');
+        stageLoader.classList.add('hidden');
+        stageTitle.textContent = 'Removing Background & Enhancing 4K HD...';
+        enhanceBtn.disabled = false;
+        enhanceBtnText.textContent = '4K AI DSLR Enhance & Studio Retouch (100% Unlimited)';
+      }
+    }
+
     let modnetModel = null, modnetProc = null;
     async function processBackgroundAndHd() {
       if (state.isProcessingAiBg) return;
@@ -2262,6 +2459,7 @@
     });
 
     document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
+    document.getElementById('apply-4k-ai-enhance-btn').addEventListener('click', () => authorizeStudioAction(runUnlimited4kAiEnhance));
     document.getElementById('restore-original-bg-btn').addEventListener('click', () => {
       if (!state.originalUploadedImage) return;
       const c = renderCroppedPassportImage();
