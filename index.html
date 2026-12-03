@@ -422,26 +422,64 @@
               </span>
             </label>
           </div>
+
+          <!-- 4K Ultra-HD Resolution & Ultra Glossy Paper Print Mode -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  <i class="fa-solid fa-gem text-indigo-500 mr-1"></i>Output Resolution (क्वालिटी):
+                </label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="quality-hd-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
+                    HD (300 DPI)
+                  </button>
+                  <button type="button" id="quality-4k-btn" class="py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition">
+                    4K Ultra (600 DPI)
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  <i class="fa-solid fa-sparkles text-amber-500 mr-1"></i>Print Paper Type (पेपर फिनिश):
+                </label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="finish-standard-btn" class="py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">
+                    Matte / Plain
+                  </button>
+                  <button type="button" id="finish-glossy-btn" class="py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition">
+                    Ultra Glossy
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-xl px-3 py-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>
+              <strong>4K + Ultra Glossy Mode Active:</strong> फोटो <strong>600 DPI (3600×2400px 4K)</strong> में upscale होगी और प्रिंट के लिए Glossy Ink Deep-Color Calibration अपने आप लगेगा।
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: Live Studio Sheet Preview & Print/Download -->
+    <!-- RIGHT COLUMN: Live Studio Sheet Preview & 4K Print/Download -->
     <section class="lg:col-span-7 flex flex-col gap-4">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex-1 flex flex-col">
 
-        <!-- Preview Header + Final Paper Output Rotation Controls (-90°, +90°, 180°) -->
+        <!-- Preview Header + Final Paper Output Rotation Controls -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 id="preview-heading" class="text-base font-bold flex items-center gap-2">
               <i class="fa-solid fa-table-cells text-blue-600"></i>
-              4×6 Inch Studio Sheet Preview (8 Photos)
+              4×6 Inch 4K Ultra-HD Sheet (8 Photos)
             </h2>
             <p id="sheet-spec-badge" class="text-xs text-slate-500 dark:text-slate-400">
-              Print Size: 6.0 × 4.0 inches (1800 × 1200 px @ 300 DPI) • Standard 35×45mm Passport
+              Output: 6.00×4.00 in (3600×2400 px @ 600 DPI 4K Ultra-HD) • Ultra Glossy Paper • Rotated: 0°
             </p>
           </div>
 
+          <!-- Final Output Paper Rotation Bar -->
           <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
             <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 hidden sm:inline">
               Rotate Output:
@@ -461,7 +499,7 @@
           </div>
         </div>
 
-        <!-- Secondary Photo Tile Rotation Bar (Restored!) -->
+        <!-- Secondary Photo Tile Rotation Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 text-xs">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-user-tie text-blue-600"></i>
@@ -490,8 +528,8 @@
                 <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
               </div>
             </div>
-            <p class="text-sm sm:text-base font-extrabold tracking-wide text-white">
-              Removing Background & Enhancing HD...
+            <p id="stage-loader-title" class="text-sm sm:text-base font-extrabold tracking-wide text-white">
+              Removing Background & Enhancing 4K HD...
             </p>
             <p id="stage-loader-sub" class="text-xs text-slate-300 mt-1 max-w-xs">
               कृपया प्रतीक्षा करें — AI आपके फोटो का बैकग्राउंड हटाकर Studio Color और HD Clarity लगा रहा है...
@@ -499,30 +537,30 @@
           </div>
         </div>
 
-        <!-- Bottom Action Bar: Print & High-Res Downloads -->
+        <!-- Bottom Action Bar: Print & 4K High-Res Downloads -->
         <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button id="main-print-btn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition">
             <i class="fa-solid fa-print text-lg"></i>
-            <span id="main-print-label">Print 4×6 Sheet (प्रिंट करें)</span>
+            <span id="main-print-label">Print 4×6 Inch (Ultra Glossy Paper)</span>
           </button>
 
           <div class="flex items-center gap-2">
             <button id="download-jpg-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-download"></i>
-              <span>Download JPG (HD)</span>
+              <span id="download-jpg-label">Download 4K JPG</span>
             </button>
             <button id="download-png-btn" class="flex-1 sm:flex-initial py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-file-image"></i>
-              <span>PNG</span>
+              <span>4K PNG</span>
             </button>
           </div>
         </div>
 
-        <!-- Studio Printing Tip -->
+        <!-- Helpful Studio Printing Tips -->
         <div class="mt-3 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
           <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 mt-0.5 text-sm"></i>
           <div>
-            <strong>Studio Print Tip:</strong> अगर Preview Window में Print dialog न खुले तो popup allow करें या ऊपर <strong>"Rotate Output"</strong> से पेपर घुमाकर <strong>Download JPG (HD)</strong> से सीधे प्रिंट करें। Printer में Scale <strong>"100% / Fit to Page"</strong> रखें।
+            <strong>Ultra Glossy Print Tip:</strong> Printer dialog में <strong>Media Type → Photo Paper Ultra Glossy</strong> और <strong>Quality → High</strong> चुनें तथा Scale को <strong>100% / Fit to Page</strong> रखें।
           </div>
         </div>
       </div>
@@ -586,10 +624,10 @@
         <div>
           <h3 class="text-base font-bold flex items-center gap-2">
             <i class="fa-solid fa-crop-simple text-blue-600"></i>
-            Adjust & Crop Passport Photo
+            Adjust & Crop Passport Photo (Any Photo / Full Body)
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            चेहरे को oval guide के अंदर सेट करें (Drag to move, Scroll/Slider to zoom)
+            चाहे Full Body फोटो हो — Zoom & Drag करके चेहरे को oval guide के अंदर सेट करें
           </p>
         </div>
         <button id="close-cropper-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
@@ -609,23 +647,32 @@
           </svg>
         </div>
 
-        <div class="w-full max-w-[320px] mt-4 space-y-3">
+        <div class="w-full max-w-[340px] mt-4 space-y-3">
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span><i class="fa-solid fa-magnifying-glass-plus text-blue-600 mr-1"></i>Zoom</span>
-              <span id="crop-zoom-val">100%</span>
+              <span><i class="fa-solid fa-magnifying-glass-plus text-blue-600 mr-1"></i>Zoom (Full Body → Face तक 800%)</span>
+              <span id="crop-zoom-val" class="font-bold text-blue-600">100%</span>
             </div>
-            <input type="range" id="crop-zoom-slider" min="0.3" max="3.5" step="0.02" value="1" class="w-full" />
+            <input type="range" id="crop-zoom-slider" min="0.4" max="8" step="0.05" value="1" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="auto-face-zoom-btn" class="py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition">
+              <i class="fa-solid fa-user-focus mr-1"></i> Full Body → Face Zoom
+            </button>
+            <button type="button" id="fit-whole-btn" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+              <i class="fa-solid fa-expand mr-1"></i> Fit Full Photo
+            </button>
           </div>
 
           <div class="flex items-center justify-between gap-2">
-            <button id="rotate-left-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <button type="button" id="rotate-left-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
               <i class="fa-solid fa-rotate-left mr-1"></i> -90°
             </button>
-            <button id="rotate-right-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <button type="button" id="rotate-right-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
               <i class="fa-solid fa-rotate-right mr-1"></i> +90°
             </button>
-            <button id="center-crop-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <button type="button" id="center-crop-btn" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
               <i class="fa-solid fa-crosshairs mr-1"></i> Center
             </button>
           </div>
@@ -829,7 +876,6 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      signInAnonymously,
       GoogleAuthProvider,
       signInWithPopup,
       signInWithRedirect,
@@ -875,6 +921,7 @@
     googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const SETTINGS_DOC = doc(db, 'studio_config', 'global');
+    const LOCAL_BILLING_KEY = 'studiopro_user_local_billing_v2';
 
     const PAPER_PRESETS = {
       '4x6': { name: '4×6 Inch', wIn: 4.0, hIn: 6.0 },
@@ -931,20 +978,24 @@
       borderColor: '#000000',
       gap: 16,
       showCutGuides: true,
+      outputQuality: '4k',          // 'hd' (300 DPI) | '4k' (600 DPI Ultra-HD 4K)
+      paperFinish: 'ultra_glossy',  // 'standard' | 'ultra_glossy' (Glossy Photo Paper Ink Calibration)
       filters: { brightness: 105, contrast: 105, saturation: 102 },
       slots: new Array(40).fill(null),
       targetSlot: 'all',
       rawImage: null,
       originalUploadedImage: null,
+      croppedPortraitImage: null,
       lastCleanRgbaCanvas: null,
       selectedStudioBgHex: '#38bdf8',
       selectedStudioBgName: 'Studio Sky Blue',
       edgeTighten: 50,
       bgProcessingMode: 'unlimited',
       isProcessingAiBg: false,
-      crop: { x: 0, y: 0, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 }
+      crop: { x: 0, y: 0, baseScale: 1, zoom: 1, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 }
     };
 
+    // DOM References
     const sheetCanvas = document.getElementById('sheet-preview-canvas');
     const sheetCtx = sheetCanvas.getContext('2d');
     const cropCanvas = document.getElementById('crop-canvas');
@@ -955,250 +1006,49 @@
     const currentCroppedThumb = document.getElementById('current-cropped-thumb');
     const slotsGrid = document.getElementById('slots-grid');
     const activeSlotLabel = document.getElementById('active-slot-label');
+    const customStudioBgInput = document.getElementById('custom-studio-bg-color');
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const el = document.createElement('div');
-      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 border border-slate-700'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
+      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-slate-800 border border-slate-700'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5`;
       el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    function hexToRgb(hex) {
-      const clean = (hex || '#38bdf8').replace('#', '');
-      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-      const num = parseInt(full, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function logUserActivity(action) {
-      if (!state.user) return;
-      push(ref(rtdb, 'activity_feed'), {
-        uid: state.user.uid,
-        user: state.user.displayName || state.user.email || 'Studio User',
-        action,
-        ts: Date.now()
-      }).catch(() => {});
-    }
-
-    // ==========================================
-    // OPTIONAL CLOUD AUTH (NO BLOCKING LOGIN SCREEN ON STARTUP)
-    // ==========================================
-    const authModal = document.getElementById('auth-modal');
-    const authErrorMsg = document.getElementById('auth-error-msg');
-    let isSignupMode = false;
-
-    document.getElementById('open-auth-modal-btn').addEventListener('click', () => {
-      authModal.classList.remove('hidden');
-    });
-    document.getElementById('close-auth-modal-btn').addEventListener('click', () => {
-      authModal.classList.add('hidden');
-    });
-
-    document.getElementById('tab-login-btn').addEventListener('click', () => {
-      isSignupMode = false;
-      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
-      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg text-slate-500';
-      document.getElementById('signup-name-field').classList.add('hidden');
-      document.getElementById('email-auth-submit-btn').textContent = 'Sign In to Sync';
-      authErrorMsg.classList.add('hidden');
-    });
-    getRedirectResult(auth).then((res) => {
-      if (res && res.user) {
-        authModal.classList.add('hidden');
-        showToast(`Welcome ${res.user.displayName || res.user.email}!`);
-      }
-    }).catch((err) => {
-      if (err && err.code) {
-        authErrorMsg.textContent = `Google Sign-In Error (${err.code}): ${err.message}`;
-        authErrorMsg.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('google-auth-btn').addEventListener('click', async () => {
-      authErrorMsg.classList.add('hidden');
-      const googleBtn = document.getElementById('google-auth-btn');
-      googleBtn.disabled = true;
+    function logLiveActivity(action) {
       try {
-        await signInWithPopup(auth, googleProvider);
-        authModal.classList.add('hidden');
-        showToast('Signed in with Google!');
-      } catch (err) {
-        const code = err?.code || '';
-        if (code === 'auth/unauthorized-domain') {
-          authErrorMsg.textContent = `Domain (${window.location.hostname}) ko Firebase Console -> Authentication -> Settings -> Authorized domains mein Add karein!`;
-          authErrorMsg.classList.remove('hidden');
-        } else if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
-          try {
-            await signInWithRedirect(auth, googleProvider);
-          } catch (redirErr) {
-            authErrorMsg.textContent = redirErr?.message || 'Google Redirect failed.';
-            authErrorMsg.classList.remove('hidden');
+        const userName = state.user ? (state.user.displayName || state.user.email || 'User') : 'Guest User';
+        push(ref(rtdb, 'activity_feed'), {
+          user: userName,
+          action,
+          ts: Date.now()
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    // Local Billing Persistence (Works smoothly even without logging in)
+    function loadLocalBilling() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOCAL_BILLING_KEY) || 'null');
+        if (saved) {
+          state.billing.freeUsed = saved.freeUsed || 0;
+          state.billing.usedUtrs = Array.isArray(saved.usedUtrs) ? saved.usedUtrs : [];
+          if (saved.isPro && (saved.expiresAt || 0) > Date.now()) {
+            state.billing.isPro = true;
+            state.billing.planName = saved.planName || 'Pro Active';
+            state.billing.expiresAt = saved.expiresAt;
           }
-        } else if (code !== 'auth/popup-closed-by-user') {
-          authErrorMsg.textContent = `Google Login Error (${code}): ${err?.message || 'Try again'}`;
-          authErrorMsg.classList.remove('hidden');
         }
-      } finally {
-        googleBtn.disabled = false;
-      }
-    });
-
-    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authErrorMsg.classList.add('hidden');
-      const email = document.getElementById('auth-email-input').value.trim();
-      const pass = document.getElementById('auth-password-input').value;
-      const name = document.getElementById('auth-name-input').value.trim();
-      try {
-        if (isSignupMode) {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (name) await updateProfile(cred.user, { displayName: name });
-          showToast('Account created & synced!');
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-          showToast('Signed in & synced!');
-        }
-        authModal.classList.add('hidden');
-      } catch (err) {
-        authErrorMsg.textContent = err?.message || 'Authentication failed.';
-        authErrorMsg.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('user-logout-btn').addEventListener('click', async () => {
-      try { await signOut(auth); } catch (_) {}
-      authModal.classList.add('hidden');
-      showToast('Signed out');
-    });
-
-    // Silently authenticate anonymously in background so Firestore & RTDB work immediately without blocking UI
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        signInAnonymously(auth).catch(() => {});
-        document.getElementById('header-account-label').textContent = 'Login / Sync';
-        document.getElementById('auth-logged-out-view').classList.remove('hidden');
-        document.getElementById('auth-logged-in-view').classList.add('hidden');
-        return;
-      }
-
-      state.user = user;
-      const isNamedUser = !user.isAnonymous && user.email;
-      document.getElementById('header-account-label').textContent = isNamedUser ? (user.displayName || user.email.split('@')[0]) : 'Login / Sync';
-      document.getElementById('auth-logged-out-view').classList.toggle('hidden', isNamedUser);
-      document.getElementById('auth-logged-in-view').classList.toggle('hidden', !isNamedUser);
-      if (isNamedUser) {
-        document.getElementById('logged-in-email-display').textContent = user.email;
-      }
-
-      // Online presence in RTDB
-      const presRef = ref(rtdb, `presence/${user.uid}`);
-      set(presRef, { online: true, email: user.email || 'Guest User', lastSeen: rtdbTimestamp() }).catch(() => {});
-      onDisconnect(presRef).set({ online: false, lastSeen: rtdbTimestamp() }).catch(() => {});
-      logUserActivity('Opened StudioPro Passport Maker');
-
-      // Sync User Profile in Firestore
-      const userDocRef = doc(db, 'users', user.uid);
-      onSnapshot(userDocRef, async (snap) => {
-        if (!snap.exists()) {
-          await setDoc(userDocRef, {
-            email: user.email || 'guest@studiopro.app',
-            displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Studio Guest'),
-            freeUsed: 0,
-            isPro: false,
-            planName: 'Free Demo',
-            expiresAt: 0,
-            usedUtrs: [],
-            createdAt: serverTimestamp()
-          }).catch(() => {});
-          return;
-        }
-        const data = snap.data();
-        state.billing.freeUsed = data.freeUsed || 0;
-        state.billing.isPro = Boolean(data.isPro && (data.expiresAt || 0) > Date.now());
-        state.billing.planName = data.planName || 'Free Demo';
-        state.billing.expiresAt = data.expiresAt || 0;
-        state.billing.usedUtrs = data.usedUtrs || [];
-        updatePlanBadge();
-      }, () => {});
-    });
-
-    // Listen to Global Admin Config Live
-    onSnapshot(SETTINGS_DOC, (snap) => {
-      if (!snap.exists()) return;
-      Object.assign(state.config, snap.data());
-      document.getElementById('header-brand-name').textContent = state.config.brandName || 'StudioPro';
-      document.getElementById('user-bg-tool-card').classList.toggle('hidden', state.config.showBgTool === false);
-      document.getElementById('user-filters-card').classList.toggle('hidden', state.config.showFiltersTool === false);
-      document.getElementById('header-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
-      document.getElementById('main-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
-      document.getElementById('weekly-price-display').textContent = `₹${state.config.weeklyPrice ?? 15}`;
-      document.getElementById('monthly-price-display').textContent = `₹${state.config.monthlyPrice ?? 50}`;
-      document.getElementById('checkout-merchant-name').textContent = state.config.merchantName || 'Ajay Kumar';
-      document.getElementById('merchant-upi-text').textContent = state.config.merchantUpiId || '8360213182@ptyes';
-
-      // Render admin-added BG colors
-      const palette = document.getElementById('studio-bg-palette-container');
-      palette.querySelectorAll('.admin-bg-item').forEach((el) => el.remove());
-      const customLabel = palette.querySelector('label');
-      (state.config.customBgColors || []).forEach((c) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.bgHex = c.hex;
-        b.dataset.bgName = c.name;
-        b.className = 'studio-bg-btn admin-bg-item flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold';
-        b.innerHTML = `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${c.hex}"></span> ${c.name}`;
-        b.addEventListener('click', () => {
-          state.selectedStudioBgHex = c.hex;
-          state.selectedStudioBgName = c.name;
-          customStudioBgInput.value = c.hex;
-          highlightBgBtn(b);
-        });
-        palette.insertBefore(b, customLabel);
-      });
-
-      // Render admin-added paper sizes
-      const paperSel = document.getElementById('paper-size-select');
-      paperSel.querySelectorAll('option[data-admin-sz="1"]').forEach((o) => o.remove());
-      const customOpt = paperSel.querySelector('option[value="custom"]');
-      (state.config.customPaperSizes || []).forEach((p) => {
-        PAPER_PRESETS[p.id] = { name: p.name, wIn: p.wIn, hIn: p.hIn };
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.dataset.adminSz = '1';
-        opt.textContent = `${p.name} (${p.wIn}×${p.hIn}")`;
-        paperSel.insertBefore(opt, customOpt);
-      });
-
-      updatePlanBadge();
-    }, () => {});
-
-    function updatePlanBadge() {
-      const txt = document.getElementById('plan-status-text');
-      const btn = document.getElementById('plan-status-btn');
-      if (state.config.paywallEnabled === false) {
-        txt.textContent = 'Free Unlimited Mode';
-        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-        return;
-      }
-      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
-        const d = Math.max(1, Math.ceil((state.billing.expiresAt - Date.now()) / 86400000));
-        txt.textContent = `${state.billing.planName} (${d}d left)`;
-        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-      } else {
-        const limit = state.config.freeDemoLimit ?? 3;
-        const left = Math.max(0, limit - state.billing.freeUsed);
-        txt.textContent = `Free Demo: ${left}/${limit} Left`;
-        btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
-      }
+      } catch (_) {}
+      updatePlanBadgeUI();
     }
 
-    // Local backup persistence for guest sessions (synced automatically with Firestore when logged in)
-    const LOCAL_BILLING_CACHE = 'studiopro_user_billing_v2';
     function saveLocalBilling() {
       try {
-        localStorage.setItem(LOCAL_BILLING_CACHE, JSON.stringify({
+        localStorage.setItem(LOCAL_BILLING_KEY, JSON.stringify({
           freeUsed: state.billing.freeUsed,
           isPro: state.billing.isPro,
           planName: state.billing.planName,
@@ -1208,64 +1058,312 @@
       } catch (_) {}
     }
 
-    function loadLocalBilling() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(LOCAL_BILLING_CACHE) || 'null');
-        if (!cached) return;
-        state.billing.freeUsed = Math.max(state.billing.freeUsed, cached.freeUsed || 0);
-        if (cached.isPro && cached.expiresAt > Date.now()) {
-          state.billing.isPro = true;
-          state.billing.planName = cached.planName || 'Pro Active';
-          state.billing.expiresAt = cached.expiresAt;
-        }
-        if (Array.isArray(cached.usedUtrs)) {
-          state.billing.usedUtrs = Array.from(new Set([...state.billing.usedUtrs, ...cached.usedUtrs]));
-        }
-        updatePlanBadge();
-      } catch (_) {}
+    async function persistBilling() {
+      saveLocalBilling();
+      updatePlanBadgeUI();
+      if (state.user) {
+        try {
+          await setDoc(doc(db, 'users', state.user.uid), {
+            email: state.user.email || '',
+            displayName: state.user.displayName || 'Studio User',
+            freeUsed: state.billing.freeUsed,
+            isPro: state.billing.isPro,
+            planName: state.billing.planName,
+            expiresAt: state.billing.expiresAt,
+            usedUtrs: state.billing.usedUtrs,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (_) {}
+      }
     }
 
-    async function authorizeStudioAction(cb) {
-      if (state.config.paywallEnabled === false || (state.billing.isPro && state.billing.expiresAt > Date.now())) {
-        cb();
+    function updatePlanBadgeUI() {
+      const badgeText = document.getElementById('plan-status-text');
+      const badgeBtn = document.getElementById('plan-status-btn');
+      if (!badgeText || !badgeBtn) return;
+
+      if (!state.config.paywallEnabled) {
+        badgeText.textContent = 'Free Unlimited Mode';
+        badgeBtn.className = 'px-3 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+        return;
+      }
+
+      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
+        const daysLeft = Math.max(1, Math.ceil((state.billing.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+        badgeText.textContent = `${state.billing.planName} (${daysLeft}d left)`;
+        badgeBtn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+      } else {
+        state.billing.isPro = false;
+        const limit = state.config.freeDemoLimit ?? 3;
+        const left = Math.max(0, limit - state.billing.freeUsed);
+        badgeText.textContent = `Free Demo: ${left}/${limit} Left`;
+        badgeBtn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300/70 text-xs font-extrabold flex items-center gap-1.5 transition';
+      }
+    }
+
+    function applyCloudConfigToUI() {
+      document.getElementById('header-brand-name').textContent = state.config.brandName || 'StudioPro';
+      document.getElementById('user-bg-tool-card').classList.toggle('hidden', state.config.showBgTool === false);
+      document.getElementById('user-filters-card').classList.toggle('hidden', state.config.showFiltersTool === false);
+      document.getElementById('header-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
+      document.getElementById('main-print-btn').classList.toggle('hidden', state.config.allowPrint === false);
+
+      document.getElementById('weekly-price-display').textContent = `₹${state.config.weeklyPrice ?? 15}`;
+      document.getElementById('monthly-price-display').textContent = `₹${state.config.monthlyPrice ?? 50}`;
+      document.getElementById('checkout-merchant-name').textContent = state.config.merchantName || 'Ajay Kumar';
+      document.getElementById('merchant-upi-text').textContent = state.config.merchantUpiId || '8360213182@ptyes';
+
+      // Render Admin-added BG Colors
+      const palette = document.getElementById('studio-bg-palette-container');
+      palette.querySelectorAll('.admin-added-bg-btn').forEach((el) => el.remove());
+      const customLabel = palette.querySelector('label');
+      (state.config.customBgColors || []).forEach((col) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.bgHex = col.hex;
+        btn.dataset.bgName = col.name;
+        btn.className = 'studio-bg-btn admin-added-bg-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold transition';
+        btn.innerHTML = `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${col.hex}"></span> ${col.name}`;
+        btn.addEventListener('click', () => {
+          state.selectedStudioBgHex = col.hex;
+          state.selectedStudioBgName = col.name;
+          customStudioBgInput.value = col.hex;
+          highlightSelectedStudioBg(btn);
+        });
+        palette.insertBefore(btn, customLabel);
+      });
+
+      // Render Admin-added Paper Sizes
+      const paperSelect = document.getElementById('paper-size-select');
+      paperSelect.querySelectorAll('option[data-admin-paper="1"]').forEach((opt) => opt.remove());
+      const customOpt = paperSelect.querySelector('option[value="custom"]');
+      (state.config.customPaperSizes || []).forEach((p) => {
+        PAPER_PRESETS[p.id] = { name: p.name, wIn: p.wIn, hIn: p.hIn };
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.dataset.adminPaper = '1';
+        opt.textContent = `${p.name} (${p.wIn}×${p.hIn} in)`;
+        paperSelect.insertBefore(opt, customOpt);
+      });
+
+      updatePlanBadgeUI();
+      updateCheckoutAmountAndQr();
+    }
+
+    // Listen to Global Admin Settings in Real Time
+    onSnapshot(SETTINGS_DOC, (snap) => {
+      if (snap.exists()) {
+        Object.assign(state.config, snap.data());
+        applyCloudConfigToUI();
+      }
+    }, () => {});
+
+    // ==========================================
+    // OPTIONAL CLOUD LOGIN / SIGNUP (GOOGLE + EMAIL)
+    // ==========================================
+    let authMode = 'login';
+    const authModal = document.getElementById('auth-modal');
+    const authErr = document.getElementById('auth-error-msg');
+
+    function formatAuthErr(err) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        return `Domain (${window.location.hostname}) ko Firebase Console -> Authentication -> Settings -> Authorised domains mein add karein.`;
+      }
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        return 'Invalid Email or Password!';
+      }
+      if (code === 'auth/email-already-in-use') {
+        return 'This email is already registered. Please switch to Login tab.';
+      }
+      return err?.message || 'Authentication failed.';
+    }
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code) {
+        authErr.textContent = formatAuthErr(err);
+        authErr.classList.remove('hidden');
+        authModal.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('open-auth-modal-btn').addEventListener('click', () => {
+      authErr.classList.add('hidden');
+      authModal.classList.remove('hidden');
+    });
+    document.getElementById('close-auth-modal-btn').addEventListener('click', () => {
+      authModal.classList.add('hidden');
+    });
+
+    document.getElementById('tab-login-btn').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
+      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg text-slate-500';
+      document.getElementById('signup-name-field').classList.add('hidden');
+      document.getElementById('email-auth-submit-btn').textContent = 'Sign In to Sync';
+    });
+
+    document.getElementById('tab-signup-btn').addEventListener('click', () => {
+      authMode = 'signup';
+      document.getElementById('tab-signup-btn').className = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-blue-600 shadow-sm';
+      document.getElementById('tab-login-btn').className = 'py-2 rounded-lg text-slate-500';
+      document.getElementById('signup-name-field').classList.remove('hidden');
+      document.getElementById('email-auth-submit-btn').textContent = 'Create Account';
+    });
+
+    document.getElementById('google-auth-btn').addEventListener('click', async () => {
+      authErr.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+        authModal.classList.add('hidden');
+        showToast('Signed in with Google!');
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirErr) {
+            authErr.textContent = formatAuthErr(redirErr);
+            authErr.classList.remove('hidden');
+          }
+        } else if (code !== 'auth/popup-closed-by-user') {
+          authErr.textContent = formatAuthErr(err);
+          authErr.classList.remove('hidden');
+        }
+      }
+    });
+
+    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authErr.classList.add('hidden');
+      const email = document.getElementById('auth-email-input').value.trim();
+      const pass = document.getElementById('auth-password-input').value;
+      const name = document.getElementById('auth-name-input').value.trim();
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+        authModal.classList.add('hidden');
+        showToast('Account synced with Cloud!');
+      } catch (err) {
+        authErr.textContent = formatAuthErr(err);
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('user-logout-btn').addEventListener('click', async () => {
+      await signOut(auth).catch(() => {});
+      authModal.classList.add('hidden');
+      showToast('Signed out');
+    });
+
+    let userDocUnsub = null;
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
+
+      if (user) {
+        document.getElementById('header-account-label').textContent = user.displayName || user.email?.split('@')[0] || 'Account';
+        document.getElementById('auth-logged-out-view').classList.add('hidden');
+        document.getElementById('auth-logged-in-view').classList.remove('hidden');
+        document.getElementById('logged-in-email-display').textContent = user.email || user.displayName || 'Connected';
+
+        // Presence tracking in RTDB
+        try {
+          const presRef = ref(rtdb, `presence/${user.uid}`);
+          set(presRef, { online: true, email: user.email || 'User', lastSeen: rtdbTimestamp() });
+          onDisconnect(presRef).set({ online: false, email: user.email || 'User', lastSeen: rtdbTimestamp() });
+        } catch (_) {}
+
+        // Sync user billing doc in Firestore
+        const uRef = doc(db, 'users', user.uid);
+        userDocUnsub = onSnapshot(uRef, async (snap) => {
+          if (!snap.exists()) {
+            await setDoc(uRef, {
+              email: user.email || '',
+              displayName: user.displayName || 'Studio User',
+              freeUsed: state.billing.freeUsed,
+              isPro: state.billing.isPro,
+              planName: state.billing.planName,
+              expiresAt: state.billing.expiresAt,
+              usedUtrs: state.billing.usedUtrs,
+              createdAt: serverTimestamp()
+            }, { merge: true }).catch(() => {});
+            return;
+          }
+          const d = snap.data();
+          state.billing.freeUsed = d.freeUsed || 0;
+          state.billing.isPro = Boolean(d.isPro && (d.expiresAt || 0) > Date.now());
+          state.billing.planName = d.planName || 'Free Demo';
+          state.billing.expiresAt = d.expiresAt || 0;
+          state.billing.usedUtrs = Array.isArray(d.usedUtrs) ? d.usedUtrs : state.billing.usedUtrs;
+          saveLocalBilling();
+          updatePlanBadgeUI();
+        }, () => {});
+      } else {
+        document.getElementById('header-account-label').textContent = 'Login / Sync';
+        document.getElementById('auth-logged-out-view').classList.remove('hidden');
+        document.getElementById('auth-logged-in-view').classList.add('hidden');
+      }
+    });
+
+    // ==========================================
+    // DEMO LIMIT, PROMO CODE & UPI VERIFICATION
+    // ==========================================
+    function authorizeStudioAction(callback) {
+      if (state.config.paywallEnabled === false) {
+        callback();
+        return;
+      }
+      if (state.billing.isPro && state.billing.expiresAt > Date.now()) {
+        callback();
         return;
       }
       const limit = state.config.freeDemoLimit ?? 3;
       if (state.billing.freeUsed < limit) {
         state.billing.freeUsed += 1;
-        saveLocalBilling();
-        updatePlanBadge();
-        if (state.user) {
-          updateDoc(doc(db, 'users', state.user.uid), { freeUsed: state.billing.freeUsed }).catch(() => {});
-        }
-        logUserActivity(`Used Free Demo (${state.billing.freeUsed}/${limit})`);
-        showToast(`Free Demo Used (${state.billing.freeUsed}/${limit}). ${limit - state.billing.freeUsed} free left!`);
-        cb();
+        persistBilling();
+        logLiveActivity(`Used Free Demo (${state.billing.freeUsed}/${limit})`);
+        showToast(`Free Demo Used (${state.billing.freeUsed}/${limit}). ${limit - state.billing.freeUsed} left!`);
+        callback();
       } else {
+        logLiveActivity('Paywall shown — selecting UPI / Promo');
         openPaymentModal();
       }
     }
 
-    // ==========================================
-    // PAYMENT, PROMO (ANKIT100) & UTR OCR VERIFICATION
-    // ==========================================
-    function updateCheckoutQr() {
-      const base = state.billing.selectedPlan === 'monthly' ? (state.config.monthlyPrice ?? 50) : (state.config.weeklyPrice ?? 15);
-      const amt = Math.max(0, Math.round(base * (1 - (state.billing.promoDiscount || 0) / 100)));
-      state.billing.selectedAmount = amt;
+    function updateCheckoutAmountAndQr() {
+      const baseAmount = state.billing.selectedPlan === 'monthly'
+        ? (state.config.monthlyPrice ?? 50)
+        : (state.config.weeklyPrice ?? 15);
+      const discountPct = state.billing.promoDiscount || 0;
+      const finalAmount = Math.max(0, Math.round(baseAmount * (1 - discountPct / 100)));
+      state.billing.selectedAmount = finalAmount;
 
-      document.getElementById('payable-amount-display').textContent = `₹${amt}`;
-      document.getElementById('qr-amount-hint').textContent = amt;
-      document.getElementById('ss-amount-hint').textContent = amt;
-      document.getElementById('mobile-pay-btn-label').textContent = `Pay ₹${amt} Directly via UPI App (Paytm/GPay/PhonePe)`;
+      document.getElementById('payable-amount-display').textContent = `₹${finalAmount}`;
+      document.getElementById('qr-amount-hint').textContent = finalAmount;
+      document.getElementById('ss-amount-hint').textContent = finalAmount;
+      document.getElementById('mobile-pay-btn-label').textContent = `Pay ₹${finalAmount} Directly via UPI App (Paytm/GPay/PhonePe)`;
 
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(state.config.merchantUpiId)}&pn=${encodeURIComponent(state.config.merchantName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('StudioPro ' + state.billing.selectedPlan)}`;
+      const upiId = state.config.merchantUpiId || '8360213182@ptyes';
+      const upiName = state.config.merchantName || 'Ajay Kumar';
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${finalAmount}&cu=INR&tn=${encodeURIComponent('StudioPro ' + state.billing.selectedPlan)}`;
       document.getElementById('upi-direct-pay-link').href = upiUrl;
 
-      const qrEl = document.getElementById('dynamic-upi-qr');
-      qrEl.innerHTML = '';
-      if (typeof QRCode === 'function' && amt > 0) {
-        new QRCode(qrEl, { text: upiUrl, width: 152, height: 152, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      const qrContainer = document.getElementById('dynamic-upi-qr');
+      qrContainer.innerHTML = '';
+      if (typeof QRCode === 'function' && finalAmount > 0) {
+        new QRCode(qrContainer, {
+          text: upiUrl,
+          width: 152,
+          height: 152,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
       }
     }
 
@@ -1273,162 +1371,154 @@
       document.getElementById('payment-modal').classList.remove('hidden');
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       document.getElementById('desktop-qr-section').classList.toggle('hidden', isMobile);
-      updateCheckoutQr();
+      updateCheckoutAmountAndQr();
+    }
+
+    async function activateProMembership(planLabel, durationDays, utrOrCode, amountPaid) {
+      state.billing.isPro = true;
+      state.billing.planName = planLabel;
+      state.billing.expiresAt = Date.now() + durationDays * 24 * 60 * 60 * 1000;
+      await persistBilling();
+
+      try {
+        await addDoc(collection(db, 'transactions'), {
+          userEmail: state.user?.email || 'Guest User',
+          uid: state.user?.uid || 'guest',
+          plan: planLabel,
+          utr: utrOrCode,
+          amount: Number(amountPaid) || 0,
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {}
+
+      logLiveActivity(`Activated ${planLabel} (₹${amountPaid})`);
+      document.getElementById('payment-modal').classList.add('hidden');
+      showToast(`Congratulations! ${planLabel} Activated!`);
     }
 
     document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
-    document.getElementById('close-payment-btn').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
-
-    document.getElementById('copy-upi-btn').addEventListener('click', () => {
-      const tempInput = document.createElement('input');
-      tempInput.value = state.config.merchantUpiId;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast(`UPI ID ${state.config.merchantUpiId} copied!`);
-    });
-
-    document.getElementById('select-weekly-plan').addEventListener('click', () => {
-      state.billing.selectedPlan = 'weekly';
-      document.getElementById('select-weekly-plan').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
-      document.getElementById('select-monthly-plan').className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
-      updateCheckoutQr();
-    });
-
-    document.getElementById('select-monthly-plan').addEventListener('click', () => {
-      state.billing.selectedPlan = 'monthly';
-      document.getElementById('select-monthly-plan').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
-      document.getElementById('select-weekly-plan').className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
-      updateCheckoutQr();
-    });
-
-    async function unlockUserPro(planLabel, days, utr, amount) {
-      const expiresAt = Date.now() + days * 86400000;
-      state.billing.isPro = true;
-      state.billing.planName = planLabel;
-      state.billing.expiresAt = expiresAt;
-      if (utr) state.billing.usedUtrs.push(utr);
-      saveLocalBilling();
-      updatePlanBadge();
-
-      if (state.user) {
-        await updateDoc(doc(db, 'users', state.user.uid), {
-          isPro: true,
-          planName: planLabel,
-          expiresAt,
-          usedUtrs: state.billing.usedUtrs
-        }).catch(() => {});
-
-        await addDoc(collection(db, 'transactions'), {
-          uid: state.user.uid,
-          userEmail: state.user.email || 'Studio User',
-          plan: planLabel,
-          utr,
-          amount,
-          createdAt: serverTimestamp()
-        }).catch(() => {});
-      }
-
-      logUserActivity(`Unlocked ${planLabel} (${utr})`);
+    document.getElementById('close-payment-btn').addEventListener('click', () => {
       document.getElementById('payment-modal').classList.add('hidden');
-      showToast(`Congratulations! ${planLabel} Unlocked!`);
-    }
+    });
+
+    const weeklyBtn = document.getElementById('select-weekly-plan');
+    const monthlyBtn = document.getElementById('select-monthly-plan');
+    weeklyBtn.addEventListener('click', () => {
+      state.billing.selectedPlan = 'weekly';
+      weeklyBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
+      monthlyBtn.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
+      updateCheckoutAmountAndQr();
+    });
+    monthlyBtn.addEventListener('click', () => {
+      state.billing.selectedPlan = 'monthly';
+      monthlyBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-left transition relative';
+      weeklyBtn.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition relative';
+      updateCheckoutAmountAndQr();
+    });
 
     document.getElementById('apply-promo-btn').addEventListener('click', () => {
-      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
-      const msgEl = document.getElementById('promo-status-msg');
-      msgEl.classList.remove('hidden');
+      const code = (document.getElementById('promo-code-input').value || '').trim().toUpperCase();
+      const statusMsg = document.getElementById('promo-status-msg');
+      statusMsg.classList.remove('hidden');
 
-      const match = (state.config.promoCodes || []).find((p) => p.code.toUpperCase() === code);
-      if (!match) {
-        state.billing.promoDiscount = 0;
-        updateCheckoutQr();
-        msgEl.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
-        msgEl.textContent = 'Invalid Promo Code! Please pay via UPI or enter a valid code.';
-        return;
-      }
-
-      state.billing.promoDiscount = match.discountPercent;
-      updateCheckoutQr();
-      if (match.discountPercent >= 100) {
-        const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
-        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (${match.code})` : `Weekly Pro (${match.code})`;
-        msgEl.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
-        msgEl.textContent = `Promo ${match.code} Applied! 100% Free Unlocking...`;
-        setTimeout(() => unlockUserPro(label, days, match.code, 0), 500);
+      const matched = (state.config.promoCodes || []).find((p) => p.code.toUpperCase() === code);
+      if (matched) {
+        state.billing.promoDiscount = matched.discountPercent;
+        updateCheckoutAmountAndQr();
+        if (matched.discountPercent >= 100) {
+          statusMsg.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
+          statusMsg.textContent = `Promo ${matched.code} Applied! 100% Free Unlocking...`;
+          const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
+          const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (${matched.code})` : `Weekly Pro (${matched.code})`;
+          setTimeout(() => activateProMembership(label, days, matched.code, 0), 600);
+        } else {
+          statusMsg.className = 'text-[11px] font-extrabold mt-1.5 text-blue-600';
+          statusMsg.textContent = `Promo ${matched.code} Applied (${matched.discountPercent}% OFF) — Pay ₹${state.billing.selectedAmount} below.`;
+        }
       } else {
-        msgEl.className = 'text-[11px] font-bold mt-1.5 text-blue-600';
-        msgEl.textContent = `${match.discountPercent}% Discount Applied! Pay ₹${state.billing.selectedAmount} below.`;
+        state.billing.promoDiscount = 0;
+        updateCheckoutAmountAndQr();
+        statusMsg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
+        statusMsg.textContent = 'Invalid Promo Code! Please enter a valid code or pay via UPI.';
       }
+    });
+
+    document.getElementById('copy-upi-btn').addEventListener('click', () => {
+      const upi = state.config.merchantUpiId || '8360213182@ptyes';
+      navigator.clipboard?.writeText(upi).catch(() => {});
+      showToast(`UPI ID ${upi} copied!`);
     });
 
     document.getElementById('verify-payment-submit-btn').addEventListener('click', async () => {
-      const utr = document.getElementById('utr-number-input').value.trim().replace(/\s+/g, '');
-      const ssInput = document.getElementById('payment-screenshot-input');
-      const fb = document.getElementById('verification-feedback-msg');
-      const btn = document.getElementById('verify-payment-submit-btn');
-      const btnLabel = document.getElementById('verify-btn-label');
-      fb.classList.remove('hidden');
+      const utr = (document.getElementById('utr-number-input').value || '').trim().replace(/\s+/g, '');
+      const fileInput = document.getElementById('payment-screenshot-input');
+      const feedbackEl = document.getElementById('verification-feedback-msg');
+      const verifyBtn = document.getElementById('verify-payment-submit-btn');
+      const verifyLabel = document.getElementById('verify-btn-label');
+
+      feedbackEl.classList.remove('hidden');
 
       if (!/^\d{12}$/.test(utr)) {
-        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        fb.textContent = 'Please enter a valid 12-digit UPI UTR / Reference Number.';
+        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        feedbackEl.textContent = 'Please enter a valid 12-digit UPI UTR / Reference Number.';
         return;
       }
       if (state.billing.usedUtrs.includes(utr)) {
-        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        fb.textContent = 'This UTR number has already been used!';
+        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        feedbackEl.textContent = 'This UTR number has already been used!';
         return;
       }
-      if (!ssInput.files || !ssInput.files[0]) {
-        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        fb.textContent = 'Please upload your Payment Screenshot to verify UTR & Amount.';
+      if (!fileInput.files || !fileInput.files[0]) {
+        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        feedbackEl.textContent = 'Please upload your Payment Screenshot to verify UTR & Amount.';
         return;
       }
 
-      btn.disabled = true;
-      btnLabel.textContent = 'Scanning Screenshot & Matching UTR...';
-      fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-blue-100 text-blue-700';
-      fb.textContent = 'Verifying UTR, Amount & Receiver from payment screenshot...';
+      verifyBtn.disabled = true;
+      verifyLabel.textContent = 'Scanning Screenshot & Matching UTR...';
+      feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-blue-100 text-blue-700';
+      feedbackEl.textContent = 'Verifying UTR, Amount & Receiver from screenshot...';
 
       try {
+        const expectedAmount = String(state.billing.selectedAmount);
         let ocrText = '';
         if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-          const res = await window.Tesseract.recognize(ssInput.files[0], 'eng');
+          const res = await window.Tesseract.recognize(fileInput.files[0], 'eng');
           ocrText = (res?.data?.text || '').replace(/\s+/g, ' ');
         }
-        const digits = ocrText.replace(/[^0-9]/g, '');
-        const amtStr = String(state.billing.selectedAmount);
-        const upiPhone = state.config.merchantUpiId.split('@')[0].toLowerCase();
-        const merchantFirst = state.config.merchantName.split(' ')[0].toLowerCase();
-        const lower = ocrText.toLowerCase();
 
-        const utrOk = digits.includes(utr);
-        const amtOk = new RegExp(`(?:₹|rs\\.?|inr|\\b)${amtStr}(?:\\.00|\\b)`, 'i').test(ocrText);
-        const recOk = lower.includes(upiPhone) || lower.includes(merchantFirst) || lower.includes('ptyes') || lower.includes('paid') || lower.includes('success');
+        const cleanDigits = ocrText.replace(/[^0-9]/g, '');
+        const cleanLower = ocrText.toLowerCase();
+        const upiPhonePart = (state.config.merchantUpiId || '8360213182@ptyes').split('@')[0].toLowerCase();
+        const merchantFirstWord = (state.config.merchantName || 'Ajay Kumar').split(' ')[0].toLowerCase();
 
-        if (!utrOk || !amtOk || !recOk) {
-          fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-          fb.textContent = `Verification Failed: Screenshot must clearly show UTR (${utr}), Amount ₹${amtStr}, and ${state.config.merchantName}.`;
-          btn.disabled = false;
-          btnLabel.textContent = 'Verify UTR & Screenshot to Unlock';
+        const utrMatched = cleanDigits.includes(utr);
+        const amountMatched = new RegExp(`(?:₹|rs\\.?|inr|\\b)${expectedAmount}(?:\\.00|\\b)`, 'i').test(ocrText);
+        const receiverMatched = cleanLower.includes(upiPhonePart) || cleanLower.includes(merchantFirstWord) || cleanLower.includes('ptyes') || cleanLower.includes('paid') || cleanLower.includes('success');
+
+        if (!utrMatched || !amountMatched || !receiverMatched) {
+          feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+          feedbackEl.textContent = `Verification Failed: Screenshot must clearly show UTR (${utr}), Amount ₹${expectedAmount}, and ${state.config.merchantName}.`;
           return;
         }
+
+        state.billing.usedUtrs.push(utr);
         const days = state.billing.selectedPlan === 'monthly' ? 30 : 7;
-        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (₹${amtStr})` : `Weekly Pro (₹${amtStr})`;
-        await unlockUserPro(label, days, utr, Number(amtStr));
+        const label = state.billing.selectedPlan === 'monthly' ? `Monthly Pro (₹${expectedAmount})` : `Weekly Pro (₹${expectedAmount})`;
+        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-emerald-100 text-emerald-700';
+        feedbackEl.textContent = 'Payment & UTR Verified! Unlocking Pro...';
+        setTimeout(() => activateProMembership(label, days, utr, expectedAmount), 600);
       } catch (_) {
-        fb.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
-        fb.textContent = 'Could not read screenshot clearly. Upload a clear receipt image.';
+        feedbackEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-700';
+        feedbackEl.textContent = 'Could not read screenshot clearly. Please upload a clearer payment receipt.';
       } finally {
-        btn.disabled = false;
-        btnLabel.textContent = 'Verify UTR & Screenshot to Unlock';
+        verifyBtn.disabled = false;
+        verifyLabel.textContent = 'Verify UTR & Screenshot to Unlock';
       }
     });
 
     // ==========================================
-    // FULL PASSPORT STUDIO ENGINE (ALL FEATURES INCLUDED)
+    // SAMPLE PORTRAIT, FULL-BODY CROPPER & SLOTS
     // ==========================================
     function createSampleStudioPortrait() {
       const c = document.createElement('canvas');
@@ -1443,32 +1533,70 @@
       ctx.fillStyle = '#eab394'; ctx.beginPath(); ctx.ellipse(210, 245, 76, 98, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.ellipse(210, 182, 82, 48, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(182, 242, 6, 0, Math.PI * 2); ctx.arc(238, 242, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(166, 224); ctx.lineTo(196, 222); ctx.moveTo(224, 222); ctx.lineTo(254, 224); ctx.stroke();
       ctx.strokeStyle = '#9f5b47'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(210, 286, 18, 0.2, Math.PI - 0.2); ctx.stroke();
       return c.toDataURL('image/png');
     }
 
     function resetCropTransform() {
-      state.crop = { x: 0, y: 0, scale: 1, rotation: 0, isDragging: false, dragStartX: 0, dragStartY: 0 };
+      const img = state.originalUploadedImage || state.rawImage;
+      const w = img ? (img.naturalWidth || img.width || 420) : 420;
+      const h = img ? (img.naturalHeight || img.height || 540) : 540;
+      const coverScale = Math.max(280 / w, 360 / h);
+
+      state.crop = {
+        x: 0,
+        y: 0,
+        baseScale: coverScale,
+        zoom: 1,
+        scale: coverScale,
+        rotation: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0
+      };
       document.getElementById('crop-zoom-slider').value = '1';
       document.getElementById('crop-zoom-val').textContent = '100%';
+    }
+
+    function applyFullBodyFaceFocus() {
+      const img = state.originalUploadedImage || state.rawImage;
+      if (!img) return;
+      const w = img.naturalWidth || img.width || 420;
+      const h = img.naturalHeight || img.height || 540;
+      const coverScale = Math.max(280 / w, 360 / h);
+      const isTallFullBody = (h / w) > 1.45;
+      const targetZoom = isTallFullBody ? 2.4 : 1.75;
+
+      state.crop.baseScale = coverScale;
+      state.crop.zoom = targetZoom;
+      state.crop.scale = coverScale * targetZoom;
+      state.crop.x = 0;
+      const renderedH = h * state.crop.scale;
+      state.crop.y = Math.round(renderedH * 0.28);
+
+      document.getElementById('crop-zoom-slider').value = targetZoom.toFixed(2);
+      document.getElementById('crop-zoom-val').textContent = Math.round(targetZoom * 100) + '%';
+      drawCropCanvas();
     }
 
     function loadSourceImage(dataUrl, openCrop = false) {
       const img = new Image();
       img.onload = () => {
         state.rawImage = img;
-        if (openCrop || !state.originalUploadedImage) state.originalUploadedImage = img;
+        state.originalUploadedImage = img;
+        state.lastCleanRgbaCanvas = null;
         resetCropTransform();
+
         const w = img.naturalWidth || img.width || 420;
         const h = img.naturalHeight || img.height || 540;
-        state.crop.scale = Math.max(0.3, Math.min(3.5, Math.max(280 / w, 360 / h)));
-        document.getElementById('crop-zoom-slider').value = state.crop.scale.toFixed(2);
-        document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
+        if (openCrop && (h / w) > 1.55) {
+          applyFullBodyFaceFocus();
+          showToast('Full-Body photo detected! Drag/Zoom करके चेहरे को oval में सेट करें।');
+        }
 
         const cropped = renderCroppedPassportImage();
         cropped.onload = () => {
+          state.croppedPortraitImage = cropped;
           if (state.targetSlot === 'all') {
             state.slots.fill(cropped);
             activeSlotLabel.textContent = `All ${state.photoCount} Synced`;
@@ -1485,39 +1613,59 @@
           }
         };
       };
+      img.onerror = () => showToast('Unable to load image. Please try another file.', 'error');
       img.src = dataUrl;
     }
 
     function drawCropCanvas() {
-      if (!state.rawImage) return;
+      const img = state.originalUploadedImage || state.rawImage;
+      if (!img) return;
+      const w = cropCanvas.width;
+      const h = cropCanvas.height;
+      cropCtx.clearRect(0, 0, w, h);
       cropCtx.fillStyle = '#ffffff';
-      cropCtx.fillRect(0, 0, 280, 360);
+      cropCtx.fillRect(0, 0, w, h);
+
       cropCtx.save();
-      cropCtx.translate(140 + state.crop.x, 180 + state.crop.y);
+      cropCtx.translate(w / 2 + state.crop.x, h / 2 + state.crop.y);
       cropCtx.rotate((state.crop.rotation * Math.PI) / 180);
       cropCtx.scale(state.crop.scale, state.crop.scale);
-      const imgW = state.rawImage.naturalWidth || state.rawImage.width;
-      const imgH = state.rawImage.naturalHeight || state.rawImage.height;
-      cropCtx.drawImage(state.rawImage, -imgW / 2, -imgH / 2, imgW, imgH);
+      const imgW = img.naturalWidth || img.width;
+      const imgH = img.naturalHeight || img.height;
+      cropCtx.drawImage(img, -imgW / 2, -imgH / 2, imgW, imgH);
       cropCtx.restore();
     }
 
-    function renderCroppedPassportImage() {
+    function renderCroppedPassportImage(outW = 1400, outH = 1800) {
+      const img = state.originalUploadedImage || state.rawImage;
+      const targetW = state.outputQuality === '4k' ? outW : 700;
+      const targetH = state.outputQuality === '4k' ? outH : 900;
       const out = document.createElement('canvas');
-      out.width = 420; out.height = 540;
-      const ctx = out.getContext('2d');
+      out.width = targetW; out.height = targetH;
+      const ctx = out.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 420, 540);
-      if (state.rawImage) {
-        const r = 420 / 280;
+      ctx.fillRect(0, 0, targetW, targetH);
+      if (img) {
+        const r = targetW / 280;
         ctx.save();
-        ctx.translate(210 + state.crop.x * r, 270 + state.crop.y * r);
+        ctx.translate(targetW / 2 + state.crop.x * r, targetH / 2 + state.crop.y * r);
         ctx.rotate((state.crop.rotation * Math.PI) / 180);
         ctx.scale(state.crop.scale * r, state.crop.scale * r);
-        const imgW = state.rawImage.naturalWidth || state.rawImage.width;
-        const imgH = state.rawImage.naturalHeight || state.rawImage.height;
-        ctx.drawImage(state.rawImage, -imgW / 2, -imgH / 2, imgW, imgH);
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        ctx.drawImage(img, -imgW / 2, -imgH / 2, imgW, imgH);
         ctx.restore();
+
+        // 4K Studio Detail Sharpening Pass (enhances crispness without changing facial features)
+        if (state.outputQuality === '4k') {
+          try {
+            const imgData = ctx.getImageData(0, 0, targetW, targetH);
+            applyUnsharpMask(imgData.data, targetW, targetH, 0.45);
+            ctx.putImageData(imgData, 0, 0);
+          } catch (_) {}
+        }
       }
       const res = new Image();
       res.src = out.toDataURL('image/png', 1.0);
@@ -1529,16 +1677,15 @@
       for (let i = 0; i < state.photoCount; i++) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = `Slot #${i + 1}: Click to upload a separate photo`;
-        btn.className = 'relative aspect-[3.5/4.5] rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-slate-100 dark:bg-slate-800 transition';
+        btn.className = 'relative aspect-[3.5/4.5] rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-slate-100 dark:bg-slate-800';
         if (state.slots[i]) {
-          const im = document.createElement('img');
-          im.src = state.slots[i].src;
-          im.className = 'w-full h-full object-cover';
-          btn.appendChild(im);
+          const thumb = document.createElement('img');
+          thumb.src = state.slots[i].src;
+          thumb.className = 'w-full h-full object-cover';
+          btn.appendChild(thumb);
         }
         const badge = document.createElement('span');
-        badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold leading-tight';
+        badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold';
         badge.textContent = i + 1;
         btn.appendChild(badge);
         btn.addEventListener('click', () => {
@@ -1550,282 +1697,164 @@
       }
     }
 
-    // Bilateral Denoise + Unsharp Mask HD Clarity
-    function applyHdBilateralAndSharpen(rgbaData, width, height, amount = 0.85) {
+    // ==========================================
+    // MODNet AI BACKGROUND REMOVAL & HD CLARITY
+    // ==========================================
+    function hexToRgb(hex) {
+      const clean = (hex || '#38bdf8').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function applyUnsharpMask(rgbaData, width, height, amount = 0.75) {
       const copy = new Uint8ClampedArray(rgbaData);
-      const denoised = new Uint8ClampedArray(rgbaData.length);
-      const sigmaColor = 32;
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-          const cIdx = (y * width + x) * 4;
-          const cr = copy[cIdx], cg = copy[cIdx + 1], cb = copy[cIdx + 2];
-          let sumR = 0, sumG = 0, sumB = 0, wSum = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const pIdx = ((y + ky) * width + (x + kx)) * 4;
-              const diff = Math.abs(copy[pIdx] - cr) + Math.abs(copy[pIdx + 1] - cg) + Math.abs(copy[pIdx + 2] - cb);
-              const weight = diff < sigmaColor ? (kx === 0 && ky === 0 ? 4 : 2) : 0.15;
-              sumR += copy[pIdx] * weight;
-              sumG += copy[pIdx + 1] * weight;
-              sumB += copy[pIdx + 2] * weight;
-              wSum += weight;
-            }
-          }
-          denoised[cIdx] = sumR / wSum;
-          denoised[cIdx + 1] = sumG / wSum;
-          denoised[cIdx + 2] = sumB / wSum;
-          denoised[cIdx + 3] = copy[cIdx + 3];
-        }
-      }
       const blurred = new Uint8ClampedArray(rgbaData.length);
       const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
-          let r = 0, g = 0, b = 0, kIdx = 0;
+          let r = 0, g = 0, b = 0, k = 0;
           for (let ky = -1; ky <= 1; ky++) {
             for (let kx = -1; kx <= 1; kx++) {
-              const pIdx = ((y + ky) * width + (x + kx)) * 4;
-              const w = kernel[kIdx++];
-              r += denoised[pIdx] * w; g += denoised[pIdx + 1] * w; b += denoised[pIdx + 2] * w;
+              const p = ((y + ky) * width + (x + kx)) * 4;
+              const w = kernel[k++];
+              r += copy[p] * w; g += copy[p + 1] * w; b += copy[p + 2] * w;
             }
           }
-          const outIdx = (y * width + x) * 4;
-          blurred[outIdx] = r / 16; blurred[outIdx + 1] = g / 16; blurred[outIdx + 2] = b / 16;
+          const o = (y * width + x) * 4;
+          blurred[o] = r / 16; blurred[o + 1] = g / 16; blurred[o + 2] = b / 16;
         }
       }
       for (let i = 0; i < rgbaData.length; i += 4) {
-        if (rgbaData[i + 3] === 0) continue;
-        rgbaData[i] = Math.max(0, Math.min(255, denoised[i] + (denoised[i] - blurred[i]) * amount));
-        rgbaData[i + 1] = Math.max(0, Math.min(255, denoised[i + 1] + (denoised[i + 1] - blurred[i + 1]) * amount));
-        rgbaData[i + 2] = Math.max(0, Math.min(255, denoised[i + 2] + (denoised[i + 2] - blurred[i + 2]) * amount));
-      }
-    }
-
-    function decontaminateEdgeHalos(rgbaData, alphaMask, width, height) {
-      const orig = new Uint8ClampedArray(rgbaData);
-      for (let y = 2; y < height - 2; y++) {
-        for (let x = 2; x < width - 2; x++) {
-          const idx = y * width + x;
-          const a = alphaMask[idx];
-          if (a > 0.05 && a < 0.92) {
-            let bestAlpha = a, bestP = idx * 4;
-            for (let ky = -2; ky <= 2; ky++) {
-              for (let kx = -2; kx <= 2; kx++) {
-                const nIdx = (y + ky) * width + (x + kx);
-                if (alphaMask[nIdx] > bestAlpha) { bestAlpha = alphaMask[nIdx]; bestP = nIdx * 4; }
-              }
-            }
-            if (bestAlpha > 0.85) {
-              const p = idx * 4;
-              rgbaData[p] = orig[bestP]; rgbaData[p + 1] = orig[bestP + 1]; rgbaData[p + 2] = orig[bestP + 2];
-            }
-          }
-        }
+        rgbaData[i] = Math.max(0, Math.min(255, copy[i] + (copy[i] - blurred[i]) * amount));
+        rgbaData[i + 1] = Math.max(0, Math.min(255, copy[i + 1] + (copy[i + 1] - blurred[i + 1]) * amount));
+        rgbaData[i + 2] = Math.max(0, Math.min(255, copy[i + 2] + (copy[i + 2] - blurred[i + 2]) * amount));
       }
     }
 
     let modnetModel = null, modnetProc = null;
     async function processBackgroundAndHd() {
       if (state.isProcessingAiBg) return;
-      const src = state.originalUploadedImage || state.rawImage;
+      const src = state.croppedPortraitImage || state.slots.find(Boolean) || state.originalUploadedImage || state.rawImage;
       if (!src) return showToast('Please upload a photo first!', 'error');
 
       const hdEnhance = document.getElementById('hd-enhance-toggle').checked;
       const bgHex = state.selectedStudioBgHex;
       const bgName = state.selectedStudioBgName;
-
-      const inlineLoader = document.getElementById('ai-bg-loading');
+      const loadingEl = document.getElementById('ai-bg-loading');
       const stageLoader = document.getElementById('stage-bg-loader');
+      const stageSub = document.getElementById('stage-loader-sub');
       const applyBtn = document.getElementById('apply-ai-bg-hd-btn');
+      const btnText = document.getElementById('ai-bg-btn-text');
+
       state.isProcessingAiBg = true;
-      inlineLoader.classList.remove('hidden');
+      loadingEl.classList.remove('hidden');
       stageLoader.classList.remove('hidden');
       applyBtn.disabled = true;
+      btnText.textContent = 'Processing BG & HD...';
 
       try {
-        let editedDataUrl = '';
-        if (state.bgProcessingMode === 'unlimited') {
-          const maxDim = 1100;
-          let w = src.naturalWidth || src.width || 600;
-          let h = src.naturalHeight || src.height || 800;
-          if (w > maxDim || h > maxDim) {
-            const ratio = Math.min(maxDim / w, maxDim / h);
-            w = Math.round(w * ratio); h = Math.round(h * ratio);
-          }
-          const work = document.createElement('canvas');
-          work.width = w; work.height = h;
-          const wCtx = work.getContext('2d', { willReadFrequently: true });
-          wCtx.drawImage(src, 0, 0, w, h);
+        const w = src.naturalWidth || src.width || 700;
+        const h = src.naturalHeight || src.height || 900;
+        const work = document.createElement('canvas');
+        work.width = w; work.height = h;
+        const ctx = work.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(src, 0, 0, w, h);
 
-          let alpha = null;
-          let hf = window.__HF_TRANSFORMERS__;
-          if (!hf) {
-            try {
-              hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
-              hf.env.allowLocalModels = false;
-              hf.env.backends.onnx.wasm.numThreads = 1;
-              window.__HF_TRANSFORMERS__ = hf;
-            } catch (_) {}
-          }
-          if (hf) {
-            if (!modnetModel) {
-              document.getElementById('stage-loader-sub').textContent = 'First-time MODNet Portrait AI load ho raha hai (~25MB, phir lifetime offline chalega)...';
+        let alpha = null;
+        let hf = window.__HF_TRANSFORMERS__;
+        if (!hf) {
+          try {
+            hf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+            hf.env.allowLocalModels = false;
+            hf.env.backends.onnx.wasm.numThreads = 1;
+            window.__HF_TRANSFORMERS__ = hf;
+          } catch (_) {}
+        }
+
+        if (hf) {
+          try {
+            if (!modnetModel || !modnetProc) {
+              stageSub.textContent = 'First-time Portrait Matting AI (~25MB) load ho raha hai...';
               modnetModel = await hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' });
               modnetProc = await hf.AutoProcessor.from_pretrained('Xenova/modnet');
             }
-            document.getElementById('stage-loader-sub').textContent = 'MODNet AI se baal aur background clean cut ho rahe hain...';
+            stageSub.textContent = 'MODNet AI se baal aur background clean cut ho rahe hain...';
             const rawImg = hf.RawImage.fromCanvas(work);
             const { pixel_values } = await modnetProc(rawImg);
             const { output } = await modnetModel({ input: pixel_values });
             const maskRaw = await hf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
+            const maskData = maskRaw.data;
+            const ch = maskRaw.channels || 1;
             const lowCut = ((state.edgeTighten - 15) / 70) * 0.35;
             alpha = new Float32Array(w * h);
             for (let i = 0; i < w * h; i++) {
-              const v = maskRaw.data[i * (maskRaw.channels || 1)] / 255;
+              const v = maskData[i * ch] / 255;
               alpha[i] = v <= lowCut ? 0 : v >= 0.92 ? 1 : (v - lowCut) / (0.92 - lowCut);
             }
+          } catch (_) {
+            alpha = null;
           }
-
-          const imgData = wCtx.getImageData(0, 0, w, h);
-          const d = imgData.data;
-          if (alpha) decontaminateEdgeHalos(d, alpha, w, h);
-          const bgRgb = hexToRgb(bgHex);
-
-          for (let i = 0, p = 0; i < w * h; i++, p += 4) {
-            const a = alpha ? alpha[i] : 1;
-            d[p] = Math.round(d[p] * a + bgRgb.r * (1 - a));
-            d[p + 1] = Math.round(d[p + 1] * a + bgRgb.g * (1 - a));
-            d[p + 2] = Math.round(d[p + 2] * a + bgRgb.b * (1 - a));
-            d[p + 3] = 255;
-          }
-          if (hdEnhance) applyHdBilateralAndSharpen(d, w, h, 0.85);
-          wCtx.putImageData(imgData, 0, 0);
-          editedDataUrl = work.toDataURL('image/png', 1.0);
-        } else {
-          // Cloud Gemini 3.1 Flash Image Mode
-          const c = document.createElement('canvas');
-          c.width = src.width; c.height = src.height;
-          c.getContext('2d').drawImage(src, 0, 0);
-          const base64Data = c.toDataURL('image/png').split(',')[1];
-          const prompt = `Edit this passport portrait photo: completely remove the original background and replace it with a clean, uniform, solid studio background in exact color ${bgName} (hex ${bgHex}) with smooth natural hair-edge cutouts. ${hdEnhance ? 'Enhance overall sharpness and studio lighting to DSLR HD clarity.' : ''} CRITICAL: Do NOT alter or change the person's facial features or identity.`;
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=`;
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/png', data: base64Data } }] }],
-              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
-            })
-          });
-          const json = await res.json();
-          const part = json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
-          if (!part) throw new Error('Cloud AI unavailable');
-          editedDataUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
         }
 
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        if (!alpha) {
+          // Offline color-distance fallback
+          const step = Math.max(1, Math.floor(Math.min(w, h) / 40));
+          const samples = [];
+          for (let x = 0; x < w; x += step) samples.push([data[x * 4], data[x * 4 + 1], data[x * 4 + 2]]);
+          const medR = samples.map((s) => s[0]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
+          const medG = samples.map((s) => s[1]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
+          const medB = samples.map((s) => s[2]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
+          alpha = new Float32Array(w * h);
+          const thresh = 28 + (state.edgeTighten / 100) * 35;
+          for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+            const dist = Math.hypot(data[p] - medR, data[p + 1] - medG, data[p + 2] - medB);
+            alpha[i] = Math.max(0, Math.min(1, (dist - thresh) / 35));
+          }
+        }
+
+        const bgRgb = hexToRgb(bgHex);
+        for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+          const a = alpha[i];
+          data[p] = Math.round(data[p] * a + bgRgb.r * (1 - a));
+          data[p + 1] = Math.round(data[p + 1] * a + bgRgb.g * (1 - a));
+          data[p + 2] = Math.round(data[p + 2] * a + bgRgb.b * (1 - a));
+          data[p + 3] = 255;
+        }
+
+        if (hdEnhance) applyUnsharpMask(data, w, h, 0.75);
+        ctx.putImageData(imgData, 0, 0);
+
+        const editedDataUrl = work.toDataURL('image/png', 1.0);
         const editedImg = new Image();
         editedImg.onload = () => {
-          const oldW = state.rawImage ? state.rawImage.width : editedImg.width;
-          state.rawImage = editedImg;
-          state.crop.scale = state.crop.scale * (oldW / editedImg.width);
-          const cropped = renderCroppedPassportImage();
-          cropped.onload = () => {
-            if (state.targetSlot === 'all') state.slots.fill(cropped);
-            else state.slots[state.targetSlot] = cropped;
-            currentCroppedThumb.src = cropped.src;
-            renderSlotsUI();
-            renderSheet();
-            showToast(`Background changed to ${bgName} & HD clarity applied!`);
-          };
+          if (state.targetSlot === 'all') state.slots.fill(editedImg);
+          else state.slots[state.targetSlot] = editedImg;
+          currentCroppedThumb.src = editedImg.src;
+          renderSlotsUI();
+          renderSheet();
+          showToast(`Background changed to ${bgName} & HD clarity applied!`);
         };
         editedImg.src = editedDataUrl;
       } catch (e) {
-        showToast('Processing error. Try Unlimited Local mode.', 'error');
+        showToast('Background processing failed. Please try again.', 'error');
       } finally {
         state.isProcessingAiBg = false;
-        inlineLoader.classList.add('hidden');
+        loadingEl.classList.add('hidden');
         stageLoader.classList.add('hidden');
         applyBtn.disabled = false;
+        btnText.textContent = state.bgProcessingMode === 'unlimited'
+          ? 'Remove BG, Apply Color & Make HD (Unlimited)'
+          : 'Remove BG, Apply Color & Make HD (AI)';
       }
     }
 
-    // Touch-Up Brush Modal (Restored!)
-    const eraserModal = document.getElementById('eraser-modal');
-    const touchupCanvas = document.getElementById('touchup-canvas');
-    const touchupCtx = touchupCanvas.getContext('2d');
-    let touchupMode = 'erase';
-    let touchupBrushRadius = 22;
-    let isTouchupDrawing = false;
-
-    document.getElementById('open-manual-eraser-btn').addEventListener('click', () => {
-      if (!state.rawImage) return showToast('Please upload a photo first!', 'error');
-      const currentCropped = renderCroppedPassportImage();
-      currentCropped.onload = () => {
-        touchupCtx.clearRect(0, 0, 420, 540);
-        touchupCtx.drawImage(currentCropped, 0, 0, 420, 540);
-        eraserModal.classList.remove('hidden');
-      };
-    });
-
-    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => {
-      touchupMode = 'erase';
-      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5';
-      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
-    });
-
-    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => {
-      touchupMode = 'restore';
-      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5';
-      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
-    });
-
-    document.getElementById('touchup-brush-size').addEventListener('input', (e) => {
-      touchupBrushRadius = parseInt(e.target.value, 10);
-      document.getElementById('touchup-brush-size-val').textContent = `${touchupBrushRadius}px`;
-    });
-
-    function paintTouchupAt(clientX, clientY) {
-      const rect = touchupCanvas.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * 420;
-      const y = ((clientY - rect.top) / rect.height) * 540;
-      touchupCtx.save();
-      touchupCtx.beginPath();
-      touchupCtx.arc(x, y, touchupBrushRadius, 0, Math.PI * 2);
-      touchupCtx.clip();
-      if (touchupMode === 'erase') {
-        touchupCtx.fillStyle = state.selectedStudioBgHex;
-        touchupCtx.fillRect(x - touchupBrushRadius, y - touchupBrushRadius, touchupBrushRadius * 2, touchupBrushRadius * 2);
-      } else if (state.originalUploadedImage) {
-        const ratio = 420 / 280;
-        touchupCtx.translate(210 + state.crop.x * ratio, 270 + state.crop.y * ratio);
-        touchupCtx.rotate((state.crop.rotation * Math.PI) / 180);
-        touchupCtx.scale(state.crop.scale * ratio, state.crop.scale * ratio);
-        touchupCtx.drawImage(state.originalUploadedImage, -state.originalUploadedImage.width / 2, -state.originalUploadedImage.height / 2);
-      }
-      touchupCtx.restore();
-    }
-
-    touchupCanvas.addEventListener('pointerdown', (e) => { isTouchupDrawing = true; touchupCanvas.setPointerCapture(e.pointerId); paintTouchupAt(e.clientX, e.clientY); });
-    touchupCanvas.addEventListener('pointermove', (e) => { if (isTouchupDrawing) paintTouchupAt(e.clientX, e.clientY); });
-    touchupCanvas.addEventListener('pointerup', (e) => { isTouchupDrawing = false; touchupCanvas.releasePointerCapture(e.pointerId); });
-
-    document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
-    document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
-    document.getElementById('save-eraser-btn').addEventListener('click', () => {
-      const cleanedImg = new Image();
-      cleanedImg.onload = () => {
-        if (state.targetSlot === 'all') state.slots.fill(cleanedImg);
-        else state.slots[state.targetSlot] = cleanedImg;
-        currentCroppedThumb.src = cleanedImg.src;
-        eraserModal.classList.add('hidden');
-        renderSlotsUI();
-        renderSheet();
-        showToast('Touch-up saved & applied!');
-      };
-      cleanedImg.src = touchupCanvas.toDataURL('image/png', 1.0);
-    });
-
-    // Grid & 300 DPI Sheet Rendering (Full Orientation, Custom Size, Border Colors, Spacing, Tile Rotation)
+    // ==========================================
+    // 300 DPI SHEET LAYOUT, RENDER, DOWNLOAD & PRINT
+    // ==========================================
     function getBasePaperDimensionsInches() {
       if (state.paperSize === 'custom') {
         return {
@@ -1834,82 +1863,91 @@
         };
       }
       const preset = PAPER_PRESETS[state.paperSize] || PAPER_PRESETS['4x6'];
-      const shortSide = Math.min(preset.wIn, preset.hIn);
-      const longSide = Math.max(preset.wIn, preset.hIn);
-      return state.orientation === 'landscape' ? { wIn: longSide, hIn: shortSide } : { wIn: shortSide, hIn: longSide };
+      const shortS = Math.min(preset.wIn, preset.hIn);
+      const longS = Math.max(preset.wIn, preset.hIn);
+      return state.orientation === 'landscape' ? { wIn: longS, hIn: shortS } : { wIn: shortS, hIn: longS };
     }
 
     function computeGridMetrics() {
-      const DPI = 300;
+      const DPI = state.outputQuality === '4k' ? 600 : 300;
+      const dpiScale = DPI / 300;
       const { wIn, hIn } = getBasePaperDimensionsInches();
       const baseW = Math.round(wIn * DPI);
       const baseH = Math.round(hIn * DPI);
 
       const passPreset = PASSPORT_PRESETS[state.passportSize] || PASSPORT_PRESETS['35x45'];
-      const isTileSideways = state.tileRotation === 90 || state.tileRotation === 270;
-      const pWIn = isTileSideways ? passPreset.hIn : passPreset.wIn;
-      const pHIn = isTileSideways ? passPreset.wIn : passPreset.hIn;
+      const sideways = state.tileRotation === 90 || state.tileRotation === 270;
+      const pWIn = sideways ? passPreset.hIn : passPreset.wIn;
+      const pHIn = sideways ? passPreset.wIn : passPreset.hIn;
 
-      const gapPx = state.gap * 2.0;
-      const outerMargin = 32;
-      const targetPhotoW = pWIn * DPI;
-      const targetPhotoH = pHIn * DPI;
+      const gapPx = state.gap * 2.0 * dpiScale;
+      const outerMargin = 32 * dpiScale;
+      const targetW = pWIn * DPI;
+      const targetH = pHIn * DPI;
 
-      let cols = Math.max(1, Math.floor((baseW - outerMargin * 2 + gapPx) / (targetPhotoW * 0.94 + gapPx)));
-      let rows = Math.max(1, Math.floor((baseH - outerMargin * 2 + gapPx) / (targetPhotoH * 0.94 + gapPx)));
+      let cols = Math.max(1, Math.floor((baseW - outerMargin * 2 + gapPx) / (targetW * 0.94 + gapPx)));
+      let rows = Math.max(1, Math.floor((baseH - outerMargin * 2 + gapPx) / (targetH * 0.94 + gapPx)));
 
-      if (state.paperSize === '4x6' && state.passportSize === '35x45' && !isTileSideways) {
-        if (wIn >= hIn) { cols = 4; rows = 2; } else { cols = 2; rows = 4; }
+      if (state.paperSize === '4x6' && state.passportSize === '35x45' && !sideways) {
+        if (wIn >= hIn) { cols = 4; rows = 2; }
+        else { cols = 2; rows = 4; }
       }
 
       const maxCapacity = Math.min(40, cols * rows);
       const availW = baseW - outerMargin * 2 - gapPx * (cols - 1);
       const availH = baseH - outerMargin * 2 - gapPx * (rows - 1);
-      const passportAspect = pWIn / pHIn;
+      const aspect = pWIn / pHIn;
 
-      let photoW = Math.min(targetPhotoW, availW / cols);
-      let photoH = photoW / passportAspect;
-      if (photoH > Math.min(targetPhotoH, availH / rows)) {
-        photoH = Math.min(targetPhotoH, availH / rows);
-        photoW = photoH * passportAspect;
+      let photoW = Math.min(targetW, availW / cols);
+      let photoH = photoW / aspect;
+      if (photoH > Math.min(targetH, availH / rows)) {
+        photoH = Math.min(targetH, availH / rows);
+        photoW = photoH * aspect;
       }
-      return { wIn, hIn, baseW, baseH, cols, rows, maxCapacity, photoW, photoH, gapPx };
+      return { DPI, dpiScale, wIn, hIn, baseW, baseH, cols, rows, maxCapacity, photoW, photoH, gapPx };
     }
 
     function recalculateGridCapacity(autoFillMax = false) {
-      const metrics = computeGridMetrics();
-      state.maxCapacity = metrics.maxCapacity;
+      const m = computeGridMetrics();
+      state.maxCapacity = m.maxCapacity;
       const slider = document.getElementById('photo-count-slider');
       slider.max = state.maxCapacity;
       if (autoFillMax || state.photoCount > state.maxCapacity) state.photoCount = state.maxCapacity;
       slider.value = state.photoCount;
-      document.getElementById('photo-count-val').textContent =
-        state.photoCount === state.maxCapacity
-          ? `${state.photoCount} Photos (Full ${metrics.cols}×${metrics.rows} Grid)`
-          : `${state.photoCount} of ${state.maxCapacity} Photos`;
+      document.getElementById('photo-count-val').textContent = state.photoCount === state.maxCapacity
+        ? `${state.photoCount} Photos (Full ${m.cols}×${m.rows} Grid)`
+        : `${state.photoCount} of ${state.maxCapacity} Photos`;
     }
 
     function renderSheet() {
-      const metrics = computeGridMetrics();
-      const { wIn, hIn, baseW, baseH, cols, rows, photoW, photoH, gapPx } = metrics;
+      const m = computeGridMetrics();
+      const { DPI, dpiScale, wIn, hIn, baseW, baseH, cols, rows, photoW, photoH, gapPx } = m;
 
       const baseCanvas = document.createElement('canvas');
       baseCanvas.width = baseW; baseCanvas.height = baseH;
       const ctx = baseCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, baseW, baseH);
 
       const startX = (baseW - (cols * photoW + (cols - 1) * gapPx)) / 2;
       const startY = (baseH - (rows * photoH + (rows - 1) * gapPx)) / 2;
-      const filterStr = `brightness(${state.filters.brightness}%) contrast(${state.filters.contrast}%) saturate(${state.filters.saturation}%)`;
+
+      // Ultra Glossy Photo Paper Ink Calibration (richer deep tones + crisp highlight punch)
+      const glossyBoost = state.paperFinish === 'ultra_glossy';
+      const adjBright = Number(state.filters.brightness) + (glossyBoost ? 2 : 0);
+      const adjContrast = Number(state.filters.contrast) + (glossyBoost ? 7 : 0);
+      const adjSat = Number(state.filters.saturation) + (glossyBoost ? 10 : 0);
+      const filterStr = `brightness(${adjBright}%) contrast(${adjContrast}%) saturate(${adjSat}%)`;
 
       for (let idx = 0; idx < state.photoCount; idx++) {
         const r = Math.floor(idx / cols);
         const c = idx % cols;
         const x = startX + c * (photoW + gapPx);
         const y = startY + r * (photoH + gapPx);
-
         const img = state.slots[idx];
+
         if (img) {
           ctx.save();
           ctx.filter = filterStr;
@@ -1924,82 +1962,122 @@
         }
 
         if (state.borderWidth > 0) {
-          const scaledBorder = state.borderWidth * 2.5;
+          const b = state.borderWidth * 2.5 * dpiScale;
           ctx.save();
           ctx.strokeStyle = state.borderColor;
-          ctx.lineWidth = scaledBorder;
-          ctx.strokeRect(x + scaledBorder / 2, y + scaledBorder / 2, photoW - scaledBorder, photoH - scaledBorder);
+          ctx.lineWidth = b;
+          ctx.strokeRect(x + b / 2, y + b / 2, photoW - b, photoH - b);
           ctx.restore();
         }
 
         if (state.showCutGuides) {
           ctx.save();
           ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([8, 8]);
+          ctx.lineWidth = 1.5 * dpiScale;
+          ctx.setLineDash([8 * dpiScale, 8 * dpiScale]);
           ctx.strokeRect(x - gapPx / 2, y - gapPx / 2, photoW + gapPx, photoH + gapPx);
           ctx.restore();
         }
       }
 
       const rot = ((state.sheetRotation % 360) + 360) % 360;
-      const isRotated90 = rot === 90 || rot === 270;
-      const finalW = isRotated90 ? baseH : baseW;
-      const finalH = isRotated90 ? baseW : baseH;
-      const finalWIn = isRotated90 ? hIn : wIn;
-      const finalHIn = isRotated90 ? wIn : hIn;
+      const rot90 = rot === 90 || rot === 270;
+      const finalW = rot90 ? baseH : baseW;
+      const finalH = rot90 ? baseW : baseH;
+      const finalWIn = rot90 ? hIn : wIn;
+      const finalHIn = rot90 ? wIn : hIn;
 
       sheetCanvas.width = finalW;
       sheetCanvas.height = finalH;
+      sheetCtx.imageSmoothingEnabled = true;
+      sheetCtx.imageSmoothingQuality = 'high';
+      sheetCtx.save();
       sheetCtx.fillStyle = '#ffffff';
       sheetCtx.fillRect(0, 0, finalW, finalH);
-      sheetCtx.save();
       sheetCtx.translate(finalW / 2, finalH / 2);
       sheetCtx.rotate((rot * Math.PI) / 180);
       sheetCtx.drawImage(baseCanvas, -baseW / 2, -baseH / 2);
       sheetCtx.restore();
 
-      document.getElementById('dynamic-print-style').innerHTML = `@media print { @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; } }`;
-      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : PAPER_PRESETS[state.paperSize].name;
-      const passLabel = PASSPORT_PRESETS[state.passportSize].label;
+      document.getElementById('dynamic-print-style').innerHTML = `@media print { @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; } body, img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }`;
+      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : (PAPER_PRESETS[state.paperSize]?.name || '4×6 Inch');
+      const qualityTag = state.outputQuality === '4k' ? '4K Ultra-HD' : 'HD';
+      const finishTag = state.paperFinish === 'ultra_glossy' ? 'Ultra Glossy Paper' : 'Matte Paper';
 
-      document.getElementById('preview-heading').innerHTML = `<i class="fa-solid fa-table-cells text-blue-600"></i> ${presetLabel} Studio Sheet (${state.photoCount} Photos)`;
-      document.getElementById('main-print-label').textContent = `Print ${presetLabel} Sheet (प्रिंट करें)`;
+      document.getElementById('preview-heading').innerHTML = `<i class="fa-solid fa-table-cells text-blue-600"></i> ${presetLabel} ${qualityTag} Sheet (${state.photoCount} Photos)`;
+      document.getElementById('main-print-label').textContent = `Print ${presetLabel} (${finishTag})`;
+      document.getElementById('download-jpg-label').textContent = state.outputQuality === '4k' ? 'Download 4K JPG' : 'Download HD JPG';
       document.getElementById('sheet-rotation-badge').textContent = `${rot}°`;
       document.getElementById('tile-rotation-val').textContent = `${state.tileRotation}°`;
-      document.getElementById('sheet-spec-badge').textContent = `Final Output: ${finalWIn.toFixed(2)} × ${finalHIn.toFixed(2)} in (${finalW} × ${finalH} px @ 300 DPI) • Cut: ${passLabel} • Rotated: ${rot}°`;
+      document.getElementById('sheet-spec-badge').textContent = `Output: ${finalWIn.toFixed(2)}×${finalHIn.toFixed(2)} in (${finalW}×${finalH} px @ ${DPI} DPI ${qualityTag}) • ${finishTag} • Rotated: ${rot}°`;
     }
 
     function downloadSheet(format = 'jpeg') {
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
       const ext = format === 'png' ? 'png' : 'jpg';
+      const qTag = state.outputQuality === '4k' ? '4K_600DPI' : 'HD_300DPI';
+      const finishTag = state.paperFinish === 'ultra_glossy' ? 'UltraGlossy' : 'Matte';
       const link = document.createElement('a');
-      link.download = `Passport_${state.paperSize}_${state.photoCount}Photos_Rot${state.sheetRotation}_${ext.toUpperCase()}.${ext}`;
-      link.href = sheetCanvas.toDataURL(mime, 0.98);
+      link.download = `Passport_${state.paperSize}_${state.photoCount}Photos_${qTag}_${finishTag}.${ext}`;
+      link.href = sheetCanvas.toDataURL(mime, 1.0);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      logUserActivity(`Downloaded ${ext.toUpperCase()} sheet`);
-      showToast(`Studio Sheet downloaded as ${ext.toUpperCase()}!`);
+      showToast(`${qTag} (${finishTag}) Sheet downloaded as ${ext.toUpperCase()}!`);
     }
 
     function triggerPrint() {
       const dataUrl = sheetCanvas.toDataURL('image/png', 1.0);
       const { wIn, hIn } = getBasePaperDimensionsInches();
       const rot = ((state.sheetRotation % 360) + 360) % 360;
-      const isRotated90 = rot === 90 || rot === 270;
-      const finalWIn = isRotated90 ? hIn : wIn;
-      const finalHIn = isRotated90 ? wIn : hIn;
+      const rot90 = rot === 90 || rot === 270;
+      const finalWIn = rot90 ? hIn : wIn;
+      const finalHIn = rot90 ? wIn : hIn;
+      const isGlossy = state.paperFinish === 'ultra_glossy';
+      const is4k = state.outputQuality === '4k';
 
       document.getElementById('print-only-img').src = dataUrl;
-      logUserActivity('Printed passport sheet');
-
-      const printHtml = `<!DOCTYPE html><html><head><title>Print Studio Sheet</title><style>@page{size:${finalWIn}in ${finalHIn}in;margin:0;}html,body{margin:0;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;}img{max-width:${finalWIn}in;max-height:${finalHIn}in;width:100%;height:100%;object-fit:contain;}</style></head><body><img id="pImg" src="${dataUrl}"/><script>const i=document.getElementById('pImg');function go(){setTimeout(()=>{window.focus();window.print();},200);}if(i.complete)go();else i.onload=go;<\/script></body></html>`;
+      const printHtml = `<!DOCTYPE html>
+      <html>
+      <head>
+        <title>Print ${is4k ? '4K Ultra-HD' : 'HD'} ${isGlossy ? 'Ultra Glossy' : 'Matte'} Passport Sheet</title>
+        <style>
+          @page { size: ${finalWIn}in ${finalHIn}in; margin: 0; }
+          * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          html, body { width: 100%; height: 100%; background: #f8fafc; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+          .no-print-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 99; max-width: 95vw; }
+          .no-print-bar strong { color: #34d399; }
+          .no-print-btn { background: #10b981; color: #fff; border: none; padding: 7px 14px; border-radius: 9px; font-weight: 800; cursor: pointer; font-size: 12px; }
+          img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: high-quality; background: #fff; box-shadow: 0 12px 35px rgba(0,0,0,0.18); }
+          @media print {
+            html, body { background: #fff !important; overflow: hidden !important; }
+            .no-print-bar { display: none !important; }
+            img { width: ${finalWIn}in !important; height: ${finalHIn}in !important; max-width: 100% !important; max-height: 100% !important; box-shadow: none !important; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="no-print-bar">
+          <div>
+            <strong>${is4k ? '4K 600 DPI' : '300 DPI'} • ${isGlossy ? 'Ultra Glossy Paper Mode' : 'Matte Mode'}:</strong>
+            Printer Settings में Media Type = <strong>Photo Paper Glossy / Ultra Glossy</strong> और Quality = <strong>High</strong> चुनें।
+          </div>
+          <button class="no-print-btn" onclick="window.print()">Print Now</button>
+        </div>
+        <img id="pImg" src="${dataUrl}" />
+        <script>
+          const i = document.getElementById('pImg');
+          function go() { setTimeout(() => { window.focus(); window.print(); }, 250); }
+          if (i.complete) go(); else i.onload = go;
+        <\/script>
+      </body>
+      </html>`;
 
       try {
-        const win = window.open('', '_blank', 'width=900,height=700');
-        if (win && !win.closed) {
-          win.document.open(); win.document.write(printHtml); win.document.close();
+        const w = window.open('', '_blank', 'width=960,height=740');
+        if (w && !w.closed) {
+          w.document.open(); w.document.write(printHtml); w.document.close();
+          showToast(`Opening ${is4k ? '4K' : 'HD'} ${isGlossy ? 'Ultra Glossy' : 'Matte'} Print Preview...`);
           return;
         }
       } catch (_) {}
@@ -2008,44 +2086,58 @@
     }
 
     // ==========================================
-    // ALL UI EVENT BINDINGS
+    // UI EVENT LISTENERS
     // ==========================================
     dropZone.addEventListener('click', () => { state.targetSlot = 'all'; photoInput.click(); });
     photoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => loadSourceImage(ev.target.result, true);
-      reader.readAsDataURL(file);
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => loadSourceImage(ev.target.result, true);
+      r.readAsDataURL(f);
       photoInput.value = '';
     });
+
     dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-blue-600'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-blue-600'));
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('border-blue-600');
-      const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) {
+      const f = e.dataTransfer.files[0];
+      if (f && f.type.startsWith('image/')) {
         state.targetSlot = 'all';
         const r = new FileReader();
         r.onload = (ev) => loadSourceImage(ev.target.result, true);
-        r.readAsDataURL(file);
+        r.readAsDataURL(f);
       }
     });
 
-    document.getElementById('load-demo-btn').addEventListener('click', () => loadSourceImage(createSampleStudioPortrait(), false));
-    document.getElementById('open-cropper-btn').addEventListener('click', () => { cropperModal.classList.remove('hidden'); drawCropCanvas(); });
+    document.getElementById('load-demo-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.targetSlot = 'all';
+      loadSourceImage(createSampleStudioPortrait(), false);
+      showToast('Sample studio portrait loaded!');
+    });
+
+    document.getElementById('open-cropper-btn').addEventListener('click', () => {
+      if (!state.originalUploadedImage && !state.rawImage) return showToast('Upload a photo first!', 'error');
+      cropperModal.classList.remove('hidden');
+      drawCropCanvas();
+    });
     document.getElementById('close-cropper-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
     document.getElementById('cancel-crop-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
+
     document.getElementById('apply-crop-btn').addEventListener('click', () => {
       const c = renderCroppedPassportImage();
       c.onload = () => {
+        state.croppedPortraitImage = c;
         if (state.targetSlot === 'all') state.slots.fill(c);
         else state.slots[state.targetSlot] = c;
         currentCroppedThumb.src = c.src;
         cropperModal.classList.add('hidden');
         renderSlotsUI();
         renderSheet();
+        showToast('Passport crop applied! Ab BG Remove ya Print kar sakte hain.');
       };
     });
 
@@ -2054,110 +2146,215 @@
       if (s) { state.slots.fill(s); state.targetSlot = 'all'; renderSlotsUI(); renderSheet(); showToast('All slots filled!'); }
     });
 
-    // Cropper Zoom & Drag
+    // Cropper Zoom (40% to 800%), Mouse Wheel, Pinch-to-Zoom & Drag
     const cropZoomSlider = document.getElementById('crop-zoom-slider');
-    cropZoomSlider.addEventListener('input', (e) => {
-      state.crop.scale = parseFloat(e.target.value);
-      document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
+    function setCropZoom(newZoom) {
+      const clamped = Math.min(8, Math.max(0.4, newZoom));
+      state.crop.zoom = clamped;
+      state.crop.scale = state.crop.baseScale * clamped;
+      cropZoomSlider.value = clamped.toFixed(2);
+      document.getElementById('crop-zoom-val').textContent = Math.round(clamped * 100) + '%';
       drawCropCanvas();
-    });
+    }
+
+    cropZoomSlider.addEventListener('input', (e) => setCropZoom(parseFloat(e.target.value)));
     cropCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      state.crop.scale = Math.min(3.5, Math.max(0.3, state.crop.scale + (e.deltaY < 0 ? 0.05 : -0.05)));
-      cropZoomSlider.value = state.crop.scale.toFixed(2);
-      document.getElementById('crop-zoom-val').textContent = Math.round(state.crop.scale * 100) + '%';
-      drawCropCanvas();
+      setCropZoom(state.crop.zoom * (e.deltaY < 0 ? 1.08 : 0.92));
     }, { passive: false });
-    cropCanvas.addEventListener('pointerdown', (e) => { state.crop.isDragging = true; state.crop.dragStartX = e.clientX - state.crop.x; state.crop.dragStartY = e.clientY - state.crop.y; cropCanvas.setPointerCapture(e.pointerId); });
-    cropCanvas.addEventListener('pointermove', (e) => { if (state.crop.isDragging) { state.crop.x = e.clientX - state.crop.dragStartX; state.crop.y = e.clientY - state.crop.dragStartY; drawCropCanvas(); } });
-    cropCanvas.addEventListener('pointerup', (e) => { state.crop.isDragging = false; cropCanvas.releasePointerCapture(e.pointerId); });
+
+    const activeCropPointers = new Map();
+    let lastPinchDist = null;
+    cropCanvas.addEventListener('pointerdown', (e) => {
+      activeCropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cropCanvas.setPointerCapture(e.pointerId);
+      if (activeCropPointers.size === 1) {
+        state.crop.isDragging = true;
+        state.crop.dragStartX = e.clientX - state.crop.x;
+        state.crop.dragStartY = e.clientY - state.crop.y;
+      } else if (activeCropPointers.size === 2) {
+        state.crop.isDragging = false;
+        const pts = Array.from(activeCropPointers.values());
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+    cropCanvas.addEventListener('pointermove', (e) => {
+      if (!activeCropPointers.has(e.pointerId)) return;
+      activeCropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activeCropPointers.size === 2) {
+        const pts = Array.from(activeCropPointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (lastPinchDist && lastPinchDist > 10) setCropZoom(state.crop.zoom * (dist / lastPinchDist));
+        lastPinchDist = dist;
+      } else if (state.crop.isDragging) {
+        state.crop.x = e.clientX - state.crop.dragStartX;
+        state.crop.y = e.clientY - state.crop.dragStartY;
+        drawCropCanvas();
+      }
+    });
+    function endCropPointer(e) {
+      activeCropPointers.delete(e.pointerId);
+      if (activeCropPointers.size < 2) lastPinchDist = null;
+      if (activeCropPointers.size === 0) state.crop.isDragging = false;
+    }
+    cropCanvas.addEventListener('pointerup', endCropPointer);
+    cropCanvas.addEventListener('pointercancel', endCropPointer);
+
+    document.getElementById('auto-face-zoom-btn').addEventListener('click', applyFullBodyFaceFocus);
+    document.getElementById('fit-whole-btn').addEventListener('click', () => {
+      const img = state.originalUploadedImage || state.rawImage;
+      if (!img) return;
+      const w = img.naturalWidth || img.width || 420;
+      const h = img.naturalHeight || img.height || 540;
+      const fitScale = Math.min(280 / w, 360 / h);
+      state.crop.x = 0; state.crop.y = 0;
+      setCropZoom(fitScale / state.crop.baseScale);
+    });
     document.getElementById('rotate-left-btn').addEventListener('click', () => { state.crop.rotation -= 90; drawCropCanvas(); });
     document.getElementById('rotate-right-btn').addEventListener('click', () => { state.crop.rotation += 90; drawCropCanvas(); });
     document.getElementById('center-crop-btn').addEventListener('click', () => { resetCropTransform(); drawCropCanvas(); });
 
-    // BG Swatches & Modes
-    const customStudioBgInput = document.getElementById('custom-studio-bg-color');
-    function highlightBgBtn(active) {
+    // Studio BG Color Selection
+    function highlightSelectedStudioBg(activeBtn) {
       document.querySelectorAll('.studio-bg-btn').forEach((b) => {
         b.classList.remove('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
         b.classList.add('border', 'border-slate-200', 'dark:border-slate-700', 'font-semibold');
       });
-      if (active) {
-        active.classList.remove('border', 'border-slate-200', 'dark:border-slate-700', 'font-semibold');
-        active.classList.add('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
+      if (activeBtn) {
+        activeBtn.classList.remove('border', 'border-slate-200', 'dark:border-slate-700', 'font-semibold');
+        activeBtn.classList.add('border-2', 'border-blue-600', 'bg-blue-50/60', 'dark:bg-blue-950/40', 'font-bold');
       }
     }
+
     document.querySelectorAll('.studio-bg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.selectedStudioBgHex = btn.dataset.bgHex;
         state.selectedStudioBgName = btn.dataset.bgName;
         customStudioBgInput.value = btn.dataset.bgHex;
-        highlightBgBtn(btn);
+        highlightSelectedStudioBg(btn);
       });
     });
     customStudioBgInput.addEventListener('input', (e) => {
       state.selectedStudioBgHex = e.target.value;
-      state.selectedStudioBgName = 'Custom Color';
-      highlightBgBtn(null);
+      state.selectedStudioBgName = `Custom (${e.target.value})`;
+      highlightSelectedStudioBg(null);
     });
 
-    const modeUnlimBtn = document.getElementById('mode-unlimited-local-btn');
-    const modeCloudBtn = document.getElementById('mode-cloud-ai-btn');
-    modeUnlimBtn.addEventListener('click', () => {
+    // Mode Toggle
+    const modeLocalBtn = document.getElementById('mode-unlimited-local-btn');
+    const modeAiBtn = document.getElementById('mode-cloud-ai-btn');
+    modeLocalBtn.addEventListener('click', () => {
       state.bgProcessingMode = 'unlimited';
-      modeUnlimBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
-      modeCloudBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+      modeLocalBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
+      modeAiBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+      document.getElementById('ai-bg-btn-text').textContent = 'Remove BG, Apply Color & Make HD (Unlimited)';
     });
-    modeCloudBtn.addEventListener('click', () => {
+    modeAiBtn.addEventListener('click', () => {
       state.bgProcessingMode = 'ai';
-      modeCloudBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
-      modeUnlimBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+      modeAiBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition';
+      modeLocalBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition';
+      document.getElementById('ai-bg-btn-text').textContent = 'Remove BG, Apply Color & Make HD (AI)';
+    });
+
+    document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
+      state.edgeTighten = parseInt(e.target.value, 10);
+      document.getElementById('edge-tighten-val').textContent = state.edgeTighten < 40 ? `Soft (${state.edgeTighten}%)` : state.edgeTighten <= 60 ? `Medium (${state.edgeTighten}%)` : `Tight (${state.edgeTighten}%)`;
     });
 
     document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
     document.getElementById('restore-original-bg-btn').addEventListener('click', () => {
       if (!state.originalUploadedImage) return;
-      state.rawImage = state.originalUploadedImage;
       const c = renderCroppedPassportImage();
-      c.onload = () => { state.slots.fill(c); currentCroppedThumb.src = c.src; renderSlotsUI(); renderSheet(); showToast('Restored original photo'); };
-    });
-
-    document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
-      state.edgeTighten = parseInt(e.target.value, 10);
-      document.getElementById('edge-tighten-val').textContent = `${state.edgeTighten}%`;
-    });
-
-    // Light & Color Sliders
-    ['brightness', 'contrast', 'saturation'].forEach((k) => {
-      document.getElementById(`${k}-slider`).addEventListener('input', (e) => {
-        state.filters[k] = e.target.value;
-        document.getElementById(`${k}-val`).textContent = `${e.target.value}%`;
+      c.onload = () => {
+        state.croppedPortraitImage = c;
+        if (state.targetSlot === 'all') state.slots.fill(c);
+        else state.slots[state.targetSlot] = c;
+        currentCroppedThumb.src = c.src;
+        renderSlotsUI();
         renderSheet();
-      });
+        showToast('Restored original cropped photo');
+      };
     });
+
+    // Touch-Up Brush Modal
+    const eraserModal = document.getElementById('eraser-modal');
+    const touchupCanvas = document.getElementById('touchup-canvas');
+    const touchupCtx = touchupCanvas.getContext('2d');
+    let touchupMode = 'erase';
+    let touchupBrushSize = 22;
+    let isDrawingTouchup = false;
+
+    document.getElementById('open-manual-eraser-btn').addEventListener('click', () => {
+      const current = state.slots[state.targetSlot === 'all' ? 0 : state.targetSlot] || state.croppedPortraitImage;
+      if (!current) return showToast('Upload a photo first!', 'error');
+      touchupCtx.clearRect(0, 0, touchupCanvas.width, touchupCanvas.height);
+      touchupCtx.drawImage(current, 0, 0, touchupCanvas.width, touchupCanvas.height);
+      eraserModal.classList.remove('hidden');
+    });
+    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => {
+      touchupMode = 'erase';
+      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5';
+      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
+    });
+    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => {
+      touchupMode = 'restore';
+      document.getElementById('brush-restore-orig-btn').className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5';
+      document.getElementById('brush-erase-bg-btn').className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5';
+    });
+    document.getElementById('touchup-brush-size').addEventListener('input', (e) => {
+      touchupBrushSize = parseInt(e.target.value, 10);
+      document.getElementById('touchup-brush-size-val').textContent = `${touchupBrushSize}px`;
+    });
+
+    function paintTouchup(clientX, clientY) {
+      const rect = touchupCanvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * touchupCanvas.width;
+      const y = ((clientY - rect.top) / rect.height) * touchupCanvas.height;
+      touchupCtx.save();
+      touchupCtx.beginPath();
+      touchupCtx.arc(x, y, touchupBrushSize, 0, Math.PI * 2);
+      touchupCtx.clip();
+      if (touchupMode === 'erase') {
+        touchupCtx.fillStyle = state.selectedStudioBgHex;
+        touchupCtx.fillRect(x - touchupBrushSize, y - touchupBrushSize, touchupBrushSize * 2, touchupBrushSize * 2);
+      } else if (state.croppedPortraitImage) {
+        touchupCtx.drawImage(state.croppedPortraitImage, 0, 0, touchupCanvas.width, touchupCanvas.height);
+      }
+      touchupCtx.restore();
+    }
+
+    touchupCanvas.addEventListener('pointerdown', (e) => { isDrawingTouchup = true; touchupCanvas.setPointerCapture(e.pointerId); paintTouchup(e.clientX, e.clientY); });
+    touchupCanvas.addEventListener('pointermove', (e) => { if (isDrawingTouchup) paintTouchup(e.clientX, e.clientY); });
+    touchupCanvas.addEventListener('pointerup', () => { isDrawingTouchup = false; });
+    document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
+    document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
+    document.getElementById('save-eraser-btn').addEventListener('click', () => {
+      const cleaned = new Image();
+      cleaned.onload = () => {
+        if (state.targetSlot === 'all') state.slots.fill(cleaned);
+        else state.slots[state.targetSlot] = cleaned;
+        currentCroppedThumb.src = cleaned.src;
+        eraserModal.classList.add('hidden');
+        renderSlotsUI();
+        renderSheet();
+        showToast('Touch-up saved!');
+      };
+      cleaned.src = touchupCanvas.toDataURL('image/png', 1.0);
+    });
+
+    // Filters
+    document.getElementById('brightness-slider').addEventListener('input', (e) => { state.filters.brightness = e.target.value; document.getElementById('brightness-val').textContent = e.target.value + '%'; renderSheet(); });
+    document.getElementById('contrast-slider').addEventListener('input', (e) => { state.filters.contrast = e.target.value; document.getElementById('contrast-val').textContent = e.target.value + '%'; renderSheet(); });
+    document.getElementById('saturation-slider').addEventListener('input', (e) => { state.filters.saturation = e.target.value; document.getElementById('saturation-val').textContent = e.target.value + '%'; renderSheet(); });
     document.getElementById('reset-filters-btn').addEventListener('click', () => {
       state.filters = { brightness: 105, contrast: 105, saturation: 102 };
-      ['brightness', 'contrast', 'saturation'].forEach((k) => {
-        document.getElementById(`${k}-slider`).value = state.filters[k];
-        document.getElementById(`${k}-val`).textContent = `${state.filters[k]}%`;
-      });
+      document.getElementById('brightness-slider').value = 105; document.getElementById('brightness-val').textContent = '105%';
+      document.getElementById('contrast-slider').value = 105; document.getElementById('contrast-val').textContent = '105%';
+      document.getElementById('saturation-slider').value = 102; document.getElementById('saturation-val').textContent = '102%';
       renderSheet();
     });
 
-    // Paper Size, Orientation, Border Color, Spacing, Rotation
-    const orientLand = document.getElementById('orient-landscape-btn');
-    const orientPort = document.getElementById('orient-portrait-btn');
-    function setOrient(o) {
-      state.orientation = o;
-      const act = ['border-2', 'border-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30', 'text-blue-700', 'dark:text-blue-300', 'font-bold'];
-      const inact = ['border', 'border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'font-semibold'];
-      if (o === 'landscape') { orientLand.classList.remove(...inact); orientLand.classList.add(...act); orientPort.classList.remove(...act); orientPort.classList.add(...inact); }
-      else { orientPort.classList.remove(...inact); orientPort.classList.add(...act); orientLand.classList.remove(...act); orientLand.classList.add(...inact); }
-      recalculateGridCapacity(true); renderSlotsUI(); renderSheet();
-    }
-    orientLand.addEventListener('click', () => setOrient('landscape'));
-    orientPort.addEventListener('click', () => setOrient('portrait'));
-
+    // Paper Size, Orientation, Rotation, Borders, Gaps
     document.getElementById('paper-size-select').addEventListener('change', (e) => {
       state.paperSize = e.target.value;
       document.getElementById('custom-size-box').classList.toggle('hidden', state.paperSize !== 'custom');
@@ -2166,8 +2363,23 @@
     document.getElementById('custom-width-in').addEventListener('input', (e) => { state.customWIn = parseFloat(e.target.value) || 6; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
     document.getElementById('custom-height-in').addEventListener('input', (e) => { state.customHIn = parseFloat(e.target.value) || 4; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
     document.getElementById('passport-size-select').addEventListener('change', (e) => { state.passportSize = e.target.value; recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
-    document.getElementById('auto-max-photos-btn').addEventListener('click', () => { recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); showToast(`Auto-filled ${state.photoCount} photos!`); });
 
+    const landBtn = document.getElementById('orient-landscape-btn');
+    const portBtn = document.getElementById('orient-portrait-btn');
+    landBtn.addEventListener('click', () => {
+      state.orientation = 'landscape';
+      landBtn.className = 'py-2 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition';
+      portBtn.className = 'py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition';
+      renderSheet();
+    });
+    portBtn.addEventListener('click', () => {
+      state.orientation = 'portrait';
+      portBtn.className = 'py-2 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition';
+      landBtn.className = 'py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition';
+      renderSheet();
+    });
+
+    document.getElementById('auto-max-photos-btn').addEventListener('click', () => { recalculateGridCapacity(true); renderSlotsUI(); renderSheet(); });
     document.getElementById('photo-count-slider').addEventListener('input', (e) => {
       state.photoCount = parseInt(e.target.value, 10);
       const m = computeGridMetrics();
@@ -2175,20 +2387,52 @@
       renderSlotsUI(); renderSheet();
     });
 
-    document.getElementById('border-width-slider').addEventListener('input', (e) => {
-      state.borderWidth = parseFloat(e.target.value);
-      document.getElementById('border-width-val').textContent = state.borderWidth === 0 ? 'None' : `${state.borderWidth}px`;
-      renderSheet();
-    });
+    document.getElementById('border-width-slider').addEventListener('input', (e) => { state.borderWidth = parseFloat(e.target.value); document.getElementById('border-width-val').textContent = state.borderWidth === 0 ? 'None' : `${state.borderWidth}px`; renderSheet(); });
     document.querySelectorAll('.border-color-btn').forEach((b) => b.addEventListener('click', () => { state.borderColor = b.dataset.borderColor; document.getElementById('custom-border-color').value = state.borderColor; renderSheet(); }));
     document.getElementById('custom-border-color').addEventListener('input', (e) => { state.borderColor = e.target.value; renderSheet(); });
-
-    document.getElementById('gap-slider').addEventListener('input', (e) => {
-      state.gap = parseInt(e.target.value, 10);
-      document.getElementById('gap-val').textContent = state.gap <= 10 ? 'Tight' : state.gap <= 22 ? 'Medium' : 'Wide';
-      renderSheet();
-    });
+    document.getElementById('gap-slider').addEventListener('input', (e) => { state.gap = parseInt(e.target.value, 10); document.getElementById('gap-val').textContent = state.gap <= 10 ? 'Tight' : state.gap <= 22 ? 'Medium' : 'Wide'; renderSheet(); });
     document.getElementById('cut-guides-toggle').addEventListener('change', (e) => { state.showCutGuides = e.target.checked; renderSheet(); });
+
+    // 4K Ultra-HD vs HD Resolution Toggle
+    const qHdBtn = document.getElementById('quality-hd-btn');
+    const q4kBtn = document.getElementById('quality-4k-btn');
+    function setOutputQuality(mode) {
+      state.outputQuality = mode;
+      const active = 'py-1.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold transition';
+      const inactive = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
+      q4kBtn.className = mode === '4k' ? active : inactive;
+      qHdBtn.className = mode === 'hd' ? active : inactive;
+      // Re-render current crop at 4K resolution if original image is present
+      if (state.originalUploadedImage) {
+        const upgraded = renderCroppedPassportImage();
+        upgraded.onload = () => {
+          state.croppedPortraitImage = upgraded;
+          if (state.targetSlot === 'all') state.slots.fill(upgraded);
+          else state.slots[state.targetSlot] = upgraded;
+          renderSheet();
+        };
+      } else {
+        renderSheet();
+      }
+      showToast(mode === '4k' ? '4K Ultra-HD (600 DPI) Mode Activated!' : 'Standard Studio HD (300 DPI) Mode');
+    }
+    qHdBtn.addEventListener('click', () => setOutputQuality('hd'));
+    q4kBtn.addEventListener('click', () => setOutputQuality('4k'));
+
+    // Ultra Glossy Photo Paper vs Matte Toggle
+    const fStdBtn = document.getElementById('finish-standard-btn');
+    const fGlossyBtn = document.getElementById('finish-glossy-btn');
+    function setPaperFinish(finish) {
+      state.paperFinish = finish;
+      const active = 'py-1.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition';
+      const inactive = 'py-1.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition';
+      fGlossyBtn.className = finish === 'ultra_glossy' ? active : inactive;
+      fStdBtn.className = finish === 'standard' ? active : inactive;
+      renderSheet();
+      showToast(finish === 'ultra_glossy' ? 'Ultra Glossy Photo Paper Calibration ON!' : 'Matte / Plain Paper Mode');
+    }
+    fStdBtn.addEventListener('click', () => setPaperFinish('standard'));
+    fGlossyBtn.addEventListener('click', () => setPaperFinish('ultra_glossy'));
 
     document.getElementById('rotate-sheet-ccw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 270) % 360; renderSheet(); });
     document.getElementById('rotate-sheet-cw-btn').addEventListener('click', () => { state.sheetRotation = (state.sheetRotation + 90) % 360; renderSheet(); });
@@ -2196,21 +2440,22 @@
     document.getElementById('rotate-tiles-btn').addEventListener('click', () => { state.tileRotation = (state.tileRotation + 90) % 360; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
     document.getElementById('reset-all-rotation-btn').addEventListener('click', () => { state.sheetRotation = 0; state.tileRotation = 0; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
 
+    // Print & Download
     document.getElementById('header-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
     document.getElementById('main-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
     document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('jpeg')));
     document.getElementById('download-png-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('png')));
 
+    // Theme Toggle
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
     });
 
-    window.onload = () => {
-      loadLocalBilling();
-      loadSourceImage(createSampleStudioPortrait(), false);
-    };
+    // Boot Studio Immediately
+    loadLocalBilling();
+    loadSourceImage(createSampleStudioPortrait(), false);
   </script>
 </body>
 </html>
