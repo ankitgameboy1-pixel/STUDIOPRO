@@ -16,13 +16,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- Tesseract.js -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- HuggingFace Transformers.js (25MB MODNet Portrait AI) -->
+  <!-- HuggingFace Transformers.js (Best Combo AI: BRIA-RMBG-1.4 + 25MB MODNet Portrait AI) -->
   <script type="module">
     try {
-      const { env, AutoModel, AutoProcessor, RawImage } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+      const { env, AutoModel, AutoProcessor, RawImage, pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
       env.allowLocalModels = false;
       env.backends.onnx.wasm.numThreads = 1;
-      window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage };
+      window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage, pipeline };
     } catch (_) {}
   </script>
 
@@ -368,8 +368,8 @@
         <div id="ai-bg-loading" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
           <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
           <div class="text-xs">
-            <p class="font-bold text-indigo-700 dark:text-indigo-300">Removing BG & Enhancing 4K Quality...</p>
-            <p id="ai-bg-loading-sub" class="text-[11px] text-indigo-600/80 dark:text-indigo-400">प्रोसेसिंग जारी है — पूरा होते ही Print Sheet अपडेट हो जाएगी...</p>
+            <p class="font-bold text-indigo-700 dark:text-indigo-300">Combo AI Removing BG & Enhancing 4K...</p>
+            <p id="ai-bg-loading-sub" class="text-[11px] text-indigo-600/80 dark:text-indigo-400">Smooth AI प्रोसेसिंग जारी है — पूरा होते ही Print Sheet अपडेट हो जाएगी...</p>
           </div>
         </div>
       </div>
@@ -1185,25 +1185,31 @@
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
     }
 
-    function apply4kClarityAndSharpen(rgbaData, width, height, amount = 0.65) {
+    // Yield control to main thread so browser UI & spinner never freeze/lag
+    const yieldFrame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+    async function apply4kClarityAndSharpenAsync(rgbaData, width, height, amount = 0.65) {
       const copy = new Uint8ClampedArray(rgbaData);
       const blurred = new Uint8ClampedArray(rgbaData.length);
       const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
       const kSum = 16;
 
       for (let y = 1; y < height - 1; y++) {
+        if (y % 240 === 0) await yieldFrame();
+        const rowOff = y * width;
         for (let x = 1; x < width - 1; x++) {
           let r = 0, g = 0, b = 0, kIdx = 0;
           for (let ky = -1; ky <= 1; ky++) {
+            const kRow = (y + ky) * width;
             for (let kx = -1; kx <= 1; kx++) {
-              const pIdx = ((y + ky) * width + (x + kx)) * 4;
+              const pIdx = (kRow + (x + kx)) * 4;
               const w = kernel[kIdx++];
               r += copy[pIdx] * w;
               g += copy[pIdx + 1] * w;
               b += copy[pIdx + 2] * w;
             }
           }
-          const outIdx = (y * width + x) * 4;
+          const outIdx = (rowOff + x) * 4;
           blurred[outIdx] = r / kSum;
           blurred[outIdx + 1] = g / kSum;
           blurred[outIdx + 2] = b / kSum;
@@ -1219,7 +1225,7 @@
       }
     }
 
-    function refineAlphaMatteHairSafe(alpha, w, h, edgeTighten) {
+    async function refineAlphaMatteHairSafeAsync(alpha, w, h, edgeTighten) {
       const lowCut = 0.08 + ((edgeTighten - 15) / 65) * 0.14;
       const highCut = 0.64;
       const curved = new Float32Array(w * h);
@@ -1234,8 +1240,10 @@
         }
       }
 
+      await yieldFrame();
       const out = new Float32Array(w * h);
       for (let y = 0; y < h; y++) {
+        if (y % 300 === 0) await yieldFrame();
         for (let x = 0; x < w; x++) {
           const idx = y * w + x;
           const center = curved[idx];
@@ -1260,9 +1268,10 @@
       return out;
     }
 
-    function decontaminateEdgeHalos(rgbaData, alpha, w, h) {
+    async function decontaminateEdgeHalosAsync(rgbaData, alpha, w, h) {
       const copy = new Uint8ClampedArray(rgbaData);
       for (let y = 2; y < h - 2; y++) {
+        if (y % 300 === 0) await yieldFrame();
         for (let x = 2; x < w - 2; x++) {
           const idx = y * w + x;
           const a = alpha[idx];
@@ -1462,15 +1471,119 @@
     }
 
     // ==========================================
-    // 25MB MODNET AI BACKGROUND REMOVAL + 4K QUALITY ENHANCE
+    // BEST COMBO AI BACKGROUND REMOVAL (BRIA-RMBG-1.4 + 25MB MODNET + EDGE REFINE)
     // ==========================================
+    let rmbgModel = null;
+    let rmbgProc = null;
     let modnetModel = null;
     let modnetProc = null;
+    let cachedCutoutData = null; // Cache alpha mask per image so switching BG colors is 0-lag instant!
+
+    async function computeComboAiAlpha(hf, workCanvas, w, h, stageSub, loadingSub) {
+      // Run AI inference on an optimized 700x900 canvas so WASM runs 4x faster with zero lag,
+      // then bilinear-upscale mask smoothly to full 4K (1400x1800)
+      const aiW = 700;
+      const aiH = 900;
+      const aiCanvas = document.createElement('canvas');
+      aiCanvas.width = aiW;
+      aiCanvas.height = aiH;
+      const aiCtx = aiCanvas.getContext('2d');
+      aiCtx.imageSmoothingEnabled = true;
+      aiCtx.imageSmoothingQuality = 'high';
+      aiCtx.drawImage(workCanvas, 0, 0, aiW, aiH);
+      const rawImg = hf.RawImage.fromCanvas(aiCanvas);
+
+      let rmbgAlpha = null;
+      let modnetAlpha = null;
+
+      // Engine 1: BRIA RMBG-1.4 (Studio-grade subject segmentation)
+      try {
+        if (!rmbgModel || !rmbgProc) {
+          stageSub.textContent = 'Loading Combo AI #1 (BRIA-RMBG Studio)...';
+          if (loadingSub) loadingSub.textContent = 'Loading Combo AI #1 (BRIA-RMBG Studio)...';
+          await yieldFrame();
+          rmbgModel = await Promise.race([
+            hf.AutoModel.from_pretrained('briaai/RMBG-1.4', { config: { model_type: 'custom' } }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('rmbg timeout')), 14000))
+          ]);
+          rmbgProc = await Promise.race([
+            hf.AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
+              config: {
+                do_normalize: true,
+                do_pad: false,
+                do_rescale: true,
+                do_resize: true,
+                image_mean: [0.5, 0.5, 0.5],
+                feature_extractor_type: 'ImageFeatureExtractor',
+                image_std: [1, 1, 1],
+                resample: 2,
+                rescale_factor: 0.00392156862745098,
+                size: { width: 1024, height: 1024 }
+              }
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('rmbg proc timeout')), 9000))
+          ]);
+        }
+        stageSub.textContent = 'Running BRIA-RMBG Subject Segmentation...';
+        await yieldFrame();
+        const { pixel_values } = await rmbgProc(rawImg);
+        const { output } = await rmbgModel({ input: pixel_values });
+        const maskRaw = await hf.RawImage.fromTensor(output[0][0].mul(255).to('uint8')).resize(w, h);
+        const maskData = maskRaw.data;
+        const ch = maskRaw.channels || 1;
+        rmbgAlpha = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) rmbgAlpha[i] = maskData[i * ch] / 255;
+      } catch (_) {
+        rmbgAlpha = null;
+      }
+
+      // Engine 2: 25MB MODNet Portrait Hair & Collar Matting
+      try {
+        if (!modnetModel || !modnetProc) {
+          stageSub.textContent = 'Loading Combo AI #2 (25MB MODNet Hair AI)...';
+          if (loadingSub) loadingSub.textContent = 'Loading Combo AI #2 (25MB MODNet Hair AI)...';
+          await yieldFrame();
+          modnetModel = await Promise.race([
+            hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('modnet timeout')), 14000))
+          ]);
+          modnetProc = await Promise.race([
+            hf.AutoProcessor.from_pretrained('Xenova/modnet'),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('modnet proc timeout')), 9000))
+          ]);
+        }
+        stageSub.textContent = 'Refining Hair Strands & Collar with MODNet...';
+        await yieldFrame();
+        const { pixel_values } = await modnetProc(rawImg);
+        const { output } = await modnetModel({ input: pixel_values });
+        const maskRaw = await hf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
+        const maskData = maskRaw.data;
+        const ch = maskRaw.channels || 1;
+        modnetAlpha = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) modnetAlpha[i] = maskData[i * ch] / 255;
+      } catch (_) {
+        modnetAlpha = null;
+      }
+
+      // Fuse BRIA-RMBG + MODNet for cleanest body + soft hair matting
+      if (rmbgAlpha && modnetAlpha) {
+        const fused = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          const r = rmbgAlpha[i];
+          const m = modnetAlpha[i];
+          // Use RMBG for solid torso/background rejection & MODNet for soft hair edges
+          fused[i] = (r < 0.12 && m < 0.35) ? Math.min(r, m) : (r * 0.55 + m * 0.45);
+        }
+        return { alpha: fused, engineName: 'Combo AI (RMBG + MODNet)' };
+      }
+      if (rmbgAlpha) return { alpha: rmbgAlpha, engineName: 'BRIA-RMBG AI' };
+      if (modnetAlpha) return { alpha: modnetAlpha, engineName: 'MODNet 25MB AI' };
+      return null;
+    }
 
     async function processBackgroundAndHd() {
       if (state.isProcessingAiBg) return;
-      const activeIdx = state.targetSlot === 'all' ? 0 : state.targetSlot;
-      const src = state.slots[activeIdx] || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
+      const src = state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
       if (!src) {
         showToast('Please upload a photo first!', 'error');
         return;
@@ -1490,11 +1603,12 @@
 
       state.isProcessingAiBg = true;
       loadingEl.classList.remove('hidden');
-      stageTitle.textContent = 'Removing BG & Enhancing 4K Quality...';
+      stageTitle.textContent = 'Combo AI Removing BG & Enhancing 4K...';
       stageLoader.classList.remove('hidden');
       applyBtn.disabled = true;
       btnIcon.className = 'fa-solid fa-spinner animate-spin';
-      btnText.textContent = 'Processing BG & 4K...';
+      btnText.textContent = 'Combo AI Processing...';
+      await yieldFrame();
 
       const watchdog = setTimeout(() => {
         state.isProcessingAiBg = false;
@@ -1503,7 +1617,7 @@
         applyBtn.disabled = false;
         btnIcon.className = 'fa-solid fa-sparkles';
         btnText.textContent = 'Remove BG, Enhance 4K & Sync Sheet';
-      }, 30000);
+      }, 35000);
 
       try {
         const w = 1400;
@@ -1518,36 +1632,20 @@
 
         let rawAlpha = null;
         let usedEngine = 'Smart Edge Cut';
+        const srcKey = src.src ? src.src.slice(0, 120) + '_' + src.src.length : '';
 
-        const hf = window.__HF_TRANSFORMERS__;
-        if (hf) {
-          try {
-            if (!modnetModel || !modnetProc) {
-              stageSub.textContent = 'Loading 25MB Portrait AI Model...';
-              if (loadingSub) loadingSub.textContent = 'Loading 25MB Portrait AI Model...';
-              modnetModel = await Promise.race([
-                hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' }),
-                new Promise((_, rej) => setTimeout(() => rej(new Error('model timeout')), 15000))
-              ]);
-              modnetProc = await Promise.race([
-                hf.AutoProcessor.from_pretrained('Xenova/modnet'),
-                new Promise((_, rej) => setTimeout(() => rej(new Error('proc timeout')), 10000))
-              ]);
+        if (cachedCutoutData && cachedCutoutData.key === srcKey && cachedCutoutData.rawAlpha) {
+          rawAlpha = cachedCutoutData.rawAlpha;
+          usedEngine = cachedCutoutData.engineName + ' (Instant)';
+        } else {
+          const hf = window.__HF_TRANSFORMERS__;
+          if (hf) {
+            const comboRes = await computeComboAiAlpha(hf, work, w, h, stageSub, loadingSub);
+            if (comboRes) {
+              rawAlpha = comboRes.alpha;
+              usedEngine = comboRes.engineName;
+              cachedCutoutData = { key: srcKey, rawAlpha, engineName: usedEngine };
             }
-            stageSub.textContent = 'Protecting hair & collar while cutting background...';
-            const rawImg = hf.RawImage.fromCanvas(work);
-            const { pixel_values } = await modnetProc(rawImg);
-            const { output } = await modnetModel({ input: pixel_values });
-            const maskRaw = await hf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
-            const maskData = maskRaw.data;
-            const ch = maskRaw.channels || 1;
-            rawAlpha = new Float32Array(w * h);
-            for (let i = 0; i < w * h; i++) {
-              rawAlpha[i] = maskData[i * ch] / 255;
-            }
-            usedEngine = 'MODNet 25MB AI';
-          } catch (_) {
-            rawAlpha = null;
           }
         }
 
@@ -1569,8 +1667,10 @@
           }
         }
 
-        const alpha = refineAlphaMatteHairSafe(rawAlpha, w, h, state.edgeTighten);
-        decontaminateEdgeHalos(data, alpha, w, h);
+        stageSub.textContent = 'Cleaning edge halos & applying studio color...';
+        await yieldFrame();
+        const alpha = await refineAlphaMatteHairSafeAsync(rawAlpha, w, h, state.edgeTighten);
+        await decontaminateEdgeHalosAsync(data, alpha, w, h);
 
         const bgRgb = hexToRgb(bgHex);
         for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -1583,14 +1683,15 @@
 
         if (hdEnhance) {
           stageSub.textContent = 'Applying 4K Studio Clarity & Sharpness...';
-          apply4kClarityAndSharpen(data, w, h, 0.72);
+          await yieldFrame();
+          await apply4kClarityAndSharpenAsync(data, w, h, 0.72);
         }
         ctx.putImageData(imgData, 0, 0);
 
         state.outputQuality = '4k';
         const editedImg = await createImageFromDataUrl(work.toDataURL('image/png', 1.0));
         syncImageToSheetAndSlots(editedImg, `BG Removed (${usedEngine}), ${bgName} set & 4K Sheet synced!`);
-        if (typeof logLiveActivity === 'function') logLiveActivity(`BG Removed & 4K Enhanced (${bgName})`);
+        if (typeof logLiveActivity === 'function') logLiveActivity(`Combo AI BG Removed & 4K Enhanced (${bgName})`);
       } catch (_) {
         showToast('Could not remove background. Please try again.', 'error');
       } finally {
