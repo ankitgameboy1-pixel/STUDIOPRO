@@ -1274,12 +1274,12 @@
     // ==========================================
     // SIDEBAR DRAWER & BANK SLIP MAKER (GITHUB REAL LOGO FILES)
     // ==========================================
-    // GitHub Repository Logo Filenames (Upload these two files to your GitHub repo root):
-    // 1) kotak_logo.jpg  (Kotak Mahindra Bank Logo)
-    // 2) nsdl_logo.jpg   (NSDL Logo)
+    // GitHub Repository Logo Filenames (Upload these exact files to your GitHub repo):
+    // 1) aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg  (Kotak Mahindra Bank Logo)
+    // 2) NSDL_1.jpg                                (NSDL Logo)
     const GITHUB_LOGO_CANDIDATES = {
-      kotak: ['./kotak_logo.jpg', './kotak_logo.jpeg', './kotak_logo.png', './kotak-logo.png'],
-      nsdl:  ['./nsdl_logo.jpg', './NSDL_1.jpg', './nsdl_logo.png', './nsdl-logo.png']
+      kotak: ['./aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg', './kotak_logo.jpg', './kotak_logo.jpeg', './kotak_logo.png'],
+      nsdl:  ['./NSDL_1.jpg', './nsdl_logo.jpg', './nsdl_logo.png']
     };
 
     const loadedBankLogoImages = {
@@ -1369,7 +1369,7 @@
         headerIcon.className = 'fa-solid fa-infinity';
         modalTitle.textContent = 'Kotak Mahindra Bank Slip Maker (4×6 Paper Saver)';
         selectedBanner.className = 'mt-2 text-[11px] font-bold text-red-700 dark:text-red-300 bg-red-100/70 dark:bg-red-950/60 px-2.5 py-1 rounded-lg';
-        selectedBanner.textContent = 'Selected: Kotak Mahindra Bank (GitHub Logo: kotak_logo.jpg)';
+        selectedBanner.textContent = 'Selected: Kotak Mahindra Bank (File: aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg)';
         printBtnLabel.textContent = 'Print Kotak 4×6 Sheet Directly';
         previewCaption.textContent = 'Live Kotak Mahindra Bank 4×6 Preview:';
 
@@ -1383,7 +1383,7 @@
         headerIcon.className = 'fa-solid fa-building-columns';
         modalTitle.textContent = 'NSDL Payments Bank Slip Maker (4×6 Paper Saver)';
         selectedBanner.className = 'mt-2 text-[11px] font-bold text-rose-900 dark:text-rose-200 bg-rose-100/80 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg';
-        selectedBanner.textContent = 'Selected: NSDL Payments Bank (GitHub Logo: nsdl_logo.jpg)';
+        selectedBanner.textContent = 'Selected: NSDL Payments Bank (File: NSDL_1.jpg)';
         printBtnLabel.textContent = 'Print NSDL 4×6 Sheet Directly';
         previewCaption.textContent = 'Live NSDL Payments Bank 4×6 Preview:';
 
