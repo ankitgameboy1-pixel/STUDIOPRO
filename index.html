@@ -227,7 +227,7 @@
     <section class="lg:col-span-5 flex flex-col gap-5">
 
       <!-- Clean 2-Button AI Prompt Copy Bar -->
-      <div class="grid grid-cols-2 gap-2">
+      <div id="user-prompt-bar-container" class="grid grid-cols-2 gap-2">
         <button type="button" id="copy-ai-enhance-prompt-btn" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">
           <i id="copy-prompt-icon" class="fa-regular fa-copy"></i>
           <span id="copy-prompt-label">Copy Prompt</span>
@@ -646,7 +646,6 @@
   <!-- PERSONAL WORK: BANK PASSBOOK SLIP MAKER MODAL (KOTAK MAHINDRA BANK & NSDL PAYMENTS BANK) -->
   <div id="nsdl-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto flex flex-col">
-      <!-- Dynamic Modal Header (Changes Color & Title for Kotak vs NSDL) -->
       <div id="bank-modal-header" class="px-5 py-3.5 bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white flex items-center justify-between transition-colors">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-amber-300">
@@ -662,11 +661,8 @@
         </button>
       </div>
 
-      <!-- Modal Body -->
       <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[84vh] overflow-y-auto">
-        <!-- Left: Bank Selector + Customer Details -->
         <div class="lg:col-span-5 space-y-3">
-          <!-- Explicit Bank Choice Prompt -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
             <label class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 mb-1.5">
               <i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i>
@@ -687,7 +683,6 @@
             </p>
           </div>
 
-          <!-- Paper Saver Position Selector (Top Half / Bottom Half / Both) -->
           <div>
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               4×6 Sheet Position (पेज बचाने के लिए चुनें):
@@ -700,7 +695,6 @@
             </select>
           </div>
 
-          <!-- Customer 1 (Primary) Inputs -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
             <p id="slip-slot1-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Customer Details (Top Half — 1st Print)
@@ -721,7 +715,6 @@
             </div>
           </div>
 
-          <!-- Optional 2nd Customer Inputs (Shown when Both Top & Bottom selected) -->
           <div id="slip-slot2-box" class="hidden p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2.5">
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
               2nd Customer Details (Bottom Half)
@@ -769,7 +762,6 @@
           </div>
         </div>
 
-        <!-- Right: Live 4×6 Print Sheet Preview -->
         <div class="lg:col-span-7 flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span id="bank-preview-caption" class="text-xs font-bold text-slate-600 dark:text-slate-300">Live Kotak Mahindra Bank 4×6 Preview:</span>
@@ -1077,7 +1069,7 @@
       borderColor: '#000000',
       gap: 16,
       showCutGuides: true,
-      outputQuality: '4k', // 4K (600 DPI) auto-selected by default
+      outputQuality: '4k',
       paperFinish: 'ultra_glossy',
       filters: { brightness: 104, contrast: 104, saturation: 102 },
       slots: new Array(40).fill(null),
@@ -1124,6 +1116,15 @@
       showBgTool: true,
       showFiltersTool: true,
       allowPrint: true,
+      showPromptBar: true,
+      showBankSlipTool: true,
+      enableKotakSlip: true,
+      enableNsdlSlip: true,
+      kotakDefaultIfsc: 'KKBK0000001',
+      nsdlDefaultIfsc: 'NSPB0000002',
+      kotakLogoFile: 'aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg',
+      nsdlLogoFile: 'NSDL_1.jpg',
+      enhancePromptText: HIDDEN_ENHANCE_PROMPT,
       promoCodes: [{ code: 'ANKIT100', discountPercent: 100 }],
       customBgColors: [],
       customPaperSizes: []
@@ -1151,26 +1152,12 @@
       setTimeout(() => toast.remove(), 3200);
     }
 
-    function setGlobalStageLoader(visible, title = 'Updating Photo & 4K Print Sheet...', sub = 'कृपया प्रतीक्षा करें — प्रोसेस पूरा होते ही Print Sheet लाइव अपडेट हो जाएगी।') {
-      const stageLoader = document.getElementById('stage-bg-loader');
-      if (!stageLoader) return;
-      document.getElementById('stage-loader-title').textContent = title;
-      document.getElementById('stage-loader-sub').textContent = sub;
-      stageLoader.classList.toggle('hidden', !visible);
-    }
-
-    function createImageFromDataUrl(dataUrl, timeoutMs = 4500) {
+    function createImageFromDataUrl(dataUrl, timeoutMs = 4000) {
       return new Promise((resolve) => {
         const img = new Image();
         const timer = setTimeout(() => resolve(img), timeoutMs);
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(img);
-        };
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(null);
-        };
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
         img.src = dataUrl;
       });
     }
@@ -1188,7 +1175,6 @@
       currentCroppedThumb.src = imgObj.src;
       renderSlotsUI();
       renderSheet();
-      requestAnimationFrame(() => renderSheet());
       if (toastText) showToast(toastText);
     }
 
@@ -1199,7 +1185,7 @@
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
     }
 
-    function applyHighPassClarity(rgbaData, width, height, amount = 0.72) {
+    function apply4kClarityAndSharpen(rgbaData, width, height, amount = 0.65) {
       const copy = new Uint8ClampedArray(rgbaData);
       const blurred = new Uint8ClampedArray(rgbaData.length);
       const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1];
@@ -1233,479 +1219,79 @@
       }
     }
 
-    // ==========================================
-    // COPY PROMPT (WORKS IN PREVIEW & LIVE)
-    // ==========================================
-    document.getElementById('copy-ai-enhance-prompt-btn').addEventListener('click', () => {
-      const iconEl = document.getElementById('copy-prompt-icon');
-      const labelEl = document.getElementById('copy-prompt-label');
-      const btnEl = document.getElementById('copy-ai-enhance-prompt-btn');
+    function refineAlphaMatteHairSafe(alpha, w, h, edgeTighten) {
+      const lowCut = 0.08 + ((edgeTighten - 15) / 65) * 0.14;
+      const highCut = 0.64;
+      const curved = new Float32Array(w * h);
 
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = HIDDEN_ENHANCE_PROMPT;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (_) {}
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(HIDDEN_ENHANCE_PROMPT).catch(() => {});
-      }
-
-      iconEl.className = 'fa-solid fa-check';
-      labelEl.textContent = 'Copied!';
-      btnEl.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-      btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-      showToast('Prompt Copied! अब Open WhatsApp Meta AI दबाकर फोटो के साथ Paste करें।');
-
-      setTimeout(() => {
-        iconEl.className = 'fa-regular fa-copy';
-        labelEl.textContent = 'Copy Prompt';
-        btnEl.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-        btnEl.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-      }, 2500);
-    });
-
-    // ==========================================
-    // SIDEBAR DRAWER & BANK SLIP MAKER (GITHUB REAL LOGO FILES)
-    // ==========================================
-    // GitHub Repository Logo Filenames (Upload these exact files to your GitHub repo):
-    // 1) aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg  (Kotak Mahindra Bank Logo)
-    // 2) NSDL_1.jpg                                (NSDL Logo)
-    const GITHUB_LOGO_CANDIDATES = {
-      kotak: ['./aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg', './kotak_logo.jpg', './kotak_logo.jpeg', './kotak_logo.png'],
-      nsdl:  ['./NSDL_1.jpg', './nsdl_logo.jpg', './nsdl_logo.png']
-    };
-
-    const loadedBankLogoImages = {
-      kotak: null,
-      nsdl: null
-    };
-
-    function preloadGitHubBankLogo(brandKey) {
-      const candidates = GITHUB_LOGO_CANDIDATES[brandKey] || [];
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= candidates.length) return;
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          if (img.naturalWidth > 0) {
-            loadedBankLogoImages[brandKey] = img;
-            renderNsdlSheet();
-          }
-        };
-        img.onerror = () => {
-          idx += 1;
-          tryNext();
-        };
-        img.src = candidates[idx];
-      }
-      tryNext();
-    }
-
-    preloadGitHubBankLogo('kotak');
-    preloadGitHubBankLogo('nsdl');
-
-    const sidebarDrawer = document.getElementById('left-sidebar-drawer');
-    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-    const nsdlModal = document.getElementById('nsdl-slip-modal');
-    const nsdlCanvas = document.getElementById('nsdl-preview-canvas');
-    const nsdlCtx = nsdlCanvas.getContext('2d');
-
-    let selectedBankBrand = 'kotak'; // 'kotak' | 'nsdl'
-
-    function openSidebarDrawer() {
-      sidebarBackdrop.classList.remove('hidden');
-      sidebarDrawer.classList.remove('-translate-x-full');
-    }
-
-    function closeSidebarDrawer() {
-      sidebarDrawer.classList.add('-translate-x-full');
-      sidebarBackdrop.classList.add('hidden');
-    }
-
-    function openBankSlipModal(preferredBank = null) {
-      closeSidebarDrawer();
-      if (preferredBank) setSelectedBankBrand(preferredBank);
-      nsdlModal.classList.remove('hidden');
-      renderNsdlSheet();
-    }
-
-    document.getElementById('open-sidebar-btn').addEventListener('click', openSidebarDrawer);
-    document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebarDrawer);
-    sidebarBackdrop.addEventListener('click', closeSidebarDrawer);
-    document.getElementById('nav-passport-maker-btn').addEventListener('click', closeSidebarDrawer);
-    document.getElementById('nav-kotak-slip-btn').addEventListener('click', () => openBankSlipModal('kotak'));
-    document.getElementById('nav-nsdl-slip-btn').addEventListener('click', () => openBankSlipModal('nsdl'));
-    document.getElementById('header-bank-slip-btn').addEventListener('click', () => openBankSlipModal(null));
-    document.getElementById('close-nsdl-modal-btn').addEventListener('click', () => nsdlModal.classList.add('hidden'));
-
-    const bankKotakBtn = document.getElementById('bank-select-kotak');
-    const bankNsdlBtn = document.getElementById('bank-select-nsdl');
-
-    function setSelectedBankBrand(brand) {
-      selectedBankBrand = brand;
-      const modalHeader = document.getElementById('bank-modal-header');
-      const headerIcon = document.getElementById('bank-modal-header-icon');
-      const modalTitle = document.getElementById('bank-modal-title');
-      const selectedBanner = document.getElementById('selected-bank-banner');
-      const printBtnLabel = document.getElementById('bank-print-btn-label');
-      const previewCaption = document.getElementById('bank-preview-caption');
-      const ifsc1 = document.getElementById('nsdl-input-ifsc');
-      const ifsc2 = document.getElementById('nsdl-input-ifsc-2');
-
-      if (brand === 'kotak') {
-        bankKotakBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-red-600 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition';
-        bankNsdlBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
-
-        modalHeader.className = 'px-5 py-3.5 bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white flex items-center justify-between transition-colors';
-        headerIcon.className = 'fa-solid fa-infinity';
-        modalTitle.textContent = 'Kotak Mahindra Bank Slip Maker (4×6 Paper Saver)';
-        selectedBanner.className = 'mt-2 text-[11px] font-bold text-red-700 dark:text-red-300 bg-red-100/70 dark:bg-red-950/60 px-2.5 py-1 rounded-lg';
-        selectedBanner.textContent = 'Selected: Kotak Mahindra Bank (File: aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg)';
-        printBtnLabel.textContent = 'Print Kotak 4×6 Sheet Directly';
-        previewCaption.textContent = 'Live Kotak Mahindra Bank 4×6 Preview:';
-
-        if (!ifsc1.value || ifsc1.value.toUpperCase().startsWith('NSPB')) ifsc1.value = 'KKBK0000001';
-        if (!ifsc2.value || ifsc2.value.toUpperCase().startsWith('NSPB')) ifsc2.value = 'KKBK0000001';
-      } else {
-        bankNsdlBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition';
-        bankKotakBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
-
-        modalHeader.className = 'px-5 py-3.5 bg-gradient-to-r from-rose-900 via-rose-800 to-amber-800 text-white flex items-center justify-between transition-colors';
-        headerIcon.className = 'fa-solid fa-building-columns';
-        modalTitle.textContent = 'NSDL Payments Bank Slip Maker (4×6 Paper Saver)';
-        selectedBanner.className = 'mt-2 text-[11px] font-bold text-rose-900 dark:text-rose-200 bg-rose-100/80 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg';
-        selectedBanner.textContent = 'Selected: NSDL Payments Bank (File: NSDL_1.jpg)';
-        printBtnLabel.textContent = 'Print NSDL 4×6 Sheet Directly';
-        previewCaption.textContent = 'Live NSDL Payments Bank 4×6 Preview:';
-
-        if (!ifsc1.value || ifsc1.value.toUpperCase().startsWith('KKBK')) ifsc1.value = 'NSPB0000002';
-        if (!ifsc2.value || ifsc2.value.toUpperCase().startsWith('KKBK')) ifsc2.value = 'NSPB0000002';
-      }
-      renderNsdlSheet();
-    }
-
-    bankKotakBtn.addEventListener('click', () => setSelectedBankBrand('kotak'));
-    bankNsdlBtn.addEventListener('click', () => setSelectedBankBrand('nsdl'));
-
-    function drawLogoImageFittedInBox(ctx, img, boxX, boxY, boxW, boxH) {
-      const padX = boxW * 0.055;
-      const padY = boxH * 0.085;
-      const innerW = boxW - padX * 2;
-      const innerH = boxH - padY * 2;
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      const scale = Math.min(innerW / iw, innerH / ih);
-      const drawW = iw * scale;
-      const drawH = ih * scale;
-      const drawX = boxX + (boxW - drawW) / 2;
-      const drawY = boxY + (boxH - drawH) / 2;
-
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      ctx.restore();
-    }
-
-    function drawBankCardUnit(ctx, x, y, w, h, custData) {
-      ctx.save();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x, y, w, h);
-
-      // Clean thin outer cut hairline
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-
-      // Inner Header Box
-      const boxW = w * 0.78;
-      const boxH = h * 0.41;
-      const boxX = x + (w - boxW) / 2;
-      const boxY = y + h * 0.08;
-
-      if (selectedBankBrand === 'kotak') {
-        ctx.strokeStyle = '#003366';
-        ctx.lineWidth = Math.max(2.5, w * 0.0042);
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        // Draw real GitHub image (kotak_logo.jpg) if present, else crisp vector fallback
-        if (loadedBankLogoImages.kotak) {
-          drawLogoImageFittedInBox(ctx, loadedBankLogoImages.kotak, boxX, boxY, boxW, boxH);
-        } else {
-          const padX = boxW * 0.065;
-          const innerW = boxW - padX * 2;
-          const circleR = Math.min(boxH * 0.34, innerW * 0.145);
-          const circleCx = boxX + padX + circleR;
-          const circleCy = boxY + boxH * 0.50;
-
-          ctx.save();
-          ctx.fillStyle = '#0b2d6b';
-          ctx.beginPath();
-          ctx.arc(circleCx, circleCy, circleR, 0, Math.PI * 2);
-          ctx.fill();
-
-          const loopW = circleR * 0.44;
-          const loopH = circleR * 0.36;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = circleR * 0.19;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.moveTo(circleCx, circleCy);
-          ctx.bezierCurveTo(circleCx - loopW * 1.45, circleCy - loopH * 1.55, circleCx - loopW * 1.45, circleCy + loopH * 1.55, circleCx, circleCy);
-          ctx.bezierCurveTo(circleCx + loopW * 1.45, circleCy - loopH * 1.55, circleCx + loopW * 1.45, circleCy + loopH * 1.55, circleCx, circleCy);
-          ctx.stroke();
-
-          const barW = circleR * 0.21;
-          const barH = circleR * 1.32;
-          ctx.fillStyle = '#dc1f26';
-          ctx.beginPath();
-          ctx.moveTo(circleCx - barW / 2, circleCy - barH * 0.46);
-          ctx.lineTo(circleCx + barW / 2, circleCy - barH * 0.54);
-          ctx.lineTo(circleCx + barW / 2, circleCy + barH * 0.46);
-          ctx.lineTo(circleCx - barW / 2, circleCy + barH * 0.54);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-
-          const textX = circleCx + circleR + boxW * 0.055;
-          const maxTextW = boxX + boxW - padX - textX;
-          ctx.save();
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          let kotakFontSize = Math.round(boxH * 0.37);
-          ctx.font = `900 ${kotakFontSize}px Inter, Arial, sans-serif`;
-          while (ctx.measureText('kotak').width > maxTextW && kotakFontSize > 12) {
-            kotakFontSize -= 1;
-            ctx.font = `900 ${kotakFontSize}px Inter, Arial, sans-serif`;
-          }
-          ctx.fillStyle = '#dc1f26';
-          ctx.fillText('kotak', textX, boxY + boxH * 0.38);
-
-          let subFontSize = Math.round(boxH * 0.175);
-          ctx.font = `700 ${subFontSize}px Inter, Arial, sans-serif`;
-          while (ctx.measureText('Mahindra Bank').width > maxTextW && subFontSize > 10) {
-            subFontSize -= 1;
-            ctx.font = `700 ${subFontSize}px Inter, Arial, sans-serif`;
-          }
-          ctx.fillStyle = '#0b2d6b';
-          ctx.fillText('Mahindra Bank', textX, boxY + boxH * 0.69);
-          ctx.restore();
-        }
-      } else {
-        ctx.strokeStyle = '#1e3a8a';
-        ctx.lineWidth = Math.max(2.5, w * 0.0042);
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        // Draw real GitHub image (nsdl_logo.jpg) if present, else crisp vector fallback
-        if (loadedBankLogoImages.nsdl) {
-          drawLogoImageFittedInBox(ctx, loadedBankLogoImages.nsdl, boxX, boxY, boxW, boxH);
-        } else {
-          const logoCx = boxX + boxW * 0.155;
-          const logoCy = boxY + boxH * 0.50;
-          const r = Math.min(boxW, boxH) * 0.21;
-
-          ctx.save();
-          ctx.translate(logoCx, logoCy);
-          ctx.fillStyle = '#fdf8f2';
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = '#68132a';
-          ctx.lineWidth = r * 0.34;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.ellipse(-r * 0.26, 0, r * 0.58, r * 0.42, -0.35, 0, Math.PI * 1.72);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#c87a28';
-          ctx.lineWidth = r * 0.32;
-          ctx.beginPath();
-          ctx.ellipse(r * 0.26, 0, r * 0.58, r * 0.42, -0.35, Math.PI * 0.28, Math.PI * 2.0);
-          ctx.stroke();
-          ctx.restore();
-
-          const textStartX = boxX + boxW * 0.27;
-          ctx.fillStyle = '#5c1125';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.font = `900 ${Math.round(boxH * 0.265)}px Georgia, "Times New Roman", serif`;
-          ctx.fillText('NSDL', textStartX, boxY + boxH * 0.37);
-          ctx.font = `800 ${Math.round(boxH * 0.215)}px Inter, Arial, sans-serif`;
-          ctx.fillText('Payments Bank', textStartX, boxY + boxH * 0.64);
+      for (let i = 0; i < w * h; i++) {
+        const v = alpha[i];
+        if (v <= lowCut) curved[i] = 0;
+        else if (v >= highCut) curved[i] = 1;
+        else {
+          const t = (v - lowCut) / (highCut - lowCut);
+          curved[i] = t * t * (3 - 2 * t);
         }
       }
 
-      const defaultIfsc = selectedBankBrand === 'kotak' ? 'KKBK0000001' : 'NSPB0000002';
-      const nameVal = (custData.name || 'SANGITA DEVI').trim().toUpperCase();
-      const acVal = (custData.ac || '501075415144').trim().toUpperCase();
-      const ifscVal = (custData.ifsc || defaultIfsc).trim().toUpperCase();
-
-      const detailsX = boxX;
-      const startTextY = boxY + boxH + h * 0.115;
-      const lineGap = h * 0.125;
-      const detailFontSize = Math.round(h * 0.062);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = `800 ${detailFontSize}px Inter, Arial, sans-serif`;
-      ctx.fillText(`NAME- ${nameVal}`, detailsX, startTextY);
-      ctx.fillText(`AC NO- ${acVal}`, detailsX, startTextY + lineGap);
-      ctx.fillText(`IFSC- ${ifscVal}`, detailsX, startTextY + lineGap * 2);
-
-      ctx.restore();
-    }
-
-    function renderNsdlSheet() {
-      const layout = document.getElementById('nsdl-layout-select').value;
-      const orient = document.getElementById('nsdl-orient-select').value;
-      const slot2Box = document.getElementById('slip-slot2-box');
-      const slot1Heading = document.getElementById('slip-slot1-heading');
-
-      if (layout === 'double_4x6') {
-        slot2Box.classList.remove('hidden');
-        slot1Heading.textContent = '1st Customer Details (Top Half)';
-      } else {
-        slot2Box.classList.add('hidden');
-        slot1Heading.textContent = layout === 'bottom_4x6'
-          ? 'Customer Details (Bottom Half — 2nd Print)'
-          : 'Customer Details (Top Half — 1st Print)';
-      }
-
-      const cust1 = {
-        name: document.getElementById('nsdl-input-name').value,
-        ac: document.getElementById('nsdl-input-ac').value,
-        ifsc: document.getElementById('nsdl-input-ifsc').value
-      };
-      const cust2 = {
-        name: document.getElementById('nsdl-input-name-2').value,
-        ac: document.getElementById('nsdl-input-ac-2').value,
-        ifsc: document.getElementById('nsdl-input-ifsc-2').value
-      };
-
-      const DPI = 300;
-      if (layout === 'card_only') {
-        const cw = 1080;
-        const ch = 760;
-        nsdlCanvas.width = cw;
-        nsdlCanvas.height = ch;
-        drawBankCardUnit(nsdlCtx, 0, 0, cw, ch, cust1);
-        document.getElementById('nsdl-spec-label').textContent = `${cw}×${ch} px (Exact Card)`;
-        return;
-      }
-
-      const sheetW = orient === 'landscape' ? 6 * DPI : 4 * DPI;
-      const sheetH = orient === 'landscape' ? 4 * DPI : 6 * DPI;
-      nsdlCanvas.width = sheetW;
-      nsdlCanvas.height = sheetH;
-
-      nsdlCtx.fillStyle = '#ffffff';
-      nsdlCtx.fillRect(0, 0, sheetW, sheetH);
-
-      const margin = Math.round(Math.min(sheetW, sheetH) * 0.04);
-      const halfGap = Math.round(sheetH * 0.03);
-      const slotH = Math.floor((sheetH - margin * 2 - halfGap) / 2);
-      const slotW = Math.min(sheetW - margin * 2, Math.round(slotH * 1.48));
-      const startX = Math.round((sheetW - slotW) / 2);
-      const topY = margin;
-      const bottomY = margin + slotH + halfGap;
-
-      if (layout === 'top_4x6') {
-        drawBankCardUnit(nsdlCtx, startX, topY, slotW, slotH, cust1);
-      } else if (layout === 'bottom_4x6') {
-        drawBankCardUnit(nsdlCtx, startX, bottomY, slotW, slotH, cust1);
-      } else if (layout === 'double_4x6') {
-        drawBankCardUnit(nsdlCtx, startX, topY, slotW, slotH, cust1);
-        drawBankCardUnit(nsdlCtx, startX, bottomY, slotW, slotH, cust2);
-      }
-
-      document.getElementById('nsdl-spec-label').textContent = `${sheetW}×${sheetH} px (${orient === 'portrait' ? '4×6' : '6×4'} in @ 300 DPI)`;
-    }
-
-    ['nsdl-input-name', 'nsdl-input-ac', 'nsdl-input-ifsc', 'nsdl-input-name-2', 'nsdl-input-ac-2', 'nsdl-input-ifsc-2'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderNsdlSheet);
-    });
-    ['nsdl-layout-select', 'nsdl-orient-select'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', renderNsdlSheet);
-    });
-
-    function downloadNsdlSheet(fmt = 'jpeg') {
-      renderNsdlSheet();
-      const mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
-      const ext = fmt === 'png' ? 'png' : 'jpg';
-      const bankTag = selectedBankBrand === 'kotak' ? 'Kotak' : 'NSDL';
-      const custName = (document.getElementById('nsdl-input-name').value || 'Slip').trim().replace(/\s+/g, '_');
-      const link = document.createElement('a');
-      link.download = `${bankTag}_Bank_Slip_${custName}_4x6.${ext}`;
-      link.href = nsdlCanvas.toDataURL(mime, 1.0);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(`${bankTag} 4×6 Slip downloaded as ${ext.toUpperCase()}!`);
-      window.StudioFirebase?.logLiveActivity(`Downloaded ${bankTag} Bank Slip (${custName})`);
-    }
-
-    function printNsdlSheet() {
-      renderNsdlSheet();
-      const dataUrl = nsdlCanvas.toDataURL('image/png', 1.0);
-      const orient = document.getElementById('nsdl-orient-select').value;
-      const wIn = orient === 'landscape' ? 6 : 4;
-      const hIn = orient === 'landscape' ? 4 : 6;
-      const bankTag = selectedBankBrand === 'kotak' ? 'Kotak' : 'NSDL';
-
-      document.getElementById('print-only-img').src = dataUrl;
-      const printHtml = `<!DOCTYPE html>
-      <html>
-      <head>
-        <title>Print ${bankTag} Bank Slip 4x6</title>
-        <style>
-          @page { size: ${wIn}in ${hIn}in; margin: 0; }
-          * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          html, body { width: 100%; height: 100%; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-          img { width: 100%; height: 100%; max-width: ${wIn}in; max-height: ${hIn}in; object-fit: contain; display: block; }
-        </style>
-      </head>
-      <body>
-        <img id="pImg" src="${dataUrl}" />
-        <script>
-          const i = document.getElementById('pImg');
-          function go() { setTimeout(() => { window.focus(); window.print(); }, 200); }
-          if (i.complete) go(); else i.onload = go;
-        <\/script>
-      </body>
-      </html>`;
-
-      window.StudioFirebase?.logLiveActivity(`Printed ${bankTag} 4×6 Bank Slip`);
-      try {
-        const w = window.open('', '_blank', 'width=920,height=700');
-        if (w && !w.closed) {
-          w.document.open();
-          w.document.write(printHtml);
-          w.document.close();
-          return;
+      const out = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          const center = curved[idx];
+          if (center === 0 || center === 1) {
+            out[idx] = center;
+            continue;
+          }
+          let sum = 0, cnt = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= w) continue;
+              sum += curved[ny * w + nx];
+              cnt++;
+            }
+          }
+          out[idx] = sum / cnt;
         }
-      } catch (_) {}
-      window.print();
+      }
+      return out;
     }
 
-    document.getElementById('nsdl-download-jpg-btn').addEventListener('click', () => downloadNsdlSheet('jpeg'));
-    document.getElementById('nsdl-download-png-btn').addEventListener('click', () => downloadNsdlSheet('png'));
-    document.getElementById('nsdl-print-btn').addEventListener('click', printNsdlSheet);
+    function decontaminateEdgeHalos(rgbaData, alpha, w, h) {
+      const copy = new Uint8ClampedArray(rgbaData);
+      for (let y = 2; y < h - 2; y++) {
+        for (let x = 2; x < w - 2; x++) {
+          const idx = y * w + x;
+          const a = alpha[idx];
+          if (a <= 0.04 || a >= 0.90) continue;
+          let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              const nIdx = (y + dy) * w + (x + dx);
+              const na = alpha[nIdx];
+              if (na > 0.92) {
+                const p = nIdx * 4;
+                rSum += copy[p] * na;
+                gSum += copy[p + 1] * na;
+                bSum += copy[p + 2] * na;
+                wSum += na;
+              }
+            }
+          }
+          if (wSum > 0) {
+            const p = idx * 4;
+            const blend = (1 - a) * 0.72;
+            rgbaData[p] = Math.round(copy[p] * (1 - blend) + (rSum / wSum) * blend);
+            rgbaData[p + 1] = Math.round(copy[p + 1] * (1 - blend) + (gSum / wSum) * blend);
+            rgbaData[p + 2] = Math.round(copy[p + 2] * (1 - blend) + (bSum / wSum) * blend);
+          }
+        }
+      }
+    }
 
-    // ==========================================
-    // SAMPLE PORTRAIT & AUTO-OPEN CROPPER
-    // ==========================================
     function createSampleStudioPortrait() {
       const c = document.createElement('canvas');
       c.width = 420;
@@ -1816,7 +1402,7 @@
 
     async function renderCroppedPassportImageAsync() {
       const img = state.originalUploadedImage || state.rawImage;
-      const targetW = 1400;
+      const targetW = 1400; // Always full 4K portrait master
       const targetH = 1800;
       const out = document.createElement('canvas');
       out.width = targetW;
@@ -1842,37 +1428,41 @@
     }
 
     async function loadSourceImage(dataUrl, openCrop = false) {
-      if (openCrop) setGlobalStageLoader(true, 'Loading Uploaded Photo...', 'फोटो लोड हो रही है...');
-      try {
-        const img = await createImageFromDataUrl(dataUrl);
-        if (!img) {
-          showToast('Unable to load image. Please try another file.', 'error');
-          return;
-        }
-        state.rawImage = img;
-        state.originalUploadedImage = img;
-        resetCropTransform();
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      if (openCrop && stageLoader) {
+        stageTitle.textContent = 'Loading Photo & Preparing Crop...';
+        stageLoader.classList.remove('hidden');
+      }
 
-        const w = img.naturalWidth || img.width || 420;
-        const h = img.naturalHeight || img.height || 540;
-        if (openCrop && (h / w) > 1.55) {
-          applyFullBodyFaceFocus();
-        }
+      const img = await createImageFromDataUrl(dataUrl);
+      if (!img) {
+        if (stageLoader) stageLoader.classList.add('hidden');
+        showToast('Unable to load image. Please try another file.', 'error');
+        return;
+      }
+      state.rawImage = img;
+      state.originalUploadedImage = img;
+      resetCropTransform();
 
-        const cropped = await renderCroppedPassportImageAsync();
-        syncImageToSheetAndSlots(cropped, openCrop ? 'Photo uploaded! Crop adjust करें या Apply दबाएं।' : null);
+      const w = img.naturalWidth || img.width || 420;
+      const h = img.naturalHeight || img.height || 540;
+      if (openCrop && (h / w) > 1.55) {
+        applyFullBodyFaceFocus();
+      }
 
-        if (openCrop) {
-          cropperModal.classList.remove('hidden');
-          drawCropCanvas();
-        }
-      } finally {
-        if (openCrop) setGlobalStageLoader(false);
+      const cropped = await renderCroppedPassportImageAsync();
+      if (stageLoader) stageLoader.classList.add('hidden');
+      syncImageToSheetAndSlots(cropped, openCrop ? 'Photo uploaded! Crop adjust करें या Apply दबाएं।' : null);
+
+      if (openCrop) {
+        cropperModal.classList.remove('hidden');
+        drawCropCanvas();
       }
     }
 
     // ==========================================
-    // 25MB MODNET AI BACKGROUND REMOVAL + 4K QUALITY ENHANCEMENT
+    // 25MB MODNET AI BACKGROUND REMOVAL + 4K QUALITY ENHANCE
     // ==========================================
     let modnetModel = null;
     let modnetProc = null;
@@ -1890,22 +1480,26 @@
       const bgHex = state.selectedStudioBgHex;
       const bgName = state.selectedStudioBgName;
       const loadingEl = document.getElementById('ai-bg-loading');
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      const stageSub = document.getElementById('stage-loader-sub');
       const loadingSub = document.getElementById('ai-bg-loading-sub');
       const applyBtn = document.getElementById('apply-ai-bg-hd-btn');
-      const btnText = document.getElementById('ai-bg-btn-text');
       const btnIcon = document.getElementById('ai-bg-btn-icon');
+      const btnText = document.getElementById('ai-bg-btn-text');
 
       state.isProcessingAiBg = true;
       loadingEl.classList.remove('hidden');
-      setGlobalStageLoader(true, 'Removing Background & Enhancing 4K...', '25MB MODNet Portrait AI चल रहा है — कृपया प्रतीक्षा करें...');
+      stageTitle.textContent = 'Removing BG & Enhancing 4K Quality...';
+      stageLoader.classList.remove('hidden');
       applyBtn.disabled = true;
       btnIcon.className = 'fa-solid fa-spinner animate-spin';
-      btnText.textContent = 'Removing BG & Enhancing 4K...';
+      btnText.textContent = 'Processing BG & 4K...';
 
       const watchdog = setTimeout(() => {
         state.isProcessingAiBg = false;
         loadingEl.classList.add('hidden');
-        setGlobalStageLoader(false);
+        stageLoader.classList.add('hidden');
         applyBtn.disabled = false;
         btnIcon.className = 'fa-solid fa-sparkles';
         btnText.textContent = 'Remove BG, Enhance 4K & Sync Sheet';
@@ -1922,76 +1516,61 @@
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(src, 0, 0, w, h);
 
-        let alpha = null;
+        let rawAlpha = null;
         let usedEngine = 'Smart Edge Cut';
 
         const hf = window.__HF_TRANSFORMERS__;
         if (hf) {
           try {
             if (!modnetModel || !modnetProc) {
-              setGlobalStageLoader(true, 'Loading 25MB Portrait AI Model...', 'पहली बार मॉडल लोड हो रहा है — कृपया प्रतीक्षा करें...');
-              if (loadingSub) loadingSub.textContent = 'Loading 25MB MODNet Portrait AI model...';
+              stageSub.textContent = 'Loading 25MB Portrait AI Model...';
+              if (loadingSub) loadingSub.textContent = 'Loading 25MB Portrait AI Model...';
               modnetModel = await Promise.race([
                 hf.AutoModel.from_pretrained('Xenova/modnet', { dtype: 'fp32' }),
-                new Promise((_, rej) => setTimeout(() => rej(new Error('model timeout')), 18000))
+                new Promise((_, rej) => setTimeout(() => rej(new Error('model timeout')), 15000))
               ]);
               modnetProc = await Promise.race([
                 hf.AutoProcessor.from_pretrained('Xenova/modnet'),
                 new Promise((_, rej) => setTimeout(() => rej(new Error('proc timeout')), 10000))
               ]);
             }
-
-            setGlobalStageLoader(true, 'Cutting Background & Protecting Hair Edges...', '4K क्वालिटी और बाल/कॉलर के किनारे सुरक्षित रखे जा रहे हैं...');
-            if (loadingSub) loadingSub.textContent = 'Refining hair & shoulder cutout at 4K...';
-
-            const aiInput = document.createElement('canvas');
-            aiInput.width = 512;
-            aiInput.height = 658;
-            const aiCtx = aiInput.getContext('2d');
-            aiCtx.drawImage(work, 0, 0, 512, 658);
-
-            const rawImg = hf.RawImage.fromCanvas(aiInput);
+            stageSub.textContent = 'Protecting hair & collar while cutting background...';
+            const rawImg = hf.RawImage.fromCanvas(work);
             const { pixel_values } = await modnetProc(rawImg);
             const { output } = await modnetModel({ input: pixel_values });
             const maskRaw = await hf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
             const maskData = maskRaw.data;
             const ch = maskRaw.channels || 1;
-
-            const lowCut = 0.08 + ((state.edgeTighten - 15) / 65) * 0.24;
-            const highCut = 0.66;
-            alpha = new Float32Array(w * h);
+            rawAlpha = new Float32Array(w * h);
             for (let i = 0; i < w * h; i++) {
-              const v = maskData[i * ch] / 255;
-              if (v <= lowCut) alpha[i] = 0;
-              else if (v >= highCut) alpha[i] = 1;
-              else {
-                const t = (v - lowCut) / (highCut - lowCut);
-                alpha[i] = t * t * (3 - 2 * t);
-              }
+              rawAlpha[i] = maskData[i * ch] / 255;
             }
-            usedEngine = '25MB MODNet AI';
+            usedEngine = 'MODNet 25MB AI';
           } catch (_) {
-            alpha = null;
+            rawAlpha = null;
           }
         }
 
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
-        if (!alpha) {
+        if (!rawAlpha) {
           const step = Math.max(1, Math.floor(Math.min(w, h) / 40));
           const samples = [];
           for (let x = 0; x < w; x += step) samples.push([data[x * 4], data[x * 4 + 1], data[x * 4 + 2]]);
           const medR = samples.map((s) => s[0]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
           const medG = samples.map((s) => s[1]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
           const medB = samples.map((s) => s[2]).sort((a, b) => a - b)[Math.floor(samples.length / 2)] || 240;
-          alpha = new Float32Array(w * h);
-          const thresh = 22 + (state.edgeTighten / 100) * 32;
+          rawAlpha = new Float32Array(w * h);
+          const thresh = 20 + (state.edgeTighten / 100) * 30;
           for (let i = 0, p = 0; i < w * h; i++, p += 4) {
             const dist = Math.hypot(data[p] - medR, data[p + 1] - medG, data[p + 2] - medB);
-            alpha[i] = Math.max(0, Math.min(1, (dist - thresh) / 34));
+            rawAlpha[i] = Math.max(0, Math.min(1, (dist - thresh) / 35));
           }
         }
+
+        const alpha = refineAlphaMatteHairSafe(rawAlpha, w, h, state.edgeTighten);
+        decontaminateEdgeHalos(data, alpha, w, h);
 
         const bgRgb = hexToRgb(bgHex);
         for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -2003,28 +1582,500 @@
         }
 
         if (hdEnhance) {
-          setGlobalStageLoader(true, 'Applying 4K Studio Detail & Sharpness...', 'चेहरे और कपड़ों की 4K क्लैरिटी बढ़ाई जा रही है...');
-          applyHighPassClarity(data, w, h, 0.72);
+          stageSub.textContent = 'Applying 4K Studio Clarity & Sharpness...';
+          apply4kClarityAndSharpen(data, w, h, 0.72);
         }
-
         ctx.putImageData(imgData, 0, 0);
-        state.outputQuality = '4k';
 
+        state.outputQuality = '4k';
         const editedImg = await createImageFromDataUrl(work.toDataURL('image/png', 1.0));
-        syncImageToSheetAndSlots(editedImg, `BG Removed (${usedEngine}), ${bgName} & 4K Quality Synced!`);
-        window.StudioFirebase?.logLiveActivity(`Removed BG (${bgName}) & Enhanced 4K`);
+        syncImageToSheetAndSlots(editedImg, `BG Removed (${usedEngine}), ${bgName} set & 4K Sheet synced!`);
+        if (typeof logLiveActivity === 'function') logLiveActivity(`BG Removed & 4K Enhanced (${bgName})`);
       } catch (_) {
-        showToast('Could not process photo. Please try again.', 'error');
+        showToast('Could not remove background. Please try again.', 'error');
       } finally {
         clearTimeout(watchdog);
         state.isProcessingAiBg = false;
         loadingEl.classList.add('hidden');
-        setGlobalStageLoader(false);
+        stageLoader.classList.add('hidden');
         applyBtn.disabled = false;
         btnIcon.className = 'fa-solid fa-sparkles';
         btnText.textContent = 'Remove BG, Enhance 4K & Sync Sheet';
       }
     }
+
+    // ==========================================
+    // COPY PROMPT (WORKS IN PREVIEW & LIVE)
+    // ==========================================
+    document.getElementById('copy-ai-enhance-prompt-btn').addEventListener('click', () => {
+      const iconEl = document.getElementById('copy-prompt-icon');
+      const labelEl = document.getElementById('copy-prompt-label');
+      const btnEl = document.getElementById('copy-ai-enhance-prompt-btn');
+      const promptToCopy = adminConfig.enhancePromptText || HIDDEN_ENHANCE_PROMPT;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = promptToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptToCopy).catch(() => {});
+      }
+
+      iconEl.className = 'fa-solid fa-check';
+      labelEl.textContent = 'Copied!';
+      btnEl.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+      btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      showToast('Prompt Copied! अब Open WhatsApp Meta AI दबाकर फोटो के साथ Paste करें।');
+
+      setTimeout(() => {
+        iconEl.className = 'fa-regular fa-copy';
+        labelEl.textContent = 'Copy Prompt';
+        btnEl.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btnEl.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+      }, 2500);
+    });
+
+    // ==========================================
+    // PERSONAL WORK: BANK PASSBOOK SLIP MAKER (KOTAK & NSDL)
+    // ==========================================
+    const sidebarDrawer = document.getElementById('left-sidebar-drawer');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    const nsdlModal = document.getElementById('nsdl-slip-modal');
+    const nsdlPreviewCanvas = document.getElementById('nsdl-preview-canvas');
+    const nsdlPreviewCtx = nsdlPreviewCanvas.getContext('2d');
+
+    let selectedSlipBank = 'kotak';
+
+    const GITHUB_LOGO_CANDIDATES = {
+      kotak: [
+        './aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg',
+        './aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpg',
+        './kotak_logo.jpg',
+        './kotak_logo.png'
+      ],
+      nsdl: [
+        './NSDL_1.jpg',
+        './NSDL_1.jpeg',
+        './NSDL_1.png',
+        './nsdl_logo.jpg'
+      ]
+    };
+    const loadedGitHubBankLogos = { kotak: null, nsdl: null };
+
+    function preloadGitHubBankLogo(bankKey, idx = 0) {
+      const list = GITHUB_LOGO_CANDIDATES[bankKey] || [];
+      if (idx >= list.length) return;
+      const img = new Image();
+      img.onload = () => {
+        loadedGitHubBankLogos[bankKey] = img;
+        renderNsdlSlipCanvas();
+      };
+      img.onerror = () => preloadGitHubBankLogo(bankKey, idx + 1);
+      img.src = list[idx];
+    }
+
+    preloadGitHubBankLogo('kotak');
+    preloadGitHubBankLogo('nsdl');
+
+    function openLeftSidebar() {
+      sidebarBackdrop.classList.remove('hidden');
+      sidebarDrawer.classList.remove('-translate-x-full');
+    }
+
+    function closeLeftSidebar() {
+      sidebarBackdrop.classList.add('hidden');
+      sidebarDrawer.classList.add('-translate-x-full');
+    }
+
+    function setSlipBank(bank) {
+      selectedSlipBank = bank === 'nsdl' ? 'nsdl' : 'kotak';
+      const kotakBtn = document.getElementById('bank-select-kotak');
+      const nsdlBtn = document.getElementById('bank-select-nsdl');
+      const modalHeader = document.getElementById('bank-modal-header');
+      const headerIcon = document.getElementById('bank-modal-header-icon');
+      const modalTitle = document.getElementById('bank-modal-title');
+      const banner = document.getElementById('selected-bank-banner');
+      const printLabel = document.getElementById('bank-print-btn-label');
+      const previewCap = document.getElementById('bank-preview-caption');
+      const ifsc1 = document.getElementById('nsdl-input-ifsc');
+      const ifsc2 = document.getElementById('nsdl-input-ifsc-2');
+
+      const kotakIfsc = adminConfig.kotakDefaultIfsc || 'KKBK0000001';
+      const nsdlIfsc = adminConfig.nsdlDefaultIfsc || 'NSPB0000002';
+
+      if (selectedSlipBank === 'kotak') {
+        kotakBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-red-600 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition';
+        nsdlBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        modalHeader.className = 'px-5 py-3.5 bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white flex items-center justify-between transition-colors';
+        headerIcon.className = 'fa-solid fa-infinity';
+        modalTitle.textContent = 'Kotak Mahindra Bank Slip Maker (4×6 Paper Saver)';
+        banner.className = 'mt-2 text-[11px] font-bold text-red-700 dark:text-red-300 bg-red-100/70 dark:bg-red-950/60 px-2.5 py-1 rounded-lg';
+        banner.textContent = `Selected: Kotak Mahindra Bank (IFSC: ${kotakIfsc})`;
+        printLabel.textContent = 'Print Kotak 4×6 Sheet Directly';
+        previewCap.textContent = 'Live Kotak Mahindra Bank 4×6 Preview:';
+        if (!ifsc1.value || ifsc1.value.startsWith('NSPB')) ifsc1.value = kotakIfsc;
+        if (!ifsc2.value || ifsc2.value.startsWith('NSPB')) ifsc2.value = kotakIfsc;
+      } else {
+        nsdlBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition';
+        kotakBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        modalHeader.className = 'px-5 py-3.5 bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white flex items-center justify-between transition-colors';
+        headerIcon.className = 'fa-solid fa-building-columns';
+        modalTitle.textContent = 'NSDL Payments Bank Slip Maker (4×6 Paper Saver)';
+        banner.className = 'mt-2 text-[11px] font-bold text-rose-900 dark:text-rose-200 bg-rose-100/80 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg';
+        banner.textContent = `Selected: NSDL Payments Bank (IFSC: ${nsdlIfsc})`;
+        printLabel.textContent = 'Print NSDL 4×6 Sheet Directly';
+        previewCap.textContent = 'Live NSDL Payments Bank 4×6 Preview:';
+        if (!ifsc1.value || ifsc1.value.startsWith('KKBK')) ifsc1.value = nsdlIfsc;
+        if (!ifsc2.value || ifsc2.value.startsWith('KKBK')) ifsc2.value = nsdlIfsc;
+      }
+      renderNsdlSlipCanvas();
+    }
+
+    function openBankSlipModal(bank = 'kotak') {
+      closeLeftSidebar();
+      setSlipBank(bank);
+      nsdlModal.classList.remove('hidden');
+    }
+
+    document.getElementById('open-sidebar-btn').addEventListener('click', openLeftSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeLeftSidebar);
+    sidebarBackdrop.addEventListener('click', closeLeftSidebar);
+    document.getElementById('nav-passport-maker-btn').addEventListener('click', closeLeftSidebar);
+    document.getElementById('nav-kotak-slip-btn').addEventListener('click', () => openBankSlipModal('kotak'));
+    document.getElementById('nav-nsdl-slip-btn').addEventListener('click', () => openBankSlipModal('nsdl'));
+    document.getElementById('header-bank-slip-btn').addEventListener('click', () => openBankSlipModal(selectedSlipBank));
+    document.getElementById('close-nsdl-modal-btn').addEventListener('click', () => nsdlModal.classList.add('hidden'));
+
+    document.getElementById('bank-select-kotak').addEventListener('click', () => setSlipBank('kotak'));
+    document.getElementById('bank-select-nsdl').addEventListener('click', () => setSlipBank('nsdl'));
+
+    function drawSingleBankCard(ctx, cx, cy, cardW, cardH, details) {
+      const x = cx - cardW / 2;
+      const y = cy - cardH / 2;
+      const isKotak = selectedSlipBank === 'kotak';
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, cardW, cardH);
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = Math.max(1.5, cardW * 0.0022);
+      ctx.strokeRect(x, y, cardW, cardH);
+
+      const boxW = cardW * 0.68;
+      const boxH = cardH * 0.40;
+      const boxX = cx - boxW / 2;
+      const boxY = y + cardH * 0.10;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = isKotak ? '#0f2d68' : '#1e3a8a';
+      ctx.lineWidth = Math.max(3, cardW * 0.0052);
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      const realLogoImg = loadedGitHubBankLogos[selectedSlipBank];
+      if (realLogoImg && (realLogoImg.naturalWidth || realLogoImg.width) > 0) {
+        const iw = realLogoImg.naturalWidth || realLogoImg.width;
+        const ih = realLogoImg.naturalHeight || realLogoImg.height;
+        const padX = boxW * 0.04;
+        const padY = boxH * 0.06;
+        const maxW = boxW - padX * 2;
+        const maxH = boxH - padY * 2;
+        const fitScale = Math.min(maxW / iw, maxH / ih);
+        const dw = iw * fitScale;
+        const dh = ih * fitScale;
+        ctx.drawImage(realLogoImg, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+      } else if (isKotak) {
+        const padX = boxW * 0.065;
+        const innerW = boxW - padX * 2;
+        const radius = Math.min(boxH * 0.37, innerW * 0.165);
+        const iconCx = boxX + padX + radius;
+        const iconCy = boxY + boxH * 0.50;
+
+        ctx.save();
+        ctx.fillStyle = '#072b6b';
+        ctx.beginPath();
+        ctx.arc(iconCx, iconCy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const loopW = radius * 0.36;
+        const loopR = radius * 0.25;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(4, radius * 0.22);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(iconCx - loopW, iconCy, loopR, Math.PI * 0.18, Math.PI * 1.82);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(iconCx + loopW, iconCy, loopR, Math.PI * 1.18, Math.PI * 0.82);
+        ctx.stroke();
+
+        const barW = radius * 0.23;
+        const barH = radius * 1.28;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(iconCx - barW * 0.55, iconCy - barH * 0.45);
+        ctx.lineTo(iconCx + barW * 0.55, iconCy - barH * 0.54);
+        ctx.lineTo(iconCx + barW * 0.55, iconCy + barH * 0.45);
+        ctx.lineTo(iconCx - barW * 0.55, iconCy + barH * 0.54);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const textX = iconCx + radius + boxW * 0.055;
+        const availTextW = boxX + boxW - padX - textX;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        let kSize = Math.round(boxH * 0.44);
+        ctx.font = `900 ${kSize}px Inter, Arial, sans-serif`;
+        while (ctx.measureText('kotak').width > availTextW && kSize > 12) {
+          kSize -= 1;
+          ctx.font = `900 ${kSize}px Inter, Arial, sans-serif`;
+        }
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText('kotak', textX, iconCy + kSize * 0.08);
+
+        let subSize = Math.round(boxH * 0.205);
+        ctx.font = `600 ${subSize}px Inter, Arial, sans-serif`;
+        while (ctx.measureText('Mahindra Bank').width > availTextW && subSize > 10) {
+          subSize -= 1;
+          ctx.font = `600 ${subSize}px Inter, Arial, sans-serif`;
+        }
+        ctx.fillStyle = '#072b6b';
+        ctx.fillText('Mahindra Bank', textX + 2, iconCy + kSize * 0.08 + subSize * 1.18);
+      } else {
+        const iconR = boxH * 0.20;
+        const iconCx = boxX + boxW * 0.16;
+        const iconCy = boxY + boxH * 0.48;
+
+        ctx.save();
+        ctx.lineWidth = Math.max(4, iconR * 0.34);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.arc(iconCx - iconR * 0.35, iconCy, iconR * 0.72, Math.PI * 0.55, Math.PI * 1.75);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(iconCx + iconR * 0.35, iconCy, iconR * 0.72, -Math.PI * 0.45, Math.PI * 0.75);
+        ctx.stroke();
+        ctx.restore();
+
+        const textStartX = boxX + boxW * 0.265;
+        const maxTextW = boxW * 0.68;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        let mainFont = Math.round(boxH * 0.26);
+        ctx.font = `900 ${mainFont}px Georgia, "Times New Roman", serif`;
+        while (ctx.measureText('NSDL').width > maxTextW && mainFont > 12) {
+          mainFont -= 1;
+          ctx.font = `900 ${mainFont}px Georgia, "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillText('NSDL', textStartX, boxY + boxH * 0.37);
+
+        let subFont = Math.round(boxH * 0.23);
+        ctx.font = `800 ${subFont}px Inter, Arial, sans-serif`;
+        while (ctx.measureText('Payments Bank').width > maxTextW && subFont > 11) {
+          subFont -= 1;
+          ctx.font = `800 ${subFont}px Inter, Arial, sans-serif`;
+        }
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillText('Payments Bank', textStartX, boxY + boxH * 0.65);
+      }
+
+      const textLeft = x + cardW * 0.08;
+      const maxFieldW = cardW * 0.85;
+      let fontSize = Math.round(cardH * 0.068);
+      ctx.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      const line1 = `NAME- ${details.name}`;
+      const line2 = `AC NO- ${details.ac}`;
+      const line3 = `IFSC- ${details.ifsc}`;
+
+      const widest = Math.max(
+        ctx.measureText(line1).width,
+        ctx.measureText(line2).width,
+        ctx.measureText(line3).width
+      );
+      if (widest > maxFieldW) {
+        fontSize = Math.max(12, Math.floor(fontSize * (maxFieldW / widest)));
+        ctx.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
+      }
+
+      const firstLineY = boxY + boxH + cardH * 0.145;
+      const lineGap = cardH * 0.115;
+
+      ctx.fillText(line1, textLeft, firstLineY);
+      ctx.fillText(line2, textLeft, firstLineY + lineGap);
+      ctx.fillText(line3, textLeft, firstLineY + lineGap * 2);
+
+      ctx.restore();
+    }
+
+    function renderNsdlSlipCanvas() {
+      const layout = document.getElementById('nsdl-layout-select').value;
+      const orient = document.getElementById('nsdl-orient-select').value;
+      const defaultIfsc = selectedSlipBank === 'kotak'
+        ? (adminConfig.kotakDefaultIfsc || 'KKBK0000001')
+        : (adminConfig.nsdlDefaultIfsc || 'NSPB0000002');
+
+      const c1 = {
+        name: (document.getElementById('nsdl-input-name').value || '').trim().toUpperCase() || 'CUSTOMER NAME',
+        ac: (document.getElementById('nsdl-input-ac').value || '').trim() || '501075415144',
+        ifsc: (document.getElementById('nsdl-input-ifsc').value || '').trim().toUpperCase() || defaultIfsc
+      };
+      const c2 = {
+        name: (document.getElementById('nsdl-input-name-2').value || '').trim().toUpperCase() || 'SECOND CUSTOMER',
+        ac: (document.getElementById('nsdl-input-ac-2').value || '').trim() || '501089341209',
+        ifsc: (document.getElementById('nsdl-input-ifsc-2').value || '').trim().toUpperCase() || defaultIfsc
+      };
+
+      document.getElementById('slip-slot2-box').classList.toggle('hidden', layout !== 'double_4x6');
+      const slot1Heading = document.getElementById('slip-slot1-heading');
+      if (layout === 'top_4x6') slot1Heading.textContent = 'Customer Details (Top Half — 1st Print)';
+      else if (layout === 'bottom_4x6') slot1Heading.textContent = 'Customer Details (Bottom Half — 2nd Print on Same Sheet)';
+      else if (layout === 'double_4x6') slot1Heading.textContent = '1st Customer Details (Top Half)';
+      else slot1Heading.textContent = 'Customer Details (Exact Card)';
+
+      const DPI = 300;
+      let W, H, label;
+
+      if (layout === 'card_only') {
+        W = 1050;
+        H = 660;
+        label = '1050×660 px (3.5×2.2 in Card @ 300 DPI)';
+      } else if (orient === 'portrait') {
+        W = 4 * DPI;
+        H = 6 * DPI;
+        label = '1200×1800 px (4×6 in Portrait @ 300 DPI)';
+      } else {
+        W = 6 * DPI;
+        H = 4 * DPI;
+        label = '1800×1200 px (6×4 in Landscape @ 300 DPI)';
+      }
+
+      nsdlPreviewCanvas.width = W;
+      nsdlPreviewCanvas.height = H;
+      nsdlPreviewCtx.imageSmoothingEnabled = true;
+      nsdlPreviewCtx.imageSmoothingQuality = 'high';
+      nsdlPreviewCtx.fillStyle = '#ffffff';
+      nsdlPreviewCtx.fillRect(0, 0, W, H);
+
+      if (layout === 'card_only') {
+        drawSingleBankCard(nsdlPreviewCtx, W / 2, H / 2, W - 24, H - 24, c1);
+      } else {
+        const halfH = H / 2;
+        const cardW = Math.min(W - 80, Math.round(halfH * 1.46));
+        const cardH = Math.min(halfH - 56, Math.round(cardW * 0.62));
+
+        nsdlPreviewCtx.save();
+        nsdlPreviewCtx.strokeStyle = '#cbd5e1';
+        nsdlPreviewCtx.lineWidth = 2;
+        nsdlPreviewCtx.setLineDash([12, 10]);
+        nsdlPreviewCtx.beginPath();
+        nsdlPreviewCtx.moveTo(24, halfH);
+        nsdlPreviewCtx.lineTo(W - 24, halfH);
+        nsdlPreviewCtx.stroke();
+        nsdlPreviewCtx.restore();
+
+        if (layout === 'top_4x6') {
+          drawSingleBankCard(nsdlPreviewCtx, W / 2, halfH * 0.50, cardW, cardH, c1);
+        } else if (layout === 'bottom_4x6') {
+          drawSingleBankCard(nsdlPreviewCtx, W / 2, halfH * 1.50, cardW, cardH, c1);
+        } else {
+          drawSingleBankCard(nsdlPreviewCtx, W / 2, halfH * 0.50, cardW, cardH, c1);
+          drawSingleBankCard(nsdlPreviewCtx, W / 2, halfH * 1.50, cardW, cardH, c2);
+        }
+      }
+
+      document.getElementById('nsdl-spec-label').textContent = label;
+    }
+
+    ['nsdl-layout-select', 'nsdl-orient-select', 'nsdl-input-name', 'nsdl-input-ac', 'nsdl-input-ifsc', 'nsdl-input-name-2', 'nsdl-input-ac-2', 'nsdl-input-ifsc-2'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', renderNsdlSlipCanvas);
+    });
+
+    document.getElementById('nsdl-download-jpg-btn').addEventListener('click', () => {
+      const name = (document.getElementById('nsdl-input-name').value || 'Slip').trim().replace(/\s+/g, '_');
+      const bankTag = selectedSlipBank === 'kotak' ? 'Kotak' : 'NSDL';
+      const link = document.createElement('a');
+      link.download = `${bankTag}_Slip_${name}_4x6.jpg`;
+      link.href = nsdlPreviewCanvas.toDataURL('image/jpeg', 1.0);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`${bankTag} Bank Slip downloaded as JPG!`);
+    });
+
+    document.getElementById('nsdl-download-png-btn').addEventListener('click', () => {
+      const name = (document.getElementById('nsdl-input-name').value || 'Slip').trim().replace(/\s+/g, '_');
+      const bankTag = selectedSlipBank === 'kotak' ? 'Kotak' : 'NSDL';
+      const link = document.createElement('a');
+      link.download = `${bankTag}_Slip_${name}_4x6.png`;
+      link.href = nsdlPreviewCanvas.toDataURL('image/png', 1.0);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`${bankTag} Bank Slip downloaded as PNG!`);
+    });
+
+    document.getElementById('nsdl-print-btn').addEventListener('click', () => {
+      const dataUrl = nsdlPreviewCanvas.toDataURL('image/png', 1.0);
+      const layout = document.getElementById('nsdl-layout-select').value;
+      const orient = document.getElementById('nsdl-orient-select').value;
+      const wIn = layout === 'card_only' ? 3.5 : (orient === 'portrait' ? 4 : 6);
+      const hIn = layout === 'card_only' ? 2.2 : (orient === 'portrait' ? 6 : 4);
+
+      document.getElementById('print-only-img').src = dataUrl;
+      const printHtml = `<!DOCTYPE html>
+      <html>
+      <head>
+        <title>Print Bank Slip</title>
+        <style>
+          @page { size: ${wIn}in ${hIn}in; margin: 0; }
+          * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          html, body { width: 100%; height: 100%; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+          img { width: 100%; height: 100%; max-width: ${wIn}in; max-height: ${hIn}in; object-fit: contain; display: block; }
+        </style>
+      </head>
+      <body>
+        <img id="pImg" src="${dataUrl}" />
+        <script>
+          const i = document.getElementById('pImg');
+          function go() { setTimeout(() => { window.focus(); window.print(); }, 200); }
+          if (i.complete) go(); else i.onload = go;
+        <\/script>
+      </body>
+      </html>`;
+
+      try {
+        const w = window.open('', '_blank', 'width=820,height=640');
+        if (w && !w.closed) {
+          w.document.open();
+          w.document.write(printHtml);
+          w.document.close();
+          return;
+        }
+      } catch (_) {}
+
+      window.print();
+    });
 
     // ==========================================
     // SHEET RENDER, DOWNLOAD & PRINT
@@ -2068,6 +2119,15 @@
           wIn: Math.max(2, Math.min(24, parseFloat(state.customWIn) || 6)),
           hIn: Math.max(2, Math.min(24, parseFloat(state.customHIn) || 4))
         };
+      }
+      if (state.paperSize.startsWith('admin_')) {
+        const idx = parseInt(state.paperSize.replace('admin_', ''), 10);
+        const cp = (adminConfig.customPaperSizes || [])[idx];
+        if (cp) {
+          const shortS = Math.min(cp.wIn, cp.hIn);
+          const longS = Math.max(cp.wIn, cp.hIn);
+          return state.orientation === 'landscape' ? { wIn: longS, hIn: shortS } : { wIn: shortS, hIn: longS };
+        }
       }
       const preset = PAPER_PRESETS[state.paperSize] || PAPER_PRESETS['4x6'];
       const shortS = Math.min(preset.wIn, preset.hIn);
@@ -2144,7 +2204,7 @@
       const startY = (baseH - (rows * photoH + (rows - 1) * gapPx)) / 2;
 
       const glossyBoost = state.paperFinish === 'ultra_glossy';
-      const filterStr = `brightness(${Number(state.filters.brightness) + (glossyBoost ? 2 : 0)}%) contrast(${Number(state.filters.contrast) + (glossyBoost ? 6 : 0)}%) saturate(${Number(state.filters.saturation) + (glossyBoost ? 8 : 0)}%)`;
+      const filterStr = `brightness(${Number(state.filters.brightness) + (glossyBoost ? 2 : 0)}%) contrast(${Number(state.filters.contrast) + (glossyBoost ? 7 : 0)}%) saturate(${Number(state.filters.saturation) + (glossyBoost ? 10 : 0)}%)`;
 
       for (let idx = 0; idx < state.photoCount; idx++) {
         const r = Math.floor(idx / cols);
@@ -2211,7 +2271,7 @@
         }
       `;
 
-      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : (PAPER_PRESETS[state.paperSize]?.name || '4×6 Inch');
+      const presetLabel = state.paperSize === 'custom' ? `${finalWIn}×${finalHIn} Inch` : (PAPER_PRESETS[state.paperSize]?.name || `${finalWIn}×${finalHIn} Inch`);
       const qualityTag = state.outputQuality === '4k' ? '4K Ultra-HD' : 'HD';
       const finishTag = state.paperFinish === 'ultra_glossy' ? 'Ultra Glossy' : 'Matte';
 
@@ -2232,8 +2292,8 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      if (typeof logLiveActivity === 'function') logLiveActivity(`Downloaded ${ext.toUpperCase()} (${state.outputQuality.toUpperCase()})`);
       showToast(`Sheet downloaded as ${ext.toUpperCase()}!`);
-      window.StudioFirebase?.logLiveActivity(`Downloaded ${state.paperSize} ${state.outputQuality.toUpperCase()} (${ext.toUpperCase()})`);
     }
 
     function triggerPrint() {
@@ -2244,6 +2304,7 @@
       const finalWIn = rot90 ? hIn : wIn;
       const finalHIn = rot90 ? wIn : hIn;
 
+      if (typeof logLiveActivity === 'function') logLiveActivity(`Printed ${finalWIn}×${finalHIn} Sheet`);
       document.getElementById('print-only-img').src = dataUrl;
       const printHtml = `<!DOCTYPE html>
       <html>
@@ -2266,7 +2327,6 @@
       </body>
       </html>`;
 
-      window.StudioFirebase?.logLiveActivity(`Printed ${state.paperSize} Sheet (${state.photoCount} Photos)`);
       try {
         const w = window.open('', '_blank', 'width=920,height=700');
         if (w && !w.closed) {
@@ -2289,6 +2349,25 @@
       document.getElementById('user-filters-card').classList.toggle('hidden', adminConfig.showFiltersTool === false);
       document.getElementById('header-print-btn').classList.toggle('hidden', adminConfig.allowPrint === false);
       document.getElementById('main-print-btn').classList.toggle('hidden', adminConfig.allowPrint === false);
+
+      const promptBar = document.getElementById('user-prompt-bar-container');
+      if (promptBar) promptBar.classList.toggle('hidden', adminConfig.showPromptBar === false);
+
+      const showBankSlip = adminConfig.showBankSlipTool !== false;
+      document.getElementById('header-bank-slip-btn')?.classList.toggle('hidden', !showBankSlip);
+      document.getElementById('nav-kotak-slip-btn')?.classList.toggle('hidden', !showBankSlip || adminConfig.enableKotakSlip === false);
+      document.getElementById('nav-nsdl-slip-btn')?.classList.toggle('hidden', !showBankSlip || adminConfig.enableNsdlSlip === false);
+      document.getElementById('bank-select-kotak')?.classList.toggle('hidden', adminConfig.enableKotakSlip === false);
+      document.getElementById('bank-select-nsdl')?.classList.toggle('hidden', adminConfig.enableNsdlSlip === false);
+
+      if (adminConfig.kotakLogoFile && !GITHUB_LOGO_CANDIDATES.kotak.includes(`./${adminConfig.kotakLogoFile}`)) {
+        GITHUB_LOGO_CANDIDATES.kotak.unshift(`./${adminConfig.kotakLogoFile}`);
+        preloadGitHubBankLogo('kotak');
+      }
+      if (adminConfig.nsdlLogoFile && !GITHUB_LOGO_CANDIDATES.nsdl.includes(`./${adminConfig.nsdlLogoFile}`)) {
+        GITHUB_LOGO_CANDIDATES.nsdl.unshift(`./${adminConfig.nsdlLogoFile}`);
+        preloadGitHubBankLogo('nsdl');
+      }
 
       document.getElementById('weekly-price-display').textContent = `₹${adminConfig.weeklyPrice}`;
       document.getElementById('monthly-price-display').textContent = `₹${adminConfig.monthlyPrice}`;
@@ -2314,21 +2393,20 @@
         palette.insertBefore(btn, customLabel);
       });
 
-      const paperSel = document.getElementById('paper-size-select');
-      paperSel.querySelectorAll('.admin-added-paper').forEach((o) => o.remove());
-      (adminConfig.customPaperSizes || []).forEach((ps) => {
-        PAPER_PRESETS[ps.id] = { name: ps.name, wIn: Number(ps.wIn), hIn: Number(ps.hIn) };
+      const paperSelect = document.getElementById('paper-size-select');
+      paperSelect.querySelectorAll('option.admin-added-paper').forEach((el) => el.remove());
+      (adminConfig.customPaperSizes || []).forEach((cp, idx) => {
         const opt = document.createElement('option');
-        opt.value = ps.id;
+        opt.value = `admin_${idx}`;
         opt.className = 'admin-added-paper';
-        opt.textContent = `${ps.name} (${ps.wIn}×${ps.hIn}")`;
-        paperSel.appendChild(opt);
+        opt.textContent = `${cp.label} (${cp.wIn}×${cp.hIn} in)`;
+        paperSelect.appendChild(opt);
       });
 
-      updatePlanUI();
+      updatePlanStatusUI();
     }
 
-    function updatePlanUI() {
+    function updatePlanStatusUI() {
       const badgeText = document.getElementById('plan-status-text');
       if (!badgeText) return;
       if (!adminConfig.paywallEnabled) {
@@ -2345,14 +2423,14 @@
       }
     }
 
-    function authorizeAction(cb) {
+    function authorizeStudioAction(cb) {
       if (!adminConfig.paywallEnabled) return cb();
       if (state.billing.isPro && state.billing.expiresAt > Date.now()) return cb();
       const limit = adminConfig.freeDemoLimit ?? 3;
       if (state.billing.freeUsed < limit) {
         state.billing.freeUsed += 1;
-        updatePlanUI();
-        window.StudioFirebase?.saveUserBillingToCloud();
+        if (typeof syncUserBillingToCloud === 'function') syncUserBillingToCloud();
+        updatePlanStatusUI();
         showToast(`Free Demo Used (${state.billing.freeUsed}/${limit})`);
         cb();
       } else {
@@ -2381,20 +2459,20 @@
       updateCheckoutQr();
     }
 
-    async function activatePro(planLabel, days, utr, amount) {
+    async function activateProMembership(planLabel, days, utr, amount) {
       state.billing.isPro = true;
       state.billing.planName = planLabel;
       state.billing.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
       if (utr && !state.billing.usedUtrs.includes(utr)) state.billing.usedUtrs.push(utr);
-      updatePlanUI();
-      await window.StudioFirebase?.saveUserBillingToCloud();
-      await window.StudioFirebase?.recordVerifiedTransaction(planLabel, utr, amount);
+      updatePlanStatusUI();
+      if (typeof syncUserBillingToCloud === 'function') await syncUserBillingToCloud();
+      if (typeof recordCloudTransaction === 'function') await recordCloudTransaction(planLabel, utr, amount);
       document.getElementById('payment-modal').classList.add('hidden');
       showToast(`${planLabel} Activated!`);
     }
 
     // ==========================================
-    // STUDIO EVENT LISTENERS
+    // EVENT LISTENERS
     // ==========================================
     dropZone.addEventListener('click', () => { state.targetSlot = 'all'; photoInput.click(); });
     photoInput.addEventListener('change', (e) => {
@@ -2436,14 +2514,14 @@
     document.getElementById('cancel-crop-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
 
     document.getElementById('apply-crop-btn').addEventListener('click', async () => {
-      setGlobalStageLoader(true, 'Applying Crop & Updating 4K Sheet...', 'क्रॉप अप्लाई होकर Print Sheet पर अपडेट हो रहा है...');
-      try {
-        const cropped = await renderCroppedPassportImageAsync();
-        cropperModal.classList.add('hidden');
-        syncImageToSheetAndSlots(cropped, 'Crop applied & 4K Print Sheet updated!');
-      } finally {
-        setGlobalStageLoader(false);
-      }
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      cropperModal.classList.add('hidden');
+      stageTitle.textContent = 'Applying Crop & Syncing 4K Sheet...';
+      stageLoader.classList.remove('hidden');
+      const cropped = await renderCroppedPassportImageAsync();
+      stageLoader.classList.add('hidden');
+      syncImageToSheetAndSlots(cropped, 'Crop applied & 4K Print Sheet updated!');
     });
 
     document.getElementById('fill-all-btn').addEventListener('click', () => {
@@ -2525,21 +2603,19 @@
 
     document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
       state.edgeTighten = parseInt(e.target.value, 10);
-      const label = state.edgeTighten <= 35 ? `Gentle (${state.edgeTighten}%)` : state.edgeTighten <= 55 ? `Medium (${state.edgeTighten}%)` : `Strong (${state.edgeTighten}%)`;
-      document.getElementById('edge-tighten-val').textContent = label;
+      const label = state.edgeTighten <= 35 ? 'Gentle' : state.edgeTighten <= 55 ? 'Balanced' : 'Tight';
+      document.getElementById('edge-tighten-val').textContent = `${label} (${state.edgeTighten}%)`;
     });
 
-    document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeAction(processBackgroundAndHd));
+    document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
 
     document.getElementById('restore-original-bg-btn').addEventListener('click', async () => {
       if (!state.originalUploadedImage) return;
-      setGlobalStageLoader(true, 'Restoring Original Crop...', 'मूल फोटो वापस लाई जा रही है...');
-      try {
-        const cropped = await renderCroppedPassportImageAsync();
-        syncImageToSheetAndSlots(cropped, 'Original crop restored & synced!');
-      } finally {
-        setGlobalStageLoader(false);
-      }
+      const stageLoader = document.getElementById('stage-bg-loader');
+      stageLoader.classList.remove('hidden');
+      const cropped = await renderCroppedPassportImageAsync();
+      stageLoader.classList.add('hidden');
+      syncImageToSheetAndSlots(cropped, 'Original crop restored & synced!');
     });
 
     // Touch-up brush
@@ -2588,14 +2664,12 @@
     document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
     document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
     document.getElementById('save-eraser-btn').addEventListener('click', async () => {
-      setGlobalStageLoader(true, 'Saving Touch-Up & Updating Sheet...', 'बदलाव सेव हो रहा है...');
-      try {
-        const cleaned = await createImageFromDataUrl(touchupCanvas.toDataURL('image/png', 1.0));
-        eraserModal.classList.add('hidden');
-        syncImageToSheetAndSlots(cleaned, 'Touch-up saved & 4K Print Sheet synced!');
-      } finally {
-        setGlobalStageLoader(false);
-      }
+      const stageLoader = document.getElementById('stage-bg-loader');
+      eraserModal.classList.add('hidden');
+      stageLoader.classList.remove('hidden');
+      const cleaned = await createImageFromDataUrl(touchupCanvas.toDataURL('image/png', 1.0));
+      stageLoader.classList.add('hidden');
+      syncImageToSheetAndSlots(cleaned, 'Touch-up saved & 4K Print Sheet synced!');
     });
 
     // Filters
@@ -2688,7 +2762,7 @@
     document.getElementById('rotate-tiles-btn').addEventListener('click', () => { state.tileRotation = (state.tileRotation + 90) % 360; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
     document.getElementById('reset-all-rotation-btn').addEventListener('click', () => { state.sheetRotation = 0; state.tileRotation = 0; recalculateGridCapacity(false); renderSlotsUI(); renderSheet(); });
 
-    // Payment & Auth Modal Listeners
+    // Payment & Promo listeners
     document.getElementById('plan-status-btn').addEventListener('click', openPaymentModal);
     document.getElementById('close-payment-btn').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
     document.getElementById('select-weekly-plan').addEventListener('click', () => { state.billing.selectedPlan = 'weekly'; updateCheckoutQr(); });
@@ -2704,7 +2778,7 @@
         msg.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-600';
         msg.textContent = `Promo ${found.code} applied!`;
         if (found.discountPercent >= 100) {
-          setTimeout(() => activatePro(`Pro (${found.code})`, 30, found.code, 0), 500);
+          setTimeout(() => activateProMembership(`Pro (${found.code})`, 30, found.code, 0), 500);
         }
       } else {
         msg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
@@ -2713,14 +2787,7 @@
     });
 
     document.getElementById('copy-upi-btn').addEventListener('click', () => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = adminConfig.merchantUpiId;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (_) {}
+      navigator.clipboard?.writeText(adminConfig.merchantUpiId).catch(() => {});
       showToast('UPI ID copied!');
     });
 
@@ -2747,20 +2814,17 @@
           fb.textContent = `UTR ${utr} not found in screenshot.`;
           return;
         }
-        activatePro(`Pro (₹${state.billing.selectedAmount})`, state.billing.selectedPlan === 'monthly' ? 30 : 7, utr, state.billing.selectedAmount);
+        await activateProMembership(`Pro (₹${state.billing.selectedAmount})`, state.billing.selectedPlan === 'monthly' ? 30 : 7, utr, state.billing.selectedAmount);
       } catch (_) {
-        activatePro(`Pro (₹${state.billing.selectedAmount})`, 7, utr, state.billing.selectedAmount);
+        await activateProMembership(`Pro (₹${state.billing.selectedAmount})`, 7, utr, state.billing.selectedAmount);
       }
     });
 
-    document.getElementById('user-auth-header-btn').addEventListener('click', () => document.getElementById('user-auth-modal').classList.remove('hidden'));
-    document.getElementById('close-user-auth-btn').addEventListener('click', () => document.getElementById('user-auth-modal').classList.add('hidden'));
-
     // Print & Download
-    document.getElementById('header-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
-    document.getElementById('main-print-btn').addEventListener('click', () => authorizeAction(triggerPrint));
-    document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('jpeg')));
-    document.getElementById('download-png-btn').addEventListener('click', () => authorizeAction(() => downloadSheet('png')));
+    document.getElementById('header-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
+    document.getElementById('main-print-btn').addEventListener('click', () => authorizeStudioAction(triggerPrint));
+    document.getElementById('download-jpg-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('jpeg')));
+    document.getElementById('download-png-btn').addEventListener('click', () => authorizeStudioAction(() => downloadSheet('png')));
 
     // Theme
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
@@ -2770,30 +2834,28 @@
     });
 
     window.onload = async function () {
-      recalculateGridCapacity(true);
+      applyAdminConfigToUI();
+      setSlipBank('kotak');
       await loadSourceImage(createSampleStudioPortrait(), false);
-      setSelectedBankBrand('kotak');
     };
   </script>
 
-  <!-- FIREBASE REAL-TIME SYNC MODULE (CONNECTED TO admin_panel.html) -->
+  <!-- FIREBASE REAL-TIME SYNC MODULE (AUTH + FIRESTORE + RTDB) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
-      signInAnonymously,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInAnonymously,
       onAuthStateChanged,
-      signOut,
-      updateProfile
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
-      getDoc,
       setDoc,
       addDoc,
       collection,
@@ -2822,31 +2884,25 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
-    const googleProvider = new GoogleAuthProvider();
 
     let currentFirebaseUser = null;
-    let userDocUnsub = null;
+    let unsubscribeUserDoc = null;
 
-    // Live Config Sync from Admin Panel
+    // 1. Live Admin Config Listener (studio_config/global)
     onSnapshot(doc(db, 'studio_config', 'global'), (snap) => {
       if (snap.exists()) {
         Object.assign(adminConfig, snap.data());
         applyAdminConfigToUI();
       }
-    }, () => {});
+    });
 
-    async function logLiveActivity(actionText) {
-      try {
-        const label = currentFirebaseUser?.email || currentFirebaseUser?.displayName || 'Guest User';
-        await push(ref(rtdb, 'activity_feed'), { user: label, action: actionText, ts: Date.now() });
-      } catch (_) {}
-    }
-
-    async function saveUserBillingToCloud() {
+    // 2. Sync Billing to Firestore
+    window.syncUserBillingToCloud = async function () {
       if (!currentFirebaseUser) return;
       try {
         await setDoc(doc(db, 'users', currentFirebaseUser.uid), {
-          email: currentFirebaseUser.email || 'Anonymous',
+          uid: currentFirebaseUser.uid,
+          email: currentFirebaseUser.email || 'guest@studiopro.app',
           displayName: currentFirebaseUser.displayName || 'Studio User',
           freeUsed: state.billing.freeUsed,
           isPro: state.billing.isPro,
@@ -2856,82 +2912,90 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
       } catch (_) {}
-    }
+    };
 
-    async function recordVerifiedTransaction(plan, utr, amount) {
+    // 3. Record Transaction to Firestore
+    window.recordCloudTransaction = async function (planLabel, utr, amount) {
       try {
         await addDoc(collection(db, 'transactions'), {
           uid: currentFirebaseUser?.uid || 'guest',
           userEmail: currentFirebaseUser?.email || 'Guest User',
-          plan,
-          utr,
-          amount,
+          plan: planLabel,
+          utr: utr,
+          amount: Number(amount || 0),
           createdAt: serverTimestamp()
         });
-        await logLiveActivity(`Activated ${plan} (UTR: ${utr})`);
       } catch (_) {}
-    }
+    };
 
-    function updateUserAuthUI(user) {
-      const label = document.getElementById('user-auth-btn-label');
-      const outView = document.getElementById('user-logged-out-view');
-      const inView = document.getElementById('user-logged-in-view');
+    // 4. Realtime Database Activity Logger
+    window.logLiveActivity = function (actionText) {
+      try {
+        push(ref(rtdb, 'live_activity'), {
+          user: currentFirebaseUser?.email || currentFirebaseUser?.displayName || 'Guest User',
+          action: actionText,
+          ts: Date.now()
+        });
+      } catch (_) {}
+    };
+
+    // 5. Auth State & Realtime Presence
+    onAuthStateChanged(auth, async (user) => {
+      currentFirebaseUser = user;
+      if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
+
+      const authBtnLabel = document.getElementById('user-auth-btn-label');
+      const loggedOutView = document.getElementById('user-logged-out-view');
+      const loggedInView = document.getElementById('user-logged-in-view');
 
       if (user && !user.isAnonymous) {
-        label.textContent = user.displayName || user.email?.split('@')[0] || 'Account';
-        outView.classList.add('hidden');
-        inView.classList.remove('hidden');
+        authBtnLabel.textContent = (user.displayName || user.email || 'Account').split('@')[0];
+        loggedOutView.classList.add('hidden');
+        loggedInView.classList.remove('hidden');
         document.getElementById('logged-in-user-name').textContent = user.displayName || 'Studio Member';
         document.getElementById('logged-in-user-email').textContent = user.email || '';
       } else {
-        label.textContent = 'Login / Sync';
-        outView.classList.remove('hidden');
-        inView.classList.add('hidden');
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        try { await signInAnonymously(auth); } catch (_) {}
-        return;
-      }
-      currentFirebaseUser = user;
-      updateUserAuthUI(user);
-
-      try {
-        const presRef = ref(rtdb, `presence/${user.uid}`);
-        await set(presRef, { online: true, email: user.email || 'Guest', lastSeen: Date.now() });
-        onDisconnect(presRef).remove();
-      } catch (_) {}
-
-      if (userDocUnsub) userDocUnsub();
-      const userRef = doc(db, 'users', user.uid);
-      const existing = await getDoc(userRef).catch(() => null);
-      if (existing && !existing.exists()) {
-        await saveUserBillingToCloud();
+        authBtnLabel.textContent = 'Login / Sync';
+        loggedOutView.classList.remove('hidden');
+        loggedInView.classList.add('hidden');
       }
 
-      userDocUnsub = onSnapshot(userRef, (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data();
-        state.billing.freeUsed = d.freeUsed ?? state.billing.freeUsed;
-        state.billing.isPro = Boolean(d.isPro && (d.expiresAt || 0) > Date.now());
-        state.billing.planName = d.planName || 'Free Demo';
-        state.billing.expiresAt = d.expiresAt || 0;
-        if (Array.isArray(d.usedUtrs)) state.billing.usedUtrs = d.usedUtrs;
-        updatePlanUI();
-      }, () => {});
+      if (user) {
+        const presenceRef = ref(rtdb, `presence/${user.uid}`);
+        set(presenceRef, { online: true, email: user.email || 'Guest', ts: Date.now() }).catch(() => {});
+        onDisconnect(presenceRef).set({ online: false, email: user.email || 'Guest', ts: Date.now() }).catch(() => {});
+
+        unsubscribeUserDoc = onSnapshot(doc(db, 'users', user.uid), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            state.billing.freeUsed = d.freeUsed ?? state.billing.freeUsed;
+            state.billing.isPro = !!d.isPro && (d.expiresAt || 0) > Date.now();
+            state.billing.planName = d.planName || 'Free Demo';
+            state.billing.expiresAt = d.expiresAt || 0;
+            updatePlanStatusUI();
+          } else {
+            window.syncUserBillingToCloud();
+          }
+        });
+      }
     });
+
+    signInAnonymously(auth).catch(() => {});
+
+    // User Auth Modal Events
+    const authModal = document.getElementById('user-auth-modal');
+    document.getElementById('user-auth-header-btn').addEventListener('click', () => authModal.classList.remove('hidden'));
+    document.getElementById('close-user-auth-btn').addEventListener('click', () => authModal.classList.add('hidden'));
 
     document.getElementById('user-google-login-btn').addEventListener('click', async () => {
       try {
-        await signInWithPopup(auth, googleProvider);
-        document.getElementById('user-auth-modal').classList.add('hidden');
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        authModal.classList.add('hidden');
         showToast('Signed in with Google!');
-      } catch (err) {
-        const errEl = document.getElementById('user-auth-error-msg');
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
+      } catch (e) {
+        const err = document.getElementById('user-auth-error-msg');
+        err.textContent = e.message;
+        err.classList.remove('hidden');
       }
     });
 
@@ -2939,46 +3003,52 @@
       e.preventDefault();
       const email = document.getElementById('user-email-input').value.trim();
       const pass = document.getElementById('user-password-input').value;
-      const errEl = document.getElementById('user-auth-error-msg');
-      errEl.classList.add('hidden');
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-        document.getElementById('user-auth-modal').classList.add('hidden');
+        authModal.classList.add('hidden');
         showToast('Logged in successfully!');
       } catch (err) {
+        const errEl = document.getElementById('user-auth-error-msg');
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
       }
     });
 
     document.getElementById('user-signup-submit-btn').addEventListener('click', async () => {
-      const studioName = document.getElementById('user-studio-name-input').value.trim();
       const email = document.getElementById('user-email-input').value.trim();
       const pass = document.getElementById('user-password-input').value;
-      const errEl = document.getElementById('user-auth-error-msg');
-      errEl.classList.add('hidden');
+      const studioName = document.getElementById('user-studio-name-input').value.trim();
+      if (!email || pass.length < 6) {
+        const errEl = document.getElementById('user-auth-error-msg');
+        errEl.textContent = 'Enter valid email and password (6+ chars).';
+        errEl.classList.remove('hidden');
+        return;
+      }
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        if (studioName) await updateProfile(cred.user, { displayName: studioName });
-        document.getElementById('user-auth-modal').classList.add('hidden');
-        showToast('Account created & synced!');
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          uid: cred.user.uid,
+          email,
+          studioName: studioName || email.split('@')[0],
+          freeUsed: 0,
+          isPro: false,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+        authModal.classList.add('hidden');
+        showToast('Account Created & Synced!');
       } catch (err) {
+        const errEl = document.getElementById('user-auth-error-msg');
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
       }
     });
 
     document.getElementById('user-logout-btn').addEventListener('click', async () => {
-      await signOut(auth);
-      document.getElementById('user-auth-modal').classList.add('hidden');
+      await signOut(auth).catch(() => {});
+      await signInAnonymously(auth).catch(() => {});
+      authModal.classList.add('hidden');
       showToast('Logged out');
     });
-
-    window.StudioFirebase = {
-      logLiveActivity,
-      saveUserBillingToCloud,
-      recordVerifiedTransaction
-    };
   </script>
 </body>
 </html>
