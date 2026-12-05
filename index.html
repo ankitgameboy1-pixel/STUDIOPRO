@@ -605,12 +605,12 @@
         <div id="print-area" class="studio-desk-bg flex-1 min-h-[320px] sm:min-h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex items-center justify-center overflow-hidden relative">
           <canvas id="sheet-preview-canvas" class="max-w-full max-h-[500px] w-auto h-auto bg-white shadow-2xl rounded-sm border border-slate-300 transition-all duration-200"></canvas>
 
-          <div id="stage-bg-loader" class="hidden absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white">
-            <div class="relative w-16 h-16 mb-4">
-              <div class="absolute inset-0 rounded-full border-4 border-emerald-400/25"></div>
+          <div id="stage-bg-loader" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white transition-opacity">
+            <div class="relative w-16 h-16 mb-3">
+              <div class="absolute inset-0 rounded-full border-4 border-emerald-400/20"></div>
               <div class="absolute inset-0 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin"></div>
-              <div class="absolute inset-0 flex items-center justify-center text-emerald-400 text-lg">
-                <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+              <div class="absolute inset-0 flex items-center justify-center text-emerald-300 text-xs font-black" id="stage-loader-pct">
+                15%
               </div>
             </div>
             <p id="stage-loader-title" class="text-sm sm:text-base font-extrabold tracking-wide text-white">
@@ -619,6 +619,9 @@
             <p id="stage-loader-sub" class="text-xs text-slate-300 mt-1 max-w-xs">
               कृपया प्रतीक्षा करें — प्रोसेस पूरा होते ही Print Sheet लाइव अपडेट हो जाएगी।
             </p>
+            <div class="w-56 h-2 bg-slate-800 rounded-full overflow-hidden mt-3 border border-slate-700">
+              <div id="stage-loader-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full transition-all duration-200" style="width: 15%"></div>
+            </div>
           </div>
         </div>
 
@@ -643,17 +646,15 @@
     </section>
   </main>
 
-  <!-- PERSONAL WORK: BANK PASSBOOK SLIP MAKER MODAL (KOTAK MAHINDRA BANK & NSDL PAYMENTS BANK) -->
-  <div id="nsdl-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto flex flex-col">
+  <!-- PERSONAL WORK: KOTAK & NSDL BANK SLIP MAKER MODAL (4×6 PAPER SAVER) -->
+  <div id="nsdl-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
       <div id="bank-modal-header" class="px-5 py-3.5 bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white flex items-center justify-between transition-colors">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-amber-300">
-            <i id="bank-modal-header-icon" class="fa-solid fa-infinity"></i>
-          </div>
+          <i id="bank-modal-header-icon" class="fa-solid fa-infinity text-lg"></i>
           <div>
-            <h3 id="bank-modal-title" class="text-sm sm:text-base font-extrabold">Kotak Mahindra Bank Slip Maker (4×6 Paper Saver)</h3>
-            <p id="bank-modal-subtitle" class="text-[11px] text-white/90">चुनें कि Kotak Bank बनाना है या NSDL Bank — Top & Bottom 4×6 प्रिंट के साथ</p>
+            <h3 id="bank-modal-title" class="text-base font-extrabold">Kotak Mahindra Bank Slip Maker (4×6 Paper Saver)</h3>
+            <p class="text-[11px] text-white/85">Name, Account Number & IFSC डालें — Top Half या Bottom Half पर 4×6 प्रिंट निकालें</p>
           </div>
         </div>
         <button type="button" id="close-nsdl-modal-btn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
@@ -661,107 +662,94 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[84vh] overflow-y-auto">
-        <div class="lg:col-span-5 space-y-3">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-            <label class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 mb-1.5">
-              <i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i>
-              कौन सा Bank Slip बनाना है? (Select Bank):
+      <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Controls -->
+        <div class="lg:col-span-5 space-y-3.5 text-xs">
+          <div>
+            <label class="block font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              1. Bank चुनें (Kotak Bank या NSDL Bank):
             </label>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="bank-select-kotak" class="py-2.5 px-3 rounded-xl border-2 border-red-600 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
-                <i class="fa-solid fa-infinity text-red-600"></i>
-                <span>Kotak Bank</span>
+                <i class="fa-solid fa-infinity"></i> Kotak Bank
               </button>
               <button type="button" id="bank-select-nsdl" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-building-columns text-rose-700"></i>
-                <span>NSDL Bank</span>
+                <i class="fa-solid fa-building-columns"></i> NSDL Bank
               </button>
             </div>
             <p id="selected-bank-banner" class="mt-2 text-[11px] font-bold text-red-700 dark:text-red-300 bg-red-100/70 dark:bg-red-950/60 px-2.5 py-1 rounded-lg">
-              Selected: Kotak Mahindra Bank (IFSC: KKBK...)
+              Selected: Kotak Mahindra Bank (IFSC: KKBK0000001)
             </p>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-              4×6 Sheet Position (पेज बचाने के लिए चुनें):
-            </label>
-            <select id="nsdl-layout-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold">
-              <option value="top_4x6" selected>1st Customer → Top Half Only (ऊपर वाला हिस्सा)</option>
-              <option value="bottom_4x6">2nd Customer → Bottom Half Only (नीचे वाला हिस्सा)</option>
-              <option value="double_4x6">Both Top & Bottom (एक साथ 2 कस्टमर)</option>
-              <option value="card_only">Exact Card Cutout Only</option>
-            </select>
-          </div>
-
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
-            <p id="slip-slot1-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              Customer Details (Top Half — 1st Print)
-            </p>
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">NAME-</label>
-              <input type="text" id="nsdl-input-name" value="SANGITA DEVI" placeholder="Enter Customer Name" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <label class="block font-bold mb-1">2. 4×6 Print Position:</label>
+              <select id="nsdl-layout-select" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                <option value="top_4x6" selected>Top Half Only (1st Customer)</option>
+                <option value="bottom_4x6">Bottom Half Only (2nd Print)</option>
+                <option value="double_4x6">Both Top & Bottom (2 Slips)</option>
+                <option value="card_only">Exact Card Cutout Only</option>
+              </select>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">AC NO-</label>
-                <input type="text" id="nsdl-input-ac" value="501075415144" placeholder="Account Number" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold tracking-wide focus:outline-none focus:ring-2 focus:ring-blue-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">IFSC-</label>
-                <input type="text" id="nsdl-input-ifsc" value="KKBK0000001" placeholder="IFSC Code" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-blue-600" />
-              </div>
-            </div>
-          </div>
-
-          <div id="slip-slot2-box" class="hidden p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2.5">
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              2nd Customer Details (Bottom Half)
-            </p>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">NAME-</label>
-              <input type="text" id="nsdl-input-name-2" value="RAHUL KUMAR" placeholder="2nd Customer Name" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-amber-600" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">AC NO-</label>
-                <input type="text" id="nsdl-input-ac-2" value="501089341209" placeholder="2nd Account No" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">IFSC-</label>
-                <input type="text" id="nsdl-input-ifsc-2" value="KKBK0000001" placeholder="2nd IFSC Code" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-600" />
-              </div>
+              <label class="block font-bold mb-1">Paper Orientation:</label>
+              <select id="nsdl-orient-select" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                <option value="portrait" selected>4×6 Portrait (Vertical)</option>
+                <option value="landscape">6×4 Landscape (Horizontal)</option>
+              </select>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-              4×6 Sheet Orientation:
-            </label>
-            <select id="nsdl-orient-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
-              <option value="portrait" selected>Portrait 4×6 in (Top & Bottom Stack — Best)</option>
-              <option value="landscape">Landscape 6×4 in (Top & Bottom Stack)</option>
-            </select>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <p id="slip-slot1-heading" class="font-extrabold text-blue-600 dark:text-blue-400">Customer Details (Top Half — 1st Print)</p>
+            <div>
+              <label class="block font-bold mb-1">NAME-</label>
+              <input type="text" id="nsdl-input-name" value="SANGITA DEVI" placeholder="Enter Customer Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold uppercase" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">AC NO-</label>
+              <input type="text" id="nsdl-input-ac" value="501075415144" placeholder="Enter Account Number" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">IFSC-</label>
+              <input type="text" id="nsdl-input-ifsc" value="KKBK0000001" placeholder="Enter IFSC Code" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold uppercase" />
+            </div>
           </div>
 
-          <div class="pt-1 space-y-2">
-            <button type="button" id="nsdl-print-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+          <div id="slip-slot2-box" class="hidden p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2.5">
+            <p class="font-extrabold text-amber-700 dark:text-amber-300">2nd Customer Details (Bottom Half)</p>
+            <div>
+              <label class="block font-bold mb-1">NAME- (2nd)</label>
+              <input type="text" id="nsdl-input-name-2" value="RAHUL KUMAR" placeholder="2nd Customer Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold uppercase" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">AC NO- (2nd)</label>
+              <input type="text" id="nsdl-input-ac-2" value="501089341209" placeholder="2nd Account Number" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">IFSC- (2nd)</label>
+              <input type="text" id="nsdl-input-ifsc-2" value="KKBK0000001" placeholder="2nd IFSC Code" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold uppercase" />
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" id="nsdl-print-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-print"></i>
               <span id="bank-print-btn-label">Print Kotak 4×6 Sheet Directly</span>
             </button>
-
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="nsdl-download-jpg-btn" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <button type="button" id="nsdl-download-jpg-btn" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center gap-1.5 transition">
                 <i class="fa-solid fa-download"></i> Download JPG
               </button>
-              <button type="button" id="nsdl-download-png-btn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <button type="button" id="nsdl-download-png-btn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-1.5 transition">
                 <i class="fa-solid fa-file-image"></i> Download PNG
               </button>
             </div>
           </div>
         </div>
 
+        <!-- Right Live Canvas Preview -->
         <div class="lg:col-span-7 flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span id="bank-preview-caption" class="text-xs font-bold text-slate-600 dark:text-slate-300">Live Kotak Mahindra Bank 4×6 Preview:</span>
@@ -868,22 +856,26 @@
       <div class="p-4 bg-slate-100 dark:bg-slate-950 flex flex-col items-center">
         <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
           <div class="flex items-center gap-1.5">
-            <button type="button" id="brush-erase-bg-btn" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5">
+            <button type="button" id="brush-erase-bg-btn" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
               <i class="fa-solid fa-eraser"></i> Clean BG
             </button>
-            <button type="button" id="brush-restore-orig-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" id="brush-restore-orig-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-rotate-left"></i> Restore Photo
+            </button>
+            <button type="button" id="brush-undo-btn" title="Undo Last Stroke" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+              <i class="fa-solid fa-undo"></i>
             </button>
           </div>
           <div class="flex items-center gap-2 text-xs font-semibold">
             <span>Size:</span>
-            <input type="range" id="touchup-brush-size" min="6" max="55" value="22" class="w-24" />
-            <span id="touchup-brush-size-val" class="font-bold text-blue-600">22px</span>
+            <input type="range" id="touchup-brush-size" min="6" max="60" value="24" class="w-20" />
+            <span id="touchup-brush-size-val" class="font-bold text-blue-600">24px</span>
           </div>
         </div>
 
         <div class="relative rounded-xl overflow-hidden border-2 border-blue-500 shadow-lg bg-white touch-none" style="width: 300px; height: 386px;">
-          <canvas id="touchup-canvas" width="420" height="540" class="w-full h-full block cursor-crosshair"></canvas>
+          <canvas id="touchup-canvas" width="700" height="900" class="w-full h-full block cursor-crosshair"></canvas>
+          <div id="brush-cursor-ring" class="hidden pointer-events-none absolute rounded-full border-2 border-rose-500 bg-rose-500/15 -translate-x-1/2 -translate-y-1/2"></div>
         </div>
       </div>
 
@@ -1076,6 +1068,7 @@
       targetSlot: 'all',
       rawImage: null,
       originalUploadedImage: null,
+      rawCroppedMaster: null,
       croppedPortraitImage: null,
       selectedStudioBgHex: '#38bdf8',
       selectedStudioBgName: 'Studio Sky Blue',
@@ -1129,6 +1122,8 @@
       customBgColors: [],
       customPaperSizes: []
     };
+    window.adminConfig = adminConfig;
+    window.state = state;
 
     const sheetCanvas = document.getElementById('sheet-preview-canvas');
     const sheetCtx = sheetCanvas.getContext('2d');
@@ -1185,8 +1180,28 @@
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
     }
 
-    // Yield control to main thread so browser UI & spinner never freeze/lag
     const yieldFrame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+    function setStageLoader(visible, title = '', sub = '', pct = 0) {
+      const stageLoader = document.getElementById('stage-bg-loader');
+      const stageTitle = document.getElementById('stage-loader-title');
+      const stageSub = document.getElementById('stage-loader-sub');
+      const pctEl = document.getElementById('stage-loader-pct');
+      const barEl = document.getElementById('stage-loader-bar');
+      if (!stageLoader) return;
+      if (!visible) {
+        stageLoader.classList.add('hidden');
+        return;
+      }
+      if (title && stageTitle) stageTitle.textContent = title;
+      if (sub && stageSub) stageSub.textContent = sub;
+      if (pct > 0) {
+        const clamped = Math.min(100, Math.max(5, Math.round(pct)));
+        if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (barEl) barEl.style.width = `${clamped}%`;
+      }
+      stageLoader.classList.remove('hidden');
+    }
 
     async function apply4kClarityAndSharpenAsync(rgbaData, width, height, amount = 0.65) {
       const copy = new Uint8ClampedArray(rgbaData);
@@ -1411,7 +1426,7 @@
 
     async function renderCroppedPassportImageAsync() {
       const img = state.originalUploadedImage || state.rawImage;
-      const targetW = 1400; // Always full 4K portrait master
+      const targetW = 1400;
       const targetH = 1800;
       const out = document.createElement('canvas');
       out.width = targetW;
@@ -1437,16 +1452,13 @@
     }
 
     async function loadSourceImage(dataUrl, openCrop = false) {
-      const stageLoader = document.getElementById('stage-bg-loader');
-      const stageTitle = document.getElementById('stage-loader-title');
-      if (openCrop && stageLoader) {
-        stageTitle.textContent = 'Loading Photo & Preparing Crop...';
-        stageLoader.classList.remove('hidden');
+      if (openCrop) {
+        setStageLoader(true, 'Loading Photo & Preparing Crop...', 'Opening studio cropper...', 45);
       }
 
       const img = await createImageFromDataUrl(dataUrl);
       if (!img) {
-        if (stageLoader) stageLoader.classList.add('hidden');
+        setStageLoader(false);
         showToast('Unable to load image. Please try another file.', 'error');
         return;
       }
@@ -1461,7 +1473,8 @@
       }
 
       const cropped = await renderCroppedPassportImageAsync();
-      if (stageLoader) stageLoader.classList.add('hidden');
+      state.rawCroppedMaster = cropped;
+      setStageLoader(false);
       syncImageToSheetAndSlots(cropped, openCrop ? 'Photo uploaded! Crop adjust करें या Apply दबाएं।' : null);
 
       if (openCrop) {
@@ -1477,11 +1490,9 @@
     let rmbgProc = null;
     let modnetModel = null;
     let modnetProc = null;
-    let cachedCutoutData = null; // Cache alpha mask per image so switching BG colors is 0-lag instant!
+    let cachedCutoutData = null;
 
     async function computeComboAiAlpha(hf, workCanvas, w, h, stageSub, loadingSub) {
-      // Run AI inference on an optimized 700x900 canvas so WASM runs 4x faster with zero lag,
-      // then bilinear-upscale mask smoothly to full 4K (1400x1800)
       const aiW = 700;
       const aiH = 900;
       const aiCanvas = document.createElement('canvas');
@@ -1496,7 +1507,6 @@
       let rmbgAlpha = null;
       let modnetAlpha = null;
 
-      // Engine 1: BRIA RMBG-1.4 (Studio-grade subject segmentation)
       try {
         if (!rmbgModel || !rmbgProc) {
           stageSub.textContent = 'Loading Combo AI #1 (BRIA-RMBG Studio)...';
@@ -1537,7 +1547,6 @@
         rmbgAlpha = null;
       }
 
-      // Engine 2: 25MB MODNet Portrait Hair & Collar Matting
       try {
         if (!modnetModel || !modnetProc) {
           stageSub.textContent = 'Loading Combo AI #2 (25MB MODNet Hair AI)...';
@@ -1565,13 +1574,11 @@
         modnetAlpha = null;
       }
 
-      // Fuse BRIA-RMBG + MODNet for cleanest body + soft hair matting
       if (rmbgAlpha && modnetAlpha) {
         const fused = new Float32Array(w * h);
         for (let i = 0; i < w * h; i++) {
           const r = rmbgAlpha[i];
           const m = modnetAlpha[i];
-          // Use RMBG for solid torso/background rejection & MODNet for soft hair edges
           fused[i] = (r < 0.12 && m < 0.35) ? Math.min(r, m) : (r * 0.55 + m * 0.45);
         }
         return { alpha: fused, engineName: 'Combo AI (RMBG + MODNet)' };
@@ -1583,7 +1590,7 @@
 
     async function processBackgroundAndHd() {
       if (state.isProcessingAiBg) return;
-      const src = state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
+      const src = state.rawCroppedMaster || state.croppedPortraitImage || state.originalUploadedImage || state.rawImage;
       if (!src) {
         showToast('Please upload a photo first!', 'error');
         return;
@@ -1593,8 +1600,6 @@
       const bgHex = state.selectedStudioBgHex;
       const bgName = state.selectedStudioBgName;
       const loadingEl = document.getElementById('ai-bg-loading');
-      const stageLoader = document.getElementById('stage-bg-loader');
-      const stageTitle = document.getElementById('stage-loader-title');
       const stageSub = document.getElementById('stage-loader-sub');
       const loadingSub = document.getElementById('ai-bg-loading-sub');
       const applyBtn = document.getElementById('apply-ai-bg-hd-btn');
@@ -1603,8 +1608,7 @@
 
       state.isProcessingAiBg = true;
       loadingEl.classList.remove('hidden');
-      stageTitle.textContent = 'Combo AI Removing BG & Enhancing 4K...';
-      stageLoader.classList.remove('hidden');
+      setStageLoader(true, 'Combo AI Removing BG & Enhancing 4K...', 'Initializing AI studio models...', 15);
       applyBtn.disabled = true;
       btnIcon.className = 'fa-solid fa-spinner animate-spin';
       btnText.textContent = 'Combo AI Processing...';
@@ -1613,7 +1617,7 @@
       const watchdog = setTimeout(() => {
         state.isProcessingAiBg = false;
         loadingEl.classList.add('hidden');
-        stageLoader.classList.add('hidden');
+        setStageLoader(false);
         applyBtn.disabled = false;
         btnIcon.className = 'fa-solid fa-sparkles';
         btnText.textContent = 'Remove BG, Enhance 4K & Sync Sheet';
@@ -1637,7 +1641,9 @@
         if (cachedCutoutData && cachedCutoutData.key === srcKey && cachedCutoutData.rawAlpha) {
           rawAlpha = cachedCutoutData.rawAlpha;
           usedEngine = cachedCutoutData.engineName + ' (Instant)';
+          setStageLoader(true, 'Applying New Studio Color...', 'Using cached AI cutout...', 65);
         } else {
+          setStageLoader(true, 'Running Combo AI Cutout...', 'Analyzing hair, face & shoulders...', 32);
           const hf = window.__HF_TRANSFORMERS__;
           if (hf) {
             const comboRes = await computeComboAiAlpha(hf, work, w, h, stageSub, loadingSub);
@@ -1667,7 +1673,7 @@
           }
         }
 
-        stageSub.textContent = 'Cleaning edge halos & applying studio color...';
+        setStageLoader(true, 'Cleaning Edge Halos...', 'Blending smooth studio background...', 72);
         await yieldFrame();
         const alpha = await refineAlphaMatteHairSafeAsync(rawAlpha, w, h, state.edgeTighten);
         await decontaminateEdgeHalosAsync(data, alpha, w, h);
@@ -1682,23 +1688,24 @@
         }
 
         if (hdEnhance) {
-          stageSub.textContent = 'Applying 4K Studio Clarity & Sharpness...';
+          setStageLoader(true, 'Enhancing 4K Studio Clarity...', 'Restoring crisp eyes, hair & skin detail...', 90);
           await yieldFrame();
           await apply4kClarityAndSharpenAsync(data, w, h, 0.72);
         }
         ctx.putImageData(imgData, 0, 0);
 
+        setStageLoader(true, 'Syncing 4K Print Sheet...', 'Updating all passport grid slots...', 100);
         state.outputQuality = '4k';
         const editedImg = await createImageFromDataUrl(work.toDataURL('image/png', 1.0));
         syncImageToSheetAndSlots(editedImg, `BG Removed (${usedEngine}), ${bgName} set & 4K Sheet synced!`);
-        if (typeof logLiveActivity === 'function') logLiveActivity(`Combo AI BG Removed & 4K Enhanced (${bgName})`);
+        if (typeof window.logLiveActivity === 'function') window.logLiveActivity(`Combo AI BG Removed & 4K Enhanced (${bgName})`);
       } catch (_) {
         showToast('Could not remove background. Please try again.', 'error');
       } finally {
         clearTimeout(watchdog);
         state.isProcessingAiBg = false;
         loadingEl.classList.add('hidden');
-        stageLoader.classList.add('hidden');
+        setStageLoader(false);
         applyBtn.disabled = false;
         btnIcon.className = 'fa-solid fa-sparkles';
         btnText.textContent = 'Remove BG, Enhance 4K & Sync Sheet';
@@ -1867,19 +1874,24 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(x, y, cardW, cardH);
 
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = Math.max(1.5, cardW * 0.0022);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(2, cardW * 0.0028);
       ctx.strokeRect(x, y, cardW, cardH);
 
-      const boxW = cardW * 0.68;
-      const boxH = cardH * 0.40;
+      const inset = Math.max(6, cardW * 0.011);
+      ctx.strokeStyle = isKotak ? '#fecaca' : '#cbd5e1';
+      ctx.lineWidth = Math.max(1, cardW * 0.0015);
+      ctx.strokeRect(x + inset, y + inset, cardW - inset * 2, cardH - inset * 2);
+
+      const boxW = cardW * 0.72;
+      const boxH = cardH * 0.39;
       const boxX = cx - boxW / 2;
-      const boxY = y + cardH * 0.10;
+      const boxY = y + cardH * 0.095;
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(boxX, boxY, boxW, boxH);
       ctx.strokeStyle = isKotak ? '#0f2d68' : '#1e3a8a';
-      ctx.lineWidth = Math.max(3, cardW * 0.0052);
+      ctx.lineWidth = Math.max(3, cardW * 0.005);
       ctx.strokeRect(boxX, boxY, boxW, boxH);
 
       const realLogoImg = loadedGitHubBankLogos[selectedSlipBank];
@@ -1987,18 +1999,18 @@
         ctx.fillText('NSDL', textStartX, boxY + boxH * 0.37);
 
         let subFont = Math.round(boxH * 0.23);
-        ctx.font = `800 ${subFont}px Inter, Arial, sans-serif`;
+        ctx.font = `900 ${subFont}px Georgia, "Times New Roman", serif`;
         while (ctx.measureText('Payments Bank').width > maxTextW && subFont > 11) {
           subFont -= 1;
-          ctx.font = `800 ${subFont}px Inter, Arial, sans-serif`;
+          ctx.font = `900 ${subFont}px Georgia, "Times New Roman", serif`;
         }
         ctx.fillStyle = '#7f1d1d';
-        ctx.fillText('Payments Bank', textStartX, boxY + boxH * 0.65);
+        ctx.fillText('Payments Bank', textStartX, boxY + boxH * 0.68);
       }
 
-      const textLeft = x + cardW * 0.08;
-      const maxFieldW = cardW * 0.85;
-      let fontSize = Math.round(cardH * 0.068);
+      const textLeft = x + cardW * 0.085;
+      const maxFieldW = cardW * 0.83;
+      let fontSize = Math.round(cardH * 0.067);
       ctx.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'left';
@@ -2018,7 +2030,15 @@
         ctx.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
       }
 
-      const firstLineY = boxY + boxH + cardH * 0.145;
+      const divY = boxY + boxH + cardH * 0.055;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = Math.max(1.5, cardW * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(textLeft, divY);
+      ctx.lineTo(x + cardW - cardW * 0.085, divY);
+      ctx.stroke();
+
+      const firstLineY = boxY + boxH + cardH * 0.15;
       const lineGap = cardH * 0.115;
 
       ctx.fillText(line1, textLeft, firstLineY);
@@ -2328,11 +2348,20 @@
         }
 
         if (state.borderWidth > 0) {
-          const b = state.borderWidth * 2.5 * dpiScale;
+          const b = Math.max(2, Math.round(state.borderWidth * 2.6 * dpiScale));
+          const bx = Math.round(x);
+          const by = Math.round(y);
+          const bw = Math.round(photoW);
+          const bh = Math.round(photoH);
           ctx.save();
           ctx.strokeStyle = state.borderColor;
           ctx.lineWidth = b;
-          ctx.strokeRect(x + b / 2, y + b / 2, photoW - b, photoH - b);
+          ctx.strokeRect(bx + b / 2, by + b / 2, bw - b, bh - b);
+          if (state.borderWidth >= 1.5) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = Math.max(1, dpiScale);
+            ctx.strokeRect(bx + b + dpiScale * 0.5, by + b + dpiScale * 0.5, bw - b * 2 - dpiScale, bh - b * 2 - dpiScale);
+          }
           ctx.restore();
         }
 
@@ -2393,7 +2422,7 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      if (typeof logLiveActivity === 'function') logLiveActivity(`Downloaded ${ext.toUpperCase()} (${state.outputQuality.toUpperCase()})`);
+      if (typeof window.logLiveActivity === 'function') window.logLiveActivity(`Downloaded ${ext.toUpperCase()} (${state.outputQuality.toUpperCase()})`);
       showToast(`Sheet downloaded as ${ext.toUpperCase()}!`);
     }
 
@@ -2405,7 +2434,7 @@
       const finalWIn = rot90 ? hIn : wIn;
       const finalHIn = rot90 ? wIn : hIn;
 
-      if (typeof logLiveActivity === 'function') logLiveActivity(`Printed ${finalWIn}×${finalHIn} Sheet`);
+      if (typeof window.logLiveActivity === 'function') window.logLiveActivity(`Printed ${finalWIn}×${finalHIn} Sheet`);
       document.getElementById('print-only-img').src = dataUrl;
       const printHtml = `<!DOCTYPE html>
       <html>
@@ -2530,7 +2559,7 @@
       const limit = adminConfig.freeDemoLimit ?? 3;
       if (state.billing.freeUsed < limit) {
         state.billing.freeUsed += 1;
-        if (typeof syncUserBillingToCloud === 'function') syncUserBillingToCloud();
+        if (typeof window.syncUserBillingToCloud === 'function') window.syncUserBillingToCloud();
         updatePlanStatusUI();
         showToast(`Free Demo Used (${state.billing.freeUsed}/${limit})`);
         cb();
@@ -2566,8 +2595,8 @@
       state.billing.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
       if (utr && !state.billing.usedUtrs.includes(utr)) state.billing.usedUtrs.push(utr);
       updatePlanStatusUI();
-      if (typeof syncUserBillingToCloud === 'function') await syncUserBillingToCloud();
-      if (typeof recordCloudTransaction === 'function') await recordCloudTransaction(planLabel, utr, amount);
+      if (typeof window.syncUserBillingToCloud === 'function') await window.syncUserBillingToCloud();
+      if (typeof window.recordCloudTransaction === 'function') await window.recordCloudTransaction(planLabel, utr, amount);
       document.getElementById('payment-modal').classList.add('hidden');
       showToast(`${planLabel} Activated!`);
     }
@@ -2615,13 +2644,12 @@
     document.getElementById('cancel-crop-btn').addEventListener('click', () => cropperModal.classList.add('hidden'));
 
     document.getElementById('apply-crop-btn').addEventListener('click', async () => {
-      const stageLoader = document.getElementById('stage-bg-loader');
-      const stageTitle = document.getElementById('stage-loader-title');
       cropperModal.classList.add('hidden');
-      stageTitle.textContent = 'Applying Crop & Syncing 4K Sheet...';
-      stageLoader.classList.remove('hidden');
+      setStageLoader(true, 'Applying Crop & Syncing 4K Sheet...', 'Preparing 1400×1800 studio portrait...', 55);
+      await yieldFrame();
       const cropped = await renderCroppedPassportImageAsync();
-      stageLoader.classList.add('hidden');
+      state.rawCroppedMaster = cropped;
+      setStageLoader(false);
       syncImageToSheetAndSlots(cropped, 'Crop applied & 4K Print Sheet updated!');
     });
 
@@ -2704,72 +2732,136 @@
 
     document.getElementById('edge-tighten-slider').addEventListener('input', (e) => {
       state.edgeTighten = parseInt(e.target.value, 10);
-      const label = state.edgeTighten <= 35 ? 'Gentle' : state.edgeTighten <= 55 ? 'Balanced' : 'Tight';
-      document.getElementById('edge-tighten-val').textContent = `${label} (${state.edgeTighten}%)`;
+      const label = state.edgeTighten <= 35 ? `Gentle (${state.edgeTighten}%)` : state.edgeTighten <= 60 ? `Balanced (${state.edgeTighten}%)` : `Strong (${state.edgeTighten}%)`;
+      document.getElementById('edge-tighten-val').textContent = label;
     });
 
     document.getElementById('apply-ai-bg-hd-btn').addEventListener('click', () => authorizeStudioAction(processBackgroundAndHd));
 
     document.getElementById('restore-original-bg-btn').addEventListener('click', async () => {
       if (!state.originalUploadedImage) return;
-      const stageLoader = document.getElementById('stage-bg-loader');
-      stageLoader.classList.remove('hidden');
+      cachedCutoutData = null;
       const cropped = await renderCroppedPassportImageAsync();
-      stageLoader.classList.add('hidden');
+      state.rawCroppedMaster = cropped;
       syncImageToSheetAndSlots(cropped, 'Original crop restored & synced!');
     });
 
     // Touch-up brush
     const eraserModal = document.getElementById('eraser-modal');
     const touchupCanvas = document.getElementById('touchup-canvas');
-    const touchupCtx = touchupCanvas.getContext('2d');
+    const touchupCtx = touchupCanvas.getContext('2d', { willReadFrequently: true });
+    const brushCursorRing = document.getElementById('brush-cursor-ring');
+    const brushEraseBtn = document.getElementById('brush-erase-bg-btn');
+    const brushRestoreBtn = document.getElementById('brush-restore-orig-btn');
     let touchupMode = 'erase';
-    let touchupBrushSize = 22;
+    let touchupBrushSize = 24;
     let isDrawingTouchup = false;
+    let touchupHistory = [];
+
+    function updateTouchupModeButtons() {
+      if (touchupMode === 'erase') {
+        brushEraseBtn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition';
+        brushRestoreBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+        if (brushCursorRing) brushCursorRing.style.borderColor = '#e11d48';
+      } else {
+        brushRestoreBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition';
+        brushEraseBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+        if (brushCursorRing) brushCursorRing.style.borderColor = '#059669';
+      }
+    }
 
     document.getElementById('open-manual-eraser-btn').addEventListener('click', () => {
       const current = state.slots[state.targetSlot === 'all' ? 0 : state.targetSlot] || state.croppedPortraitImage;
       if (!current) return showToast('Upload a photo first!', 'error');
+      touchupCtx.imageSmoothingEnabled = true;
+      touchupCtx.imageSmoothingQuality = 'high';
       touchupCtx.clearRect(0, 0, touchupCanvas.width, touchupCanvas.height);
       touchupCtx.drawImage(current, 0, 0, touchupCanvas.width, touchupCanvas.height);
+      touchupHistory = [touchupCtx.getImageData(0, 0, touchupCanvas.width, touchupCanvas.height)];
+      touchupMode = 'erase';
+      updateTouchupModeButtons();
       eraserModal.classList.remove('hidden');
     });
 
-    document.getElementById('brush-erase-bg-btn').addEventListener('click', () => { touchupMode = 'erase'; });
-    document.getElementById('brush-restore-orig-btn').addEventListener('click', () => { touchupMode = 'restore'; });
+    brushEraseBtn.addEventListener('click', () => { touchupMode = 'erase'; updateTouchupModeButtons(); });
+    brushRestoreBtn.addEventListener('click', () => { touchupMode = 'restore'; updateTouchupModeButtons(); });
+    document.getElementById('brush-undo-btn').addEventListener('click', () => {
+      if (touchupHistory.length > 1) {
+        touchupHistory.pop();
+        touchupCtx.putImageData(touchupHistory[touchupHistory.length - 1], 0, 0);
+      }
+    });
     document.getElementById('touchup-brush-size').addEventListener('input', (e) => {
       touchupBrushSize = parseInt(e.target.value, 10);
       document.getElementById('touchup-brush-size-val').textContent = `${touchupBrushSize}px`;
     });
 
+    function updateBrushCursorPreview(clientX, clientY) {
+      if (!brushCursorRing) return;
+      const rect = touchupCanvas.getBoundingClientRect();
+      const pxX = clientX - rect.left;
+      const pxY = clientY - rect.top;
+      const displayDiam = touchupBrushSize * 2 * (rect.width / touchupCanvas.width) * 1.6;
+      brushCursorRing.style.left = `${pxX}px`;
+      brushCursorRing.style.top = `${pxY}px`;
+      brushCursorRing.style.width = `${Math.max(12, displayDiam)}px`;
+      brushCursorRing.style.height = `${Math.max(12, displayDiam)}px`;
+      brushCursorRing.classList.remove('hidden');
+    }
+
     function paintTouchup(clientX, clientY) {
       const rect = touchupCanvas.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * touchupCanvas.width;
-      const y = ((clientY - rect.top) / rect.height) * touchupCanvas.height;
+      const scaleX = touchupCanvas.width / rect.width;
+      const scaleY = touchupCanvas.height / rect.height;
+      const x = (clientX - rect.left) * scaleX;
+      const y = (clientY - rect.top) * scaleY;
+      const r = touchupBrushSize * 1.6;
+
       touchupCtx.save();
       touchupCtx.beginPath();
-      touchupCtx.arc(x, y, touchupBrushSize, 0, Math.PI * 2);
+      touchupCtx.arc(x, y, r, 0, Math.PI * 2);
       touchupCtx.clip();
+
       if (touchupMode === 'erase') {
         touchupCtx.fillStyle = state.selectedStudioBgHex;
-        touchupCtx.fillRect(x - touchupBrushSize, y - touchupBrushSize, touchupBrushSize * 2, touchupBrushSize * 2);
-      } else if (state.croppedPortraitImage) {
-        touchupCtx.drawImage(state.croppedPortraitImage, 0, 0, touchupCanvas.width, touchupCanvas.height);
+        touchupCtx.fillRect(x - r, y - r, r * 2, r * 2);
+      } else {
+        const restoreSrc = state.rawCroppedMaster || state.croppedPortraitImage;
+        if (restoreSrc) {
+          touchupCtx.drawImage(restoreSrc, 0, 0, touchupCanvas.width, touchupCanvas.height);
+        }
       }
       touchupCtx.restore();
     }
 
-    touchupCanvas.addEventListener('pointerdown', (e) => { isDrawingTouchup = true; touchupCanvas.setPointerCapture(e.pointerId); paintTouchup(e.clientX, e.clientY); });
-    touchupCanvas.addEventListener('pointermove', (e) => { if (isDrawingTouchup) paintTouchup(e.clientX, e.clientY); });
-    touchupCanvas.addEventListener('pointerup', () => { isDrawingTouchup = false; });
+    touchupCanvas.addEventListener('pointerdown', (e) => {
+      isDrawingTouchup = true;
+      touchupCanvas.setPointerCapture(e.pointerId);
+      updateBrushCursorPreview(e.clientX, e.clientY);
+      paintTouchup(e.clientX, e.clientY);
+    });
+    touchupCanvas.addEventListener('pointermove', (e) => {
+      updateBrushCursorPreview(e.clientX, e.clientY);
+      if (isDrawingTouchup) paintTouchup(e.clientX, e.clientY);
+    });
+    touchupCanvas.addEventListener('pointerleave', () => {
+      if (brushCursorRing) brushCursorRing.classList.add('hidden');
+    });
+    touchupCanvas.addEventListener('pointerup', () => {
+      if (isDrawingTouchup) {
+        isDrawingTouchup = false;
+        if (touchupHistory.length > 15) touchupHistory.shift();
+        touchupHistory.push(touchupCtx.getImageData(0, 0, touchupCanvas.width, touchupCanvas.height));
+      }
+    });
     document.getElementById('close-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
     document.getElementById('cancel-eraser-btn').addEventListener('click', () => eraserModal.classList.add('hidden'));
     document.getElementById('save-eraser-btn').addEventListener('click', async () => {
-      const stageLoader = document.getElementById('stage-bg-loader');
       eraserModal.classList.add('hidden');
-      stageLoader.classList.remove('hidden');
+      setStageLoader(true, 'Saving Touch-Up & Syncing 4K Sheet...', 'Applying manual brush edits...', 75);
+      await yieldFrame();
       const cleaned = await createImageFromDataUrl(touchupCanvas.toDataURL('image/png', 1.0));
-      stageLoader.classList.add('hidden');
+      setStageLoader(false);
       syncImageToSheetAndSlots(cleaned, 'Touch-up saved & 4K Print Sheet synced!');
     });
 
@@ -2991,8 +3083,8 @@
 
     // 1. Live Admin Config Listener (studio_config/global)
     onSnapshot(doc(db, 'studio_config', 'global'), (snap) => {
-      if (snap.exists()) {
-        Object.assign(adminConfig, snap.data());
+      if (snap.exists() && window.adminConfig) {
+        Object.assign(window.adminConfig, snap.data());
         applyAdminConfigToUI();
       }
     });
