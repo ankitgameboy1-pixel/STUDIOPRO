@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudioPro PDF & Photo Tools | Photo-PDF Converter, Merge, Compress</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+  body{font-family:'Inter',sans-serif}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:#cbd5e1;border-radius:999px;outline:none;width:100%}
+  .dark input[type=range]{background:#334155}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#2563eb;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+  .tool-card{transition:transform .12s ease,border-color .12s ease}
+  .tool-card:active{transform:scale(.97)}
+  .tool-card.active{border-color:#2563eb!important;background:#eff6ff}
+  .dark .tool-card.active{background:#172554}
+  select,input[type=text],input[type=number]{min-height:44px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="index.html" title="Passport Maker par wapas" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center border border-slate-200 dark:border-slate-700 shadow-xs transition">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+        <i class="fa-solid fa-file-pdf text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">StudioPro <span class="text-blue-600 dark:text-blue-400">PDF &amp; Photo Tools</span></h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Photo ↔ PDF, Merge, Compress — sab kuch kuch clicks mein, file kahin upload nahi hoti</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="index.html" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-extrabold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-id-badge"></i><span class="hidden sm:inline">Passport Maker</span><span class="sm:hidden">Passport</span>
+      </a>
+      <button type="button" id="theme-toggle-btn" title="Dark / Light Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+        <i id="theme-icon" class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+  <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+    <i class="fa-solid fa-shield-halved"></i>
+    <span>Customer ki file sirf isi phone/computer mein process hoti hai — kisi server par upload nahi hoti. Safe hai.</span>
+  </div>
+
+  <h2 class="text-sm font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2"><i class="fa-solid fa-image mr-1.5"></i>Photo Tools</h2>
+  <div id="photo-tools-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-5"></div>
+
+  <h2 class="text-sm font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2"><i class="fa-solid fa-file-pdf mr-1.5"></i>PDF Tools</h2>
+  <div id="pdf-tools-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 mb-6"></div>
+
+  <section id="tool-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <h2 id="panel-title" class="text-base sm:text-lg font-extrabold"></h2>
+        <p id="panel-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+      </div>
+      <button type="button" id="panel-close-btn" class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-2xl p-5 text-center cursor-pointer bg-slate-50/70 dark:bg-slate-800/40 transition">
+      <input type="file" id="file-input" class="hidden" />
+      <div class="flex flex-col items-center justify-center gap-2">
+        <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+        <p id="drop-label" class="text-sm font-semibold">Click karke file chunein ya yahan Drag &amp; Drop karein</p>
+        <p id="drop-hint" class="text-xs text-slate-500 dark:text-slate-400"></p>
+      </div>
+    </div>
+
+    <div id="file-list" class="mt-3 space-y-2"></div>
+    <div id="options-box" class="mt-4"></div>
+
+    <button type="button" id="run-btn" class="hidden mt-4 w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2.5 transition">
+      <i id="run-icon" class="fa-solid fa-wand-magic-sparkles"></i><span id="run-label">Banayein</span>
+    </button>
+    <div id="progress-box" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+      <p id="progress-text" class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Kaam chal raha hai...</p>
+    </div>
+    <div id="result-box" class="mt-4"></div>
+  </section>
+
+  <p class="mt-6 text-center text-[11px] text-slate-400">StudioPro PDF &amp; Photo Tools — dukaan ke roz ke kaam ke liye</p>
+</main>
+
+<script>
+'use strict';
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib || {};
+
+const TOOLS = [
+  {id:'img2pdf', group:'photo', icon:'fa-file-image', color:'blue', name:'Photo → PDF', hindi:'JPG/PNG ko PDF banayein', accept:'image/*', multiple:true, run:'PDF Banayein',
+   desc:'Ek ya zyada photo chunein — har photo ek page banegi. Order upar-neeche karke set kar sakte hain.'},
+  {id:'pdf2img', group:'photo', icon:'fa-images', color:'violet', name:'PDF → Photo', hindi:'PDF page ko JPG/PNG banayein', accept:'application/pdf,.pdf', multiple:false, run:'Photo Banayein',
+   desc:'PDF ke har page ki saaf photo (JPG/PNG) banegi. Zyada page honge toh ZIP milega.'},
+  {id:'imgconvert', group:'photo', icon:'fa-repeat', color:'cyan', name:'Photo Convert', hindi:'PNG ↔ JPG ↔ WebP', accept:'image/*', multiple:true, run:'Convert Karein',
+   desc:'Photo ka format badlein — PNG ko JPG, JPG ko PNG, ya WebP.'},
+  {id:'imgcompress', group:'photo', icon:'fa-compress', color:'emerald', name:'Photo Compress', hindi:'Photo ka size KB mein kam karein', accept:'image/*', multiple:true, run:'Size Kam Karein',
+   desc:'Form upload ke liye photo ko target KB (jaise 20KB, 50KB, 100KB) se neeche layein.'},
+  {id:'imgresize', group:'photo', icon:'fa-expand', color:'amber', name:'Photo Resize', hindi:'Width/Height pixel mein set karein', accept:'image/*', multiple:true, run:'Resize Karein',
+   desc:'Photo ki width-height pixel mein badlein (jaise 413×531 passport size).'},
+  {id:'imgcrop', group:'photo', icon:'fa-crop-simple', color:'rose', name:'Crop & Rotate', hindi:'Photo kaatein / ghumayein', accept:'image/*', multiple:false, run:'Crop Karke Download Karein',
+   desc:'Slider se crop area set karein, photo 90° ghumayein, phir download karein.'},
+  {id:'merge', group:'pdf', icon:'fa-layer-group', color:'blue', name:'Merge PDF', hindi:'Kai PDF ek mein jodein', accept:'application/pdf,.pdf', multiple:true, run:'PDF Jodein',
+   desc:'2 ya zyada PDF chunein, order set karein — ek PDF ban jayegi.'},
+  {id:'split', group:'pdf', icon:'fa-scissors', color:'rose', name:'Split PDF', hindi:'Page alag nikalein', accept:'application/pdf,.pdf', multiple:false, run:'Page Nikalein',
+   desc:'Chune hue page (jaise 1-3,5) ki alag PDF, ya har page ki alag PDF (ZIP).'},
+  {id:'pdfcompress', group:'pdf', icon:'fa-file-zipper', color:'emerald', name:'Compress PDF', hindi:'PDF ka size kam karein', accept:'application/pdf,.pdf', multiple:false, run:'Size Kam Karein',
+   desc:'Badi PDF ko chhota karein taaki upload/WhatsApp aasan ho. Quality chunein.'},
+  {id:'rotatepdf', group:'pdf', icon:'fa-rotate-right', color:'amber', name:'Rotate PDF', hindi:'Page ghumayein', accept:'application/pdf,.pdf', multiple:false, run:'Page Ghumayein',
+   desc:'Ulte page seedhe karein — 90°, 180° ya 270°.'},
+  {id:'organize', group:'pdf', icon:'fa-list-ol', color:'violet', name:'Page Order / Delete', hindi:'Page aage-peeche ya delete karein', accept:'application/pdf,.pdf', multiple:false, run:'Nayi PDF Banayein',
+   desc:'Page ka order badlein ya faltu page delete karke nayi PDF banayein.'},
+  {id:'pagenumbers', group:'pdf', icon:'fa-hashtag', color:'cyan', name:'Page Number', hindi:'Har page par number lagayein', accept:'application/pdf,.pdf', multiple:false, run:'Number Lagayein',
+   desc:'Har page ke neeche 1, 2, 3... number lag jayega.'},
+  {id:'watermark', group:'pdf', icon:'fa-stamp', color:'indigo', name:'Watermark', hindi:'Naam/text ki mohar lagayein', accept:'application/pdf,.pdf', multiple:false, run:'Watermark Lagayein',
+   desc:'Har page par dukaan ka naam ya koi text halka sa (watermark) lag jayega.'},
+];
+
+let currentTool = null;
+let files = [];           // [{file, url}]
+let organizePages = [];   // [{pageIndex, deleted, thumb}]
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const fmtSize = b => b < 1024 ? b + ' B' : b < 1024*1024 ? (b/1024).toFixed(1) + ' KB' : (b/(1024*1024)).toFixed(2) + ' MB';
+const baseName = n => n.replace(/\.[^.]+$/, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function showToast(message, type = 'success') {
+  const t = document.createElement('div');
+  t.className = (type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-slate-800 border border-slate-700') + ' text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 pointer-events-auto';
+  t.innerHTML = '<i class="fa-solid ' + (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400') + '"></i><span>' + esc(message) + '</span>';
+  $('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3600);
+}
+
+/* ---------- tool cards ---------- */
+function renderCards() {
+  const colors = {blue:'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400', violet:'bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-400', cyan:'bg-cyan-100 text-cyan-600 dark:bg-cyan-900/40 dark:text-cyan-400', emerald:'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400', amber:'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400', rose:'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400', indigo:'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400'};
+  for (const group of ['photo','pdf']) {
+    $(group + '-tools-grid').innerHTML = TOOLS.filter(t => t.group === group).map(t =>
+      '<button type="button" data-tool="' + t.id + '" class="tool-card text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm min-h-[104px]">' +
+      '<span class="w-10 h-10 rounded-xl ' + colors[t.color] + ' flex items-center justify-center text-base mb-2"><i class="fa-solid ' + t.icon + '"></i></span>' +
+      '<span class="block text-xs sm:text-sm font-extrabold leading-tight">' + t.name + '</span>' +
+      '<span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">' + t.hindi + '</span></button>'
+    ).join('');
+  }
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => openTool(b.dataset.tool)));
+}
+
+function openTool(id) {
+  currentTool = TOOLS.find(t => t.id === id);
+  files = []; organizePages = [];
+  document.querySelectorAll('.tool-card').forEach(c => c.classList.toggle('active', c.dataset.tool === id));
+  $('tool-panel').classList.remove('hidden');
+  $('panel-title').textContent = currentTool.name;
+  $('panel-desc').textContent = currentTool.desc;
+  $('drop-hint').textContent = currentTool.multiple ? 'Ek se zyada file ek saath chun sakte hain' : 'Ek file chunein';
+  const inp = $('file-input');
+  inp.accept = currentTool.accept;
+  inp.multiple = currentTool.multiple;
+  inp.value = '';
+  $('run-label').textContent = currentTool.run;
+  $('result-box').innerHTML = '';
+  renderFileList(); renderOptions();
+  $('tool-panel').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- files ---------- */
+function isPdf(f){ return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
+function isImg(f){ return f.type.startsWith('image/'); }
+
+function addFiles(list) {
+  const wantPdf = currentTool.accept.includes('pdf');
+  let added = 0;
+  for (const f of list) {
+    if (wantPdf && !isPdf(f)) { showToast('"' + f.name + '" PDF nahi hai — sirf PDF file chunein.', 'error'); continue; }
+    if (!wantPdf && !isImg(f)) { showToast('"' + f.name + '" photo nahi hai — sirf JPG/PNG photo chunein.', 'error'); continue; }
+    if (f.size > 60*1024*1024) { showToast('"' + f.name + '" bahut badi hai (60MB se zyada). Chhoti file try karein.', 'error'); continue; }
+    if (!currentTool.multiple) files = [];
+    files.push({file:f, url: isImg(f) ? URL.createObjectURL(f) : null});
+    added++;
+    if (!currentTool.multiple) break;
+  }
+  if (added) { $('result-box').innerHTML=''; renderFileList(); onFilesChanged(); }
+}
+
+function renderFileList() {
+  const box = $('file-list');
+  if (!files.length) { box.innerHTML = ''; $('run-btn').classList.add('hidden'); return; }
+  $('run-btn').classList.remove('hidden');
+  box.innerHTML = files.map((it, i) =>
+    '<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">' +
+    (it.url ? '<img src="' + it.url + '" class="w-11 h-11 rounded-lg object-cover border border-slate-300 dark:border-slate-600 shrink-0" alt="">'
+            : '<span class="w-11 h-11 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-pdf"></i></span>') +
+    '<span class="flex-1 min-w-0"><span class="block text-xs font-bold truncate">' + esc(it.file.name) + '</span>' +
+    '<span class="block text-[11px] text-slate-500">' + fmtSize(it.file.size) + '</span></span>' +
+    (currentTool.multiple && files.length > 1 ?
+      '<button type="button" data-move="-1" data-i="' + i + '" class="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Upar"><i class="fa-solid fa-arrow-up text-xs"></i></button>' +
+      '<button type="button" data-move="1" data-i="' + i + '" class="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Neeche"><i class="fa-solid fa-arrow-down text-xs"></i></button>' : '') +
+    '<button type="button" data-del="' + i + '" class="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 border border-rose-200 dark:border-rose-800" title="Hatayein"><i class="fa-solid fa-trash text-xs"></i></button>' +
+    '</div>').join('');
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { files.splice(+b.dataset.del,1); renderFileList(); onFilesChanged(); }));
+  box.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i, j = i + (+b.dataset.move);
+    if (j < 0 || j >= files.length) return;
+    [files[i], files[j]] = [files[j], files[i]];
+    renderFileList();
+  }));
+}
+
+/* ---------- options per tool ---------- */
+const selCls = 'w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold';
+const inpCls = selCls;
+const lblCls = 'block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5';
+function optGrid(inner){ return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">' + inner + '</div>'; }
+
+function renderOptions() {
+  const box = $('options-box');
+  const id = currentTool.id;
+  if (id === 'img2pdf') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Page Size</label><select id="opt-pagesize" class="' + selCls + '">' +
+    '<option value="a4" selected>A4 Page (photo beech mein)</option><option value="fit">Photo ke size ka page</option><option value="4x6">4×6 inch (photo print)</option></select></div>' +
+    '<div><label class="' + lblCls + '">Margin (kinara)</label><select id="opt-margin" class="' + selCls + '">' +
+    '<option value="24" selected>Normal</option><option value="0">Bilkul nahi (full page)</option><option value="48">Zyada</option></select></div>');
+  else if (id === 'pdf2img') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Photo Format</label><select id="opt-format" class="' + selCls + '"><option value="jpg" selected>JPG (chhota size)</option><option value="png">PNG (saaf quality)</option></select></div>' +
+    '<div><label class="' + lblCls + '">Quality</label><select id="opt-scale" class="' + selCls + '"><option value="1.5">Normal (fast)</option><option value="2.5" selected>High (print ke liye)</option><option value="4">Bahut High (slow)</option></select></div>' +
+    '<div class="sm:col-span-2"><label class="' + lblCls + '">Kaunse Page? (khali = saare page)</label><input id="opt-pages" type="text" placeholder="jaise: 1-3,5" class="' + inpCls + '"></div>');
+  else if (id === 'imgconvert') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Naya Format</label><select id="opt-format" class="' + selCls + '"><option value="jpg" selected>JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
+    '<div><label class="' + lblCls + '">Quality (JPG/WebP)</label><select id="opt-quality" class="' + selCls + '"><option value="0.95" selected>Best</option><option value="0.85">Achhi (size kam)</option><option value="0.7">Normal (size aur kam)</option></select></div>');
+  else if (id === 'imgcompress') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Target Size (KB se neeche)</label><select id="opt-target" class="' + selCls + '">' +
+    '<option value="20">20 KB</option><option value="50" selected>50 KB</option><option value="100">100 KB</option><option value="200">200 KB</option><option value="500">500 KB</option></select></div>' +
+    '<div class="text-[11px] text-slate-500 self-center">Photo JPG banegi. Size target se neeche lane ke liye quality/size apne aap adjust hoga.</div>');
+  else if (id === 'imgresize') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Width (pixel)</label><input id="opt-w" type="number" value="413" min="10" max="8000" class="' + inpCls + '"></div>' +
+    '<div><label class="' + lblCls + '">Height (pixel)</label><input id="opt-h" type="number" value="531" min="10" max="8000" class="' + inpCls + '"></div>' +
+    '<label class="flex items-center gap-2.5 cursor-pointer select-none"><input type="checkbox" id="opt-keep" checked class="w-4 h-4 rounded text-blue-600"><span class="text-xs font-semibold">Photo khiche nahi (ratio same rakhein)</span></label>' +
+    '<div><label class="' + lblCls + '">Format</label><select id="opt-format" class="' + selCls + '"><option value="jpg" selected>JPG</option><option value="png">PNG</option></select></div>');
+  else if (id === 'imgcrop') box.innerHTML =
+    '<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">' +
+    '<div class="flex justify-center"><canvas id="crop-preview" class="max-w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white" width="320" height="320"></canvas></div>' +
+    '<div class="grid grid-cols-2 gap-3">' +
+    '<div><label class="' + lblCls + '">Crop Width <span id="crop-w-val">100%</span></label><input type="range" id="opt-cropw" min="10" max="100" value="100"></div>' +
+    '<div><label class="' + lblCls + '">Crop Height <span id="crop-h-val">100%</span></label><input type="range" id="opt-croph" min="10" max="100" value="100"></div>' +
+    '<div><label class="' + lblCls + '">Left se <span id="crop-x-val">0%</span></label><input type="range" id="opt-cropx" min="0" max="90" value="0"></div>' +
+    '<div><label class="' + lblCls + '">Upar se <span id="crop-y-val">0%</span></label><input type="range" id="opt-cropy" min="0" max="90" value="0"></div></div>' +
+    '<div class="flex flex-wrap gap-2"><button type="button" id="opt-rot-left" class="flex-1 min-w-[110px] py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i>90° Left</button>' +
+    '<button type="button" id="opt-rot-right" class="flex-1 min-w-[110px] py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-bold"><i class="fa-solid fa-rotate-right mr-1"></i>90° Right</button>' +
+    '<span id="crop-rot-label" class="self-center text-xs font-extrabold text-blue-600">0°</span></div></div>';
+  else if (id === 'merge') box.innerHTML = '<p class="text-xs text-slate-500">Upar file list mein teer (↑ ↓) se order set karein — jo PDF upar hai, uske page pehle aayenge.</p>';
+  else if (id === 'split') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Tareeka</label><select id="opt-mode" class="' + selCls + '"><option value="range" selected>Chune page ki ek PDF</option><option value="each">Har page ki alag PDF (ZIP)</option></select></div>' +
+    '<div><label class="' + lblCls + '">Kaunse Page?</label><input id="opt-pages" type="text" placeholder="jaise: 1-3,5" class="' + inpCls + '"></div>');
+  else if (id === 'pdfcompress') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Quality</label><select id="opt-level" class="' + selCls + '">' +
+    '<option value="low">Sabse chhota size (quality kam)</option><option value="med" selected>Balance (size + quality dono)</option><option value="high">Quality zyada (size thoda kam)</option></select></div>' +
+    '<div class="text-[11px] text-slate-500 self-center">Note: compress karne par PDF ke page photo ban jate hain — text select/copy nahi hoga, print bilkul sahi aayega.</div>');
+  else if (id === 'rotatepdf') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Kitna Ghumayein?</label><select id="opt-angle" class="' + selCls + '"><option value="90" selected>90° (right)</option><option value="180">180° (ulta seedha)</option><option value="270">270° (left)</option></select></div>' +
+    '<div><label class="' + lblCls + '">Kaunse Page? (khali = saare)</label><input id="opt-pages" type="text" placeholder="jaise: 1,3-5" class="' + inpCls + '"></div>');
+  else if (id === 'organize') box.innerHTML = '<div id="organize-box"><p class="text-xs text-slate-500">PDF chunein — page yahan dikhenge. ↑ ↓ se order badlein, kachra-dibba (🗑) se page delete karein.</p></div>';
+  else if (id === 'pagenumbers') box.innerHTML = optGrid(
+    '<div><label class="' + lblCls + '">Number Kahan Lage?</label><select id="opt-pos" class="' + selCls + '"><option value="bc" selected>Neeche beech mein</option><option value="br">Neeche right mein</option><option value="bl">Neeche left mein</option></select></div>' +
+    '<div><label class="' + lblCls + '">Pehla Number</label><input id="opt-start" type="number" value="1" min="0" max="9999" class="' + inpCls + '"></div>');
+  else if (id === 'watermark') box.innerHTML = optGrid(
+    '<div class="sm:col-span-2"><label class="' + lblCls + '">Watermark Text (dukaan ka naam)</label><input id="opt-text" type="text" value="StudioPro" maxlength="40" class="' + inpCls + '"></div>' +
+    '<div><label class="' + lblCls + '">Halka / Gehra</label><select id="opt-opacity" class="' + selCls + '"><option value="0.15">Bahut halka</option><option value="0.25" selected>Halka (normal)</option><option value="0.45">Gehra</option></select></div>' +
+    '<div><label class="' + lblCls + '">Size</label><select id="opt-size" class="' + selCls + '"><option value="36">Chhota</option><option value="54" selected>Bada</option><option value="80">Bahut bada</option></select></div>');
+  else box.innerHTML = '';
+
+  if (id === 'imgcrop') initCrop();
+}
+
+function onFilesChanged() {
+  if (currentTool.id === 'organize' && files.length) loadOrganize();
+  if (currentTool.id === 'imgcrop') initCrop();
+}
+
+/* ---------- helpers ---------- */
+function parsePages(str, total) {
+  str = (str || '').trim();
+  if (!str) return Array.from({length: total}, (_, i) => i);
+  const out = [];
+  for (const part of str.split(',')) {
+    const p = part.trim(); if (!p) continue;
+    const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) { const a=+m[1], b=+m[2]; for (let i=Math.min(a,b); i<=Math.max(a,b); i++) if (i>=1 && i<=total) out.push(i-1); }
+    else if (/^\d+$/.test(p)) { const i=+p; if (i>=1 && i<=total) out.push(i-1); }
+    else throw new Error('Page number sahi likhein — jaise 1-3,5');
+  }
+  if (!out.length) throw new Error('Koi sahi page number nahi mila. PDF mein kul ' + total + ' page hain.');
+  return [...new Set(out)];
+}
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('"' + file.name + '" photo khul nahi payi. Dusri photo try karein.')); };
+    img.src = url;
+  });
+}
+function canvasBlob(canvas, type, q) {
+  return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Photo ban nahi payi. Dobara try karein.')), type, q));
+}
+function drawToCanvas(img, w, h, whiteBg) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext('2d');
+  if (whiteBg) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height); }
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+async function imageToJpegBytes(file, maxDim, quality) {
+  const img = await loadImage(file);
+  let w = img.naturalWidth, h = img.naturalHeight;
+  if (maxDim && Math.max(w,h) > maxDim) { const s = maxDim/Math.max(w,h); w*=s; h*=s; }
+  const blob = await canvasBlob(drawToCanvas(img, w, h, true), 'image/jpeg', quality);
+  return {bytes: new Uint8Array(await blob.arrayBuffer()), w: Math.round(w), h: Math.round(h)};
+}
+async function loadPdfDoc(file) {
+  try { return await PDFDocument.load(await file.arrayBuffer(), {ignoreEncryption:true}); }
+  catch(e){ throw new Error('"' + file.name + '" PDF khul nahi payi — file kharab ho sakti hai ya password laga hai.'); }
+}
+async function loadPdfJs(file) {
+  try { return await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise; }
+  catch(e){ throw new Error('"' + file.name + '" PDF khul nahi payi — file kharab ho sakti hai ya password laga hai.'); }
+}
+async function renderPdfPage(pdf, pageNum, scale) {
+  const page = await pdf.getPage(pageNum);
+  const vp = page.getViewport({scale});
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+  return {canvas:c, pageWidthPt: page.getViewport({scale:1}).width, pageHeightPt: page.getViewport({scale:1}).height};
+}
+function setProgress(text) {
+  if (text) { $('progress-box').classList.remove('hidden'); $('progress-text').textContent = text; }
+  else $('progress-box').classList.add('hidden');
+}
+function showResults(items, note) {
+  // items: [{name, blob, before}]
+  $('result-box').innerHTML =
+    '<div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">' +
+    '<p class="text-sm font-extrabold text-emerald-800 dark:text-emerald-200 mb-2"><i class="fa-solid fa-circle-check mr-1.5"></i>Ho gaya! Download karein:</p>' +
+    (note ? '<p class="text-[11px] text-emerald-700 dark:text-emerald-300 mb-2">' + esc(note) + '</p>' : '') +
+    '<div class="space-y-2">' + items.map((it,i) =>
+      '<a href="' + URL.createObjectURL(it.blob) + '" download="' + esc(it.name) + '" class="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 font-bold text-xs">' +
+      '<i class="fa-solid fa-download text-emerald-600"></i><span class="flex-1 min-w-0 truncate">' + esc(it.name) + '</span>' +
+      '<span class="text-slate-500 font-semibold">' + (it.before ? fmtSize(it.before) + ' → ' : '') + fmtSize(it.blob.size) + '</span></a>').join('') +
+    '</div></div>';
+  $('result-box').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+async function zipResults(items, zipName, before) {
+  if (items.length === 1) return showResults(items, '');
+  const zip = new JSZip();
+  items.forEach(it => zip.file(it.name, it.blob));
+  const blob = await zip.generateAsync({type:'blob'});
+  showResults([{name: zipName, blob, before}], items.length + ' file ZIP mein hain — ZIP kholkar saari file mil jayengi.');
+}
+
+/* ---------- crop ---------- */
+let cropImg = null, cropRot = 0;
+async function initCrop() {
+  cropRot = 0;
+  const lbl = $('crop-rot-label'); if (lbl) lbl.textContent = '0°';
+  ['opt-cropw','opt-croph','opt-cropx','opt-cropy'].forEach(id => { const el=$(id); if(el){ el.value = id.endsWith('w')||id.endsWith('h') ? 100 : 0; el.oninput = drawCropPreview; }});
+  const rl = $('opt-rot-left'), rr = $('opt-rot-right');
+  if (rl) rl.onclick = () => { cropRot = (cropRot + 270) % 360; $('crop-rot-label').textContent = cropRot + '°'; drawCropPreview(); };
+  if (rr) rr.onclick = () => { cropRot = (cropRot + 90) % 360; $('crop-rot-label').textContent = cropRot + '°'; drawCropPreview(); };
+  cropImg = files.length ? await loadImage(files[0].file).catch(()=>null) : null;
+  drawCropPreview();
+}
+function cropRect() {
+  const W = cropImg.naturalWidth, H = cropImg.naturalHeight;
+  let w = W * (+$('opt-cropw').value)/100, h = H * (+$('opt-croph').value)/100;
+  let x = W * (+$('opt-cropx').value)/100, y = H * (+$('opt-cropy').value)/100;
+  x = Math.min(x, W - w); y = Math.min(y, H - h);
+  return {x, y, w, h};
+}
+function makeCroppedCanvas() {
+  const {x,y,w,h} = cropRect();
+  const swap = cropRot === 90 || cropRot === 270;
+  const c = document.createElement('canvas');
+  c.width = Math.round(swap ? h : w); c.height = Math.round(swap ? w : h);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.translate(c.width/2, c.height/2); ctx.rotate(cropRot*Math.PI/180);
+  ctx.drawImage(cropImg, x, y, w, h, -w/2, -h/2, w, h);
+  return c;
+}
+function drawCropPreview() {
+  const cv = $('crop-preview'); if (!cv) return;
+  const ctx = cv.getContext('2d');
+  $('crop-w-val').textContent = $('opt-cropw').value + '%';
+  $('crop-h-val').textContent = $('opt-croph').value + '%';
+  $('crop-x-val').textContent = $('opt-cropx').value + '%';
+  $('crop-y-val').textContent = $('opt-cropy').value + '%';
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0,0,cv.width,cv.height);
+  if (!cropImg) {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Photo chunein — preview yahan dikhega', cv.width/2, cv.height/2);
+    return;
+  }
+  const out = makeCroppedCanvas();
+  const s = Math.min(cv.width/out.width, cv.height/out.height);
+  ctx.drawImage(out, (cv.width-out.width*s)/2, (cv.height-out.height*s)/2, out.width*s, out.height*s);
+}
+
+/* ---------- organize ---------- */
+async function loadOrganize() {
+  const box = $('organize-box'); if (!box) return;
+  box.innerHTML = '<p class="text-xs font-bold text-indigo-600">Page load ho rahe hain...</p>';
+  try {
+    const pdf = await loadPdfJs(files[0].file);
+    organizePages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const {canvas} = await renderPdfPage(pdf, i, 0.35);
+      organizePages.push({pageIndex: i-1, deleted:false, thumb: canvas.toDataURL('image/jpeg', 0.7)});
+    }
+    renderOrganize();
+  } catch(e) { box.innerHTML = '<p class="text-xs font-bold text-rose-600">' + esc(e.message) + '</p>'; }
+}
+function renderOrganize() {
+  const box = $('organize-box'); if (!box) return;
+  box.innerHTML = '<div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">' + organizePages.map((p,i) =>
+    '<div class="rounded-xl border ' + (p.deleted ? 'border-rose-300 opacity-40' : 'border-slate-200 dark:border-slate-700') + ' bg-slate-50 dark:bg-slate-800/60 p-1.5 text-center">' +
+    '<img src="' + p.thumb + '" class="w-full h-24 object-contain bg-white rounded-lg" alt="Page ' + (p.pageIndex+1) + '">' +
+    '<p class="text-[11px] font-extrabold mt-1">Page ' + (p.pageIndex+1) + (p.deleted ? ' (delete)' : '') + '</p>' +
+    '<div class="flex justify-center gap-1 mt-1">' +
+    '<button type="button" data-org-move="-1" data-i="' + i + '" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Pehle"><i class="fa-solid fa-arrow-left text-[11px]"></i></button>' +
+    '<button type="button" data-org-move="1" data-i="' + i + '" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Baad mein"><i class="fa-solid fa-arrow-right text-[11px]"></i></button>' +
+    '<button type="button" data-org-del="' + i + '" class="w-8 h-8 rounded-lg ' + (p.deleted ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200') + '" title="' + (p.deleted ? 'Wapas layein' : 'Delete karein') + '"><i class="fa-solid ' + (p.deleted ? 'fa-rotate-left' : 'fa-trash') + ' text-[11px]"></i></button>' +
+    '</div></div>').join('') + '</div>' +
+    '<p class="text-[11px] text-slate-500 mt-2">Kul ' + organizePages.filter(p=>!p.deleted).length + ' page nayi PDF mein jayenge.</p>';
+  box.querySelectorAll('[data-org-del]').forEach(b => b.onclick = () => { const p = organizePages[+b.dataset.orgDel]; p.deleted = !p.deleted; renderOrganize(); });
+  box.querySelectorAll('[data-org-move]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = i + (+b.dataset.orgMove);
+    if (j < 0 || j >= organizePages.length) return;
+    [organizePages[i], organizePages[j]] = [organizePages[j], organizePages[i]];
+    renderOrganize();
+  });
+}
+
+/* ---------- tool runners ---------- */
+async function runTool() {
+  if (busy) return;
+  if (!files.length) { showToast('Pehle file chunein.', 'error'); return; }
+  busy = true;
+  $('run-btn').disabled = true; $('run-icon').className = 'fa-solid fa-spinner animate-spin';
+  $('result-box').innerHTML = '';
+  try {
+    const id = currentTool.id;
+    if (id === 'img2pdf') {
+      const sizeMode = $('opt-pagesize').value, margin = +$('opt-margin').value;
+      const doc = await PDFDocument.create();
+      for (let i = 0; i < files.length; i++) {
+        setProgress('Photo ' + (i+1) + '/' + files.length + ' PDF mein dal rahe hain...');
+        const {bytes, w, h} = await imageToJpegBytes(files[i].file, 2480, 0.92);
+        const img = await doc.embedJpg(bytes);
+        let pw, ph;
+        if (sizeMode === 'fit') { const s = Math.min(595/w, 842/h, 1); pw = w*s; ph = h*s; }
+        else if (sizeMode === '4x6') { pw = w >= h ? 432 : 288; ph = w >= h ? 288 : 432; }
+        else { pw = w >= h ? 842 : 595; ph = w >= h ? 595 : 842; }
+        const page = doc.addPage([pw, ph]);
+        const m = sizeMode === 'fit' ? 0 : margin;
+        const s = Math.min((pw-2*m)/w, (ph-2*m)/h);
+        page.drawImage(img, {x:(pw-w*s)/2, y:(ph-h*s)/2, width:w*s, height:h*s});
+      }
+      const out = await doc.save();
+      showResults([{name:'StudioPro-Photos.pdf', blob:new Blob([out],{type:'application/pdf'}), before: files.reduce((a,f)=>a+f.file.size,0)}]);
+    }
+    else if (id === 'pdf2img') {
+      const pdf = await loadPdfJs(files[0].file);
+      const pages = parsePages($('opt-pages').value, pdf.numPages);
+      const fmt = $('opt-format').value, scale = +$('opt-scale').value;
+      const items = [];
+      for (let k = 0; k < pages.length; k++) {
+        setProgress('Page ' + (pages[k]+1) + ' ki photo ban rahi hai (' + (k+1) + '/' + pages.length + ')...');
+        const {canvas} = await renderPdfPage(pdf, pages[k]+1, scale);
+        const blob = await canvasBlob(canvas, fmt === 'png' ? 'image/png' : 'image/jpeg', 0.92);
+        items.push({name: baseName(files[0].file.name) + '-page-' + (pages[k]+1) + '.' + fmt, blob, before: files[0].file.size});
+      }
+      await zipResults(items, baseName(files[0].file.name) + '-photos.zip', files[0].file.size);
+    }
+    else if (id === 'imgconvert' || id === 'imgresize') {
+      const fmt = $('opt-format').value;
+      const items = [];
+      for (let i = 0; i < files.length; i++) {
+        setProgress('Photo ' + (i+1) + '/' + files.length + ' taiyaar ho rahi hai...');
+        const img = await loadImage(files[i].file);
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if (id === 'imgresize') {
+          const tw = Math.max(10, +$('opt-w').value || w), th = Math.max(10, +$('opt-h').value || h);
+          if ($('opt-keep').checked) { const s = Math.min(tw/w, th/h); w = Math.round(w*s); h = Math.round(h*s); }
+          else { w = tw; h = th; }
+        }
+        const q = id === 'imgconvert' ? +$('opt-quality').value : 0.92;
+        const blob = await canvasBlob(drawToCanvas(img, w, h, fmt !== 'png'), 'image/' + (fmt === 'jpg' ? 'jpeg' : fmt), q);
+        items.push({name: baseName(files[i].file.name) + (id === 'imgresize' ? '-' + w + 'x' + h : '') + '.' + fmt, blob, before: files[i].file.size});
+      }
+      await zipResults(items, 'StudioPro-Photos.zip', files.reduce((a,f)=>a+f.file.size,0));
+    }
+    else if (id === 'imgcompress') {
+      const target = (+$('opt-target').value) * 1024;
+      const items = [];
+      for (let i = 0; i < files.length; i++) {
+        setProgress('Photo ' + (i+1) + '/' + files.length + ' ka size kam kar rahe hain...');
+        const img = await loadImage(files[i].file);
+        let w = img.naturalWidth, h = img.naturalHeight, blob = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          let lo = 0.08, hi = 0.95, best = null;
+          for (let step = 0; step < 7; step++) {
+            const q = (lo+hi)/2;
+            const b = await canvasBlob(drawToCanvas(img, w, h, true), 'image/jpeg', q);
+            if (b.size <= target) { best = b; lo = q; } else hi = q;
+          }
+          if (best) { blob = best; break; }
+          blob = await canvasBlob(drawToCanvas(img, w, h, true), 'image/jpeg', 0.08);
+          if (blob.size <= target || Math.max(w,h) <= 200) break;
+          w = Math.round(w*0.75); h = Math.round(h*0.75);
+        }
+        items.push({name: baseName(files[i].file.name) + '-compressed.jpg', blob, before: files[i].file.size});
+      }
+      await zipResults(items, 'StudioPro-Compressed-Photos.zip', files.reduce((a,f)=>a+f.file.size,0));
+    }
+    else if (id === 'imgcrop') {
+      if (!cropImg) throw new Error('Photo load nahi hui — dobara chunein.');
+      const blob = await canvasBlob(makeCroppedCanvas(), 'image/jpeg', 0.95);
+      showResults([{name: baseName(files[0].file.name) + '-cropped.jpg', blob, before: files[0].file.size}]);
+    }
+    else if (id === 'merge') {
+      if (files.length < 2) throw new Error('Merge ke liye kam se kam 2 PDF chunein.');
+      const doc = await PDFDocument.create();
+      for (let i = 0; i < files.length; i++) {
+        setProgress('PDF ' + (i+1) + '/' + files.length + ' jod rahe hain...');
+        const src = await loadPdfDoc(files[i].file);
+        const copied = await doc.copyPages(src, src.getPageIndices());
+        copied.forEach(p => doc.addPage(p));
+      }
+      const out = await doc.save();
+      showResults([{name:'StudioPro-Merged.pdf', blob:new Blob([out],{type:'application/pdf'}), before: files.reduce((a,f)=>a+f.file.size,0)}],
+        doc.getPageCount() + ' page ki ek PDF ban gayi.');
+    }
+    else if (id === 'split') {
+      const src = await loadPdfDoc(files[0].file);
+      const total = src.getPageCount();
+      if ($('opt-mode').value === 'each') {
+        const items = [];
+        for (let i = 0; i < total; i++) {
+          setProgress('Page ' + (i+1) + '/' + total + ' alag kar rahe hain...');
+          const doc = await PDFDocument.create();
+          const [p] = await doc.copyPages(src, [i]); doc.addPage(p);
+          items.push({name: baseName(files[0].file.name) + '-page-' + (i+1) + '.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size});
+        }
+        await zipResults(items, baseName(files[0].file.name) + '-pages.zip', files[0].file.size);
+      } else {
+        const pages = parsePages($('opt-pages').value, total);
+        const doc = await PDFDocument.create();
+        const copied = await doc.copyPages(src, pages);
+        copied.forEach(p => doc.addPage(p));
+        showResults([{name: baseName(files[0].file.name) + '-selected-pages.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size}],
+          pages.length + ' page nikale gaye.');
+      }
+    }
+    else if (id === 'pdfcompress') {
+      const level = $('opt-level').value;
+      const conf = {low:{scale:1.0,q:0.55}, med:{scale:1.5,q:0.72}, high:{scale:2.2,q:0.85}}[level];
+      const pdf = await loadPdfJs(files[0].file);
+      const doc = await PDFDocument.create();
+      for (let i = 1; i <= pdf.numPages; i++) {
+        setProgress('Page ' + i + '/' + pdf.numPages + ' compress ho raha hai...');
+        const {canvas, pageWidthPt, pageHeightPt} = await renderPdfPage(pdf, i, conf.scale);
+        const blob = await canvasBlob(canvas, 'image/jpeg', conf.q);
+        const img = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        const page = doc.addPage([pageWidthPt, pageHeightPt]);
+        page.drawImage(img, {x:0, y:0, width:pageWidthPt, height:pageHeightPt});
+      }
+      const out = await doc.save();
+      const before = files[0].file.size;
+      showResults([{name: baseName(files[0].file.name) + '-compressed.pdf', blob:new Blob([out],{type:'application/pdf'}), before}],
+        out.length < before ? 'Size ' + Math.round((1-out.length/before)*100) + '% kam ho gaya.' : 'Is PDF ka size aur kam nahi ho paya — "Sabse chhota size" quality try karein.');
+    }
+    else if (id === 'rotatepdf') {
+      const doc = await loadPdfDoc(files[0].file);
+      const pages = parsePages($('opt-pages').value, doc.getPageCount());
+      const angle = +$('opt-angle').value;
+      pages.forEach(i => { const p = doc.getPage(i); p.setRotation(degrees((p.getRotation().angle + angle) % 360)); });
+      showResults([{name: baseName(files[0].file.name) + '-rotated.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size}]);
+    }
+    else if (id === 'organize') {
+      const keep = organizePages.filter(p => !p.deleted);
+      if (!keep.length) throw new Error('Saare page delete kar diye — kam se kam 1 page rakhein.');
+      const src = await loadPdfDoc(files[0].file);
+      const doc = await PDFDocument.create();
+      const copied = await doc.copyPages(src, keep.map(p => p.pageIndex));
+      copied.forEach(p => doc.addPage(p));
+      showResults([{name: baseName(files[0].file.name) + '-organized.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size}],
+        keep.length + ' page ki nayi PDF ban gayi.');
+    }
+    else if (id === 'pagenumbers') {
+      const doc = await loadPdfDoc(files[0].file);
+      const font = await doc.embedFont(StandardFonts.HelveticaBold);
+      const pos = $('opt-pos').value, start = Math.max(0, +$('opt-start').value || 1);
+      doc.getPages().forEach((page, i) => {
+        const {width} = page.getSize();
+        const text = String(start + i), size = 11;
+        const tw = font.widthOfTextAtSize(text, size);
+        const x = pos === 'bc' ? (width-tw)/2 : pos === 'br' ? width-tw-28 : 28;
+        page.drawText(text, {x, y:22, size, font, color: rgb(0.15,0.15,0.15)});
+      });
+      showResults([{name: baseName(files[0].file.name) + '-page-numbers.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size}]);
+    }
+    else if (id === 'watermark') {
+      const text = ($('opt-text').value || '').trim();
+      if (!text) throw new Error('Watermark ka text likhein — jaise dukaan ka naam.');
+      const doc = await loadPdfDoc(files[0].file);
+      const font = await doc.embedFont(StandardFonts.HelveticaBold);
+      const size = +$('opt-size').value, opacity = +$('opt-opacity').value;
+      doc.getPages().forEach(page => {
+        const {width, height} = page.getSize();
+        const tw = font.widthOfTextAtSize(text, size);
+        page.drawText(text, {x:(width-tw)/2, y:height/2, size, font, color: rgb(0.35,0.35,0.45), opacity, rotate: degrees(35)});
+      });
+      showResults([{name: baseName(files[0].file.name) + '-watermark.pdf', blob:new Blob([await doc.save()],{type:'application/pdf'}), before: files[0].file.size}]);
+    }
+    showToast('Ho gaya! Neeche se download kar lein.');
+  } catch(e) {
+    showToast(e.message || 'Kuch gadbad ho gayi. Dobara try karein.', 'error');
+  } finally {
+    busy = false; setProgress('');
+    $('run-btn').disabled = false; $('run-icon').className = 'fa-solid fa-wand-magic-sparkles';
+  }
+}
+
+/* ---------- wiring ---------- */
+renderCards();
+$('drop-zone').addEventListener('click', () => $('file-input').click());
+$('file-input').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value=''; });
+['dragover','dragenter'].forEach(ev => $('drop-zone').addEventListener(ev, e => { e.preventDefault(); $('drop-zone').classList.add('border-blue-600'); }));
+['dragleave','drop'].forEach(ev => $('drop-zone').addEventListener(ev, e => { e.preventDefault(); $('drop-zone').classList.remove('border-blue-600'); }));
+$('drop-zone').addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+$('run-btn').addEventListener('click', runTool);
+$('panel-close-btn').addEventListener('click', () => {
+  $('tool-panel').classList.add('hidden');
+  document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('active'));
+});
+$('theme-toggle-btn').addEventListener('click', () => {
+  document.documentElement.classList.toggle('dark');
+  $('theme-icon').className = document.documentElement.classList.contains('dark') ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+});
+openTool('img2pdf');
+
+</script>
+</body>
+</html>
