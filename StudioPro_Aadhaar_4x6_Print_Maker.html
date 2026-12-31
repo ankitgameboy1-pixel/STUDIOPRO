@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioPro — Aadhaar 4x6 Print Maker (300 DPI)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js (100% Client-Side PDF Unlock & Rendering) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Subtle checkerboard background behind preview sheet */
+    .studio-grid {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Shake animation for wrong PDF password */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #6366f1;
+      border: 2px solid #e0e7ff;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Prevent touch scroll while dragging crop handles */
+    #cropCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Dedicated Print Area (hidden on screen, exact 4x6 on print) */
+    #printOnlyArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: 4in 6in;
+        margin: 0;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 4in !important;
+        height: 6in !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      #appShell, #passwordModal, #toastContainer {
+        display: none !important;
+      }
+      #printOnlyArea {
+        display: block !important;
+        width: 4in !important;
+        height: 6in !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #printImage {
+        width: 4in !important;
+        height: 6in !important;
+        display: block !important;
+        object-fit: contain !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30">
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="flex flex-col min-h-screen">
+
+    <!-- Top Header & Step Indicator -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <circle cx="9" cy="11" r="2"></circle>
+              <path d="M14 9h4M14 13h4M6.5 16.5c.8-1.5 4.2-1.5 5 0"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">StudioPro</h1>
+              <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                Aadhaar 4×6 • 300 DPI
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Instant PDF Unlock • Auto-Crop & Drag • Ready to Print</p>
+          </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="hidden md:flex items-center gap-2 text-xs font-medium">
+          <div id="step1Pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40">
+            <span class="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[11px] font-bold">1</span>
+            <span>Upload & Unlock</span>
+          </div>
+          <span class="text-slate-600">→</span>
+          <div id="step2Pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[11px] font-bold">2</span>
+            <span>Drag / Adjust Crop</span>
+          </div>
+          <span class="text-slate-600">→</span>
+          <div id="step3Pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[11px] font-bold">3</span>
+            <span>Print 4×6 Sheet</span>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex items-center gap-2">
+          <button id="demoBtnTop" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+              <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+            Load Demo Sample
+          </button>
+          <button id="newFileBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-indigo-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 4v16m8-8H4"></path>
+            </svg>
+            Upload New
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+      <!-- Hidden File Input -->
+      <input id="fileInput" type="file" accept=".pdf,image/jpeg,image/png,image/webp" class="hidden" />
+
+      <!-- STEP 1: Upload Dropzone (Shown before a file is loaded) -->
+      <section id="uploadSection" class="max-w-3xl mx-auto my-6 sm:my-12">
+        <div id="dropZone" class="group relative rounded-3xl border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-900/70 hover:bg-slate-900 transition-all p-8 sm:p-14 text-center cursor-pointer shadow-2xl shadow-black/40">
+          <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center group-hover:scale-105 transition">
+            <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">
+            Upload e-Aadhaar PDF or Photo
+          </h2>
+          <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">
+            Password-protected e-Aadhaar PDFs unlock automatically right here. 100% private — nothing is uploaded to any server.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="browseBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+              Choose PDF / Image
+            </button>
+            <button id="demoBtnHero" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+              Try Demo e-Aadhaar
+            </button>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Auto-detects Front & Back
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span> Drag & Resize Anywhere
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span> True 300 DPI 4×6 Output
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 & 3: Studio Workspace (Hidden until file or demo is loaded) -->
+      <section id="workspaceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: Interactive Crop Editor (7 cols on desktop) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden">
+            <!-- Editor Header & Toolbar -->
+            <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h2 class="text-sm font-bold text-white">Crop Editor</h2>
+                <span id="fileNameBadge" class="text-xs text-slate-400 truncate max-w-[160px] sm:max-w-[220px]"></span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Smart Pixel Auto-Detect -->
+                <button id="autoDetectBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition flex items-center gap-1 shadow-sm shadow-emerald-600/20">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
+                  </svg>
+                  Auto-Detect
+                </button>
+
+                <!-- Zoom to Cards / Full Page Toggle -->
+                <button id="zoomToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition">
+                  Zoom Cards
+                </button>
+
+                <!-- Preset Selector -->
+                <select id="presetSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500">
+                  <option value="standard">Preset: Standard e-Aadhaar</option>
+                  <option value="pvc">Preset: PVC / Old Layout</option>
+                  <option value="wide">Preset: Wide / Scanned Card</option>
+                </select>
+
+                <!-- Micro Up / Down Nudge (Moves Both Front & Back Together) -->
+                <div class="inline-flex items-center rounded-lg overflow-hidden border border-slate-700 bg-slate-800">
+                  <button id="nudgeUpBtn" type="button" title="Move both boxes slightly up" class="px-2 py-1.5 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+                    ▲
+                  </button>
+                  <button id="nudgeDownBtn" type="button" title="Move both boxes slightly down" class="px-2 py-1.5 hover:bg-slate-700 border-l border-slate-700 text-xs font-bold text-slate-200 transition">
+                    ▼
+                  </button>
+                </div>
+
+                <!-- Reset Auto-Fit -->
+                <button id="autoResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Legend + Aspect Lock -->
+            <div class="px-4 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
+                  <span class="w-3 h-3 rounded-sm bg-emerald-500/30 border border-emerald-400"></span>
+                  FRONT
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-blue-400">
+                  <span class="w-3 h-3 rounded-sm bg-blue-500/30 border border-blue-400"></span>
+                  BACK
+                </span>
+                <span class="text-slate-400 hidden sm:inline">Drag box to move • Drag corners to resize</span>
+              </div>
+
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-300">
+                <input id="lockAspectToggle" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+                <span>Lock ID Ratio (85.6×54mm)</span>
+              </label>
+            </div>
+
+            <!-- Interactive Canvas Container -->
+            <div id="cropCanvasWrap" class="p-3 sm:p-4 studio-grid flex items-center justify-center min-h-[360px] sm:min-h-[520px] relative">
+              <canvas id="cropCanvas" class="max-w-full rounded-lg shadow-2xl border border-slate-700/80 cursor-move"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Live 4x6 Sheet Preview & Print Controls (5 cols on desktop) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+          <!-- Live 4x6 Preview Card -->
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">Live 4×6 Print Sheet</h2>
+                <p class="text-[11px] text-slate-400">1200 × 1800 px • 300 DPI • Standard ID Size</p>
+              </div>
+              <button id="swapBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                </svg>
+                Swap F/B
+              </button>
+            </div>
+
+            <!-- 4x6 Sheet Canvas Preview -->
+            <div class="p-4 studio-grid flex items-center justify-center">
+              <div class="relative bg-white rounded-md shadow-2xl shadow-black/60 overflow-hidden" style="width: min(100%, 300px); aspect-ratio: 2 / 3;">
+                <canvas id="sheetCanvas" width="1200" height="1800" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Studio Adjustments -->
+            <div class="p-4 border-t border-slate-800 space-y-4 bg-slate-900/95">
+              <!-- Cut Border Toggle & Reset -->
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <input id="cutBorderToggle" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+                  <span class="text-xs font-medium text-slate-200">Thin Cut Border (2px Gray)</span>
+                </label>
+                <button id="resetAdjustBtn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+                  Reset Sliders
+                </button>
+              </div>
+
+              <!-- Sliders Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Card Gap</span>
+                    <span id="gapVal" class="font-semibold text-slate-200">80 px</span>
+                  </div>
+                  <input id="gapSlider" type="range" min="20" max="240" value="80" class="w-full" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Brightness</span>
+                    <span id="brightVal" class="font-semibold text-slate-200">100%</span>
+                  </div>
+                  <input id="brightSlider" type="range" min="70" max="140" value="100" class="w-full" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Contrast</span>
+                    <span id="contrastVal" class="font-semibold text-slate-200">105%</span>
+                  </div>
+                  <input id="contrastSlider" type="range" min="70" max="150" value="105" class="w-full" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Clarity / Color</span>
+                    <span id="satVal" class="font-semibold text-slate-200">108%</span>
+                  </div>
+                  <input id="satSlider" type="range" min="50" max="160" value="108" class="w-full" />
+                </div>
+              </div>
+
+              <!-- Print & Download Buttons -->
+              <div class="pt-2 space-y-2.5">
+                <button id="printBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                  </svg>
+                  Print 4×6 Sheet
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="downloadJpgBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Download JPG (300 DPI)
+                  </button>
+                  <button id="downloadPngBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Download PNG
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Password Unlock Modal (Auto-opens on protected PDF upload) -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div id="passwordDialog" class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0110 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Unlock e-Aadhaar PDF</h3>
+          <p class="text-xs text-slate-400">This PDF is password protected</p>
+        </div>
+      </div>
+
+      <div class="mb-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200 leading-relaxed">
+        <span class="font-semibold text-indigo-300">Password Hint:</span> First 4 letters of Name in <strong>CAPS</strong> + Birth Year (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono">ANKI2005</code>)
+      </div>
+
+      <form id="passwordForm" class="space-y-4">
+        <div>
+          <label for="pdfPasswordInput" class="block text-xs font-medium text-slate-300 mb-1.5">Enter PDF Password</label>
+          <div class="relative">
+            <input
+              id="pdfPasswordInput"
+              type="password"
+              autocomplete="off"
+              placeholder="e.g. ANKI2005"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-sm text-white outline-none transition"
+            />
+            <button id="togglePassVisBtn" type="button" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white transition">
+              <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+            </button>
+          </div>
+          <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-rose-400"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button id="cancelPassBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+            Cancel
+          </button>
+          <button id="unlockSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/25 transition">
+            Unlock & Preview
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Print-Only Container (4x6 inch exact print) -->
+  <div id="printOnlyArea">
+    <img id="printImage" alt="4x6 Aadhaar Print Sheet" />
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Configure PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Constants for True 300 DPI 4x6 Output
+    const SHEET_W = 1200; // 4 inches * 300 DPI
+    const SHEET_H = 1800; // 6 inches * 300 DPI
+    const CARD_W = 1012;  // 3.375 inches * 300 DPI
+    const CARD_H = 638;   // 2.125 inches * 300 DPI
+    const ID_ASPECT = 85.6 / 54; // ~1.585185
+
+    // Preset normalized coordinates (0..1 relative to source image/PDF page)
+    const PRESETS = {
+      standard: {
+        front: { x: 0.082, y: 0.748, w: 0.412, h: 0.184 },
+        back:  { x: 0.506, y: 0.748, w: 0.412, h: 0.184 },
+      },
+      pvc: {
+        front: { x: 0.060, y: 0.690, w: 0.430, h: 0.210 },
+        back:  { x: 0.510, y: 0.690, w: 0.430, h: 0.210 },
+      },
+      wide: {
+        front: { x: 0.040, y: 0.080, w: 0.920, h: 0.390 },
+        back:  { x: 0.040, y: 0.520, w: 0.920, h: 0.390 },
+      },
+    };
+
+    // Central Application State
+    const state = {
+      sourceCanvas: null,
+      fileName: '',
+      pendingPdfBuffer: null,
+      zoomedToCards: true,
+      swapped: false,
+      lockAspect: true,
+      cutBorder: true,
+      gap: 80,
+      brightness: 100,
+      contrast: 105,
+      saturation: 108,
+      crops: {
+        front: { ...PRESETS.standard.front },
+        back:  { ...PRESETS.standard.back },
+      },
+      drag: null, // { cardKey, mode: 'move'|'tl'|'tr'|'bl'|'br', startX, startY, startRect }
+    };
+
+    // DOM References
+    const dom = {
+      step1Pill: document.getElementById('step1Pill'),
+      step2Pill: document.getElementById('step2Pill'),
+      step3Pill: document.getElementById('step3Pill'),
+      demoBtnTop: document.getElementById('demoBtnTop'),
+      newFileBtn: document.getElementById('newFileBtn'),
+      fileInput: document.getElementById('fileInput'),
+      uploadSection: document.getElementById('uploadSection'),
+      dropZone: document.getElementById('dropZone'),
+      browseBtn: document.getElementById('browseBtn'),
+      demoBtnHero: document.getElementById('demoBtnHero'),
+      workspaceSection: document.getElementById('workspaceSection'),
+      fileNameBadge: document.getElementById('fileNameBadge'),
+      autoDetectBtn: document.getElementById('autoDetectBtn'),
+      zoomToggleBtn: document.getElementById('zoomToggleBtn'),
+      presetSelect: document.getElementById('presetSelect'),
+      nudgeUpBtn: document.getElementById('nudgeUpBtn'),
+      nudgeDownBtn: document.getElementById('nudgeDownBtn'),
+      autoResetBtn: document.getElementById('autoResetBtn'),
+      lockAspectToggle: document.getElementById('lockAspectToggle'),
+      cropCanvasWrap: document.getElementById('cropCanvasWrap'),
+      cropCanvas: document.getElementById('cropCanvas'),
+      swapBtn: document.getElementById('swapBtn'),
+      sheetCanvas: document.getElementById('sheetCanvas'),
+      cutBorderToggle: document.getElementById('cutBorderToggle'),
+      resetAdjustBtn: document.getElementById('resetAdjustBtn'),
+      gapSlider: document.getElementById('gapSlider'),
+      gapVal: document.getElementById('gapVal'),
+      brightSlider: document.getElementById('brightSlider'),
+      brightVal: document.getElementById('brightVal'),
+      contrastSlider: document.getElementById('contrastSlider'),
+      contrastVal: document.getElementById('contrastVal'),
+      satSlider: document.getElementById('satSlider'),
+      satVal: document.getElementById('satVal'),
+      printBtn: document.getElementById('printBtn'),
+      downloadJpgBtn: document.getElementById('downloadJpgBtn'),
+      downloadPngBtn: document.getElementById('downloadPngBtn'),
+      passwordModal: document.getElementById('passwordModal'),
+      passwordDialog: document.getElementById('passwordDialog'),
+      passwordForm: document.getElementById('passwordForm'),
+      pdfPasswordInput: document.getElementById('pdfPasswordInput'),
+      togglePassVisBtn: document.getElementById('togglePassVisBtn'),
+      passwordErrorMsg: document.getElementById('passwordErrorMsg'),
+      cancelPassBtn: document.getElementById('cancelPassBtn'),
+      unlockSubmitBtn: document.getElementById('unlockSubmitBtn'),
+      toastContainer: document.getElementById('toastContainer'),
+      printImage: document.getElementById('printImage'),
+    };
+
+    const cropCtx = dom.cropCanvas.getContext('2d');
+    const sheetCtx = dom.sheetCanvas.getContext('2d');
+
+    // =========================================================================
+    // UI Helpers: Toast Notifications & Step Indicator
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 border-emerald-400/50 text-white',
+        error: 'bg-rose-600 border-rose-400/50 text-white',
+        info: 'bg-slate-800 border-slate-600 text-slate-100',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-200 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function updateStepIndicator(step) {
+      const pills = [dom.step1Pill, dom.step2Pill, dom.step3Pill];
+      pills.forEach((pill, idx) => {
+        if (!pill) return;
+        const num = idx + 1;
+        const badge = pill.querySelector('span:first-child');
+        if (num < step) {
+          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          if (badge) badge.className = 'w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold';
+        } else if (num === step) {
+          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40';
+          if (badge) badge.className = 'w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[11px] font-bold';
+        } else {
+          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800';
+          if (badge) badge.className = 'w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[11px] font-bold';
+        }
+      });
+    }
+
+    function updateZoomButtonUI() {
+      if (state.zoomedToCards) {
+        dom.zoomToggleBtn.textContent = 'Full Page';
+        dom.zoomToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition';
+      } else {
+        dom.zoomToggleBtn.textContent = 'Zoom Cards';
+        dom.zoomToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition';
+      }
+    }
+
+    // =========================================================================
+    // Password Modal Controls
+    // =========================================================================
+    function openPasswordModal(errorText = '') {
+      dom.passwordModal.classList.remove('hidden');
+      dom.pdfPasswordInput.value = '';
+      if (errorText) {
+        dom.passwordErrorMsg.textContent = errorText;
+        dom.passwordErrorMsg.classList.remove('hidden');
+        dom.passwordDialog.classList.remove('animate-shake');
+        void dom.passwordDialog.offsetWidth;
+        dom.passwordDialog.classList.add('animate-shake');
+      } else {
+        dom.passwordErrorMsg.classList.add('hidden');
+      }
+      setTimeout(() => dom.pdfPasswordInput.focus(), 60);
+    }
+
+    function closePasswordModal() {
+      dom.passwordModal.classList.add('hidden');
+      dom.passwordErrorMsg.classList.add('hidden');
+      dom.pdfPasswordInput.value = '';
+    }
+
+    // =========================================================================
+    // File Upload, PDF Unlocking & Image Loading
+    // =========================================================================
+    async function handleFileSelection(file) {
+      if (!file) return;
+      state.fileName = file.name;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+      try {
+        if (isPdf) {
+          const arrayBuffer = await file.arrayBuffer();
+          state.pendingPdfBuffer = new Uint8Array(arrayBuffer);
+          await tryLoadPdf(state.pendingPdfBuffer, '');
+        } else if (file.type.startsWith('image/')) {
+          await loadImageFile(file);
+        } else {
+          showToast('Please upload a PDF or image file (JPG/PNG/WebP).', 'error');
+        }
+      } catch (err) {
+        console.error('File load error:', err);
+        showToast('Could not read the selected file.', 'error');
+      } finally {
+        dom.fileInput.value = '';
+      }
+    }
+
+    async function tryLoadPdf(pdfBytes, password) {
+      if (!window.pdfjsLib) {
+        showToast('PDF engine failed to load. Please check internet connection.', 'error');
+        return;
+      }
+
+      dom.unlockSubmitBtn.disabled = true;
+      dom.unlockSubmitBtn.textContent = 'Unlocking...';
+
+      try {
+        // Use .slice(0) so PDF.js worker does not detach our stored buffer on password retry
+        const loadingTask = pdfjsLib.getDocument({
+          data: pdfBytes.slice(0),
+          password: password || undefined,
+        });
+
+        const pdf = await loadingTask.promise;
+        closePasswordModal();
+
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 3.5 });
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = Math.round(viewport.width);
+        offCanvas.height = Math.round(viewport.height);
+        const offCtx = offCanvas.getContext('2d');
+
+        // Paint crisp white background behind PDF page
+        offCtx.fillStyle = '#ffffff';
+        offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+
+        await page.render({ canvasContext: offCtx, viewport }).promise;
+
+        activateSourceCanvas(offCanvas, state.fileName || 'e-Aadhaar.pdf', true);
+        showToast('PDF unlocked & cards auto-fitted!', 'success');
+      } catch (err) {
+        if (err && err.name === 'PasswordException') {
+          const isWrong = err.code === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD;
+          openPasswordModal(
+            isWrong ? 'Incorrect password. Try first 4 CAPS letters of name + birth year.' : ''
+          );
+        } else {
+          console.error('PDF unlock/render error:', err);
+          closePasswordModal();
+          showToast('Unable to open this PDF. Please try another file.', 'error');
+        }
+      } finally {
+        dom.unlockSubmitBtn.disabled = false;
+        dom.unlockSubmitBtn.textContent = 'Unlock & Preview';
+      }
+    }
+
+    function loadImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = img.naturalWidth || img.width;
+            offCanvas.height = img.naturalHeight || img.height;
+            const offCtx = offCanvas.getContext('2d');
+            offCtx.fillStyle = '#ffffff';
+            offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+            offCtx.drawImage(img, 0, 0);
+
+            activateSourceCanvas(offCanvas, file.name, true);
+            showToast('Image loaded! Adjust crop boxes if needed.', 'success');
+            resolve();
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function activateSourceCanvas(canvas, fileName, runAutoDetect = true) {
+      state.sourceCanvas = canvas;
+      state.fileName = fileName;
+      dom.fileNameBadge.textContent = fileName;
+
+      // Switch from Upload view to Workspace view
+      dom.uploadSection.classList.add('hidden');
+      dom.workspaceSection.classList.remove('hidden');
+      dom.newFileBtn.classList.remove('hidden');
+      updateStepIndicator(2);
+
+      // Apply Smart Auto-Detect or fall back to exact Standard preset
+      let detected = false;
+      if (runAutoDetect) {
+        detected = autoDetectAadhaarCrops();
+      }
+      if (!detected) {
+        applyPreset('standard', false);
+      }
+
+      // Zoom directly into the bottom Front & Back cards for effortless fine-tuning
+      state.zoomedToCards = true;
+      updateZoomButtonUI();
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // Smart Pixel Auto-Detect for Standard e-Aadhaar Bottom Cut-Out Cards
+    // =========================================================================
+    function autoDetectAadhaarCrops() {
+      if (!state.sourceCanvas) return false;
+      const src = state.sourceCanvas;
+      const W = src.width;
+      const H = src.height;
+      if (W < 200 || H < 200) return false;
+
+      // Scan at a fast normalized working resolution
+      const scanW = Math.min(W, 900);
+      const scale = scanW / W;
+      const scanH = Math.round(H * scale);
+
+      const tmp = document.createElement('canvas');
+      tmp.width = scanW;
+      tmp.height = scanH;
+      const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+      tCtx.drawImage(src, 0, 0, scanW, scanH);
+
+      let imgData;
+      try {
+        imgData = tCtx.getImageData(0, 0, scanW, scanH).data;
+      } catch (e) {
+        return false;
+      }
+
+      // Helper: count dark/colored border pixels on a horizontal or vertical slice
+      const isInk = (x, y) => {
+        const idx = (y * scanW + x) * 4;
+        const r = imgData[idx];
+        const g = imgData[idx + 1];
+        const b = imgData[idx + 2];
+        // Ignore pure white / light gray page background
+        return (r < 205 || g < 205 || b < 205);
+      };
+
+      // Search bottom 35% of the page (where UIDAI places the cut-out cards)
+      const yStart = Math.floor(scanH * 0.66);
+      const yEnd = Math.floor(scanH * 0.97);
+      const midX = Math.floor(scanW * 0.50);
+
+      // Find dense horizontal border lines (top cut-line / red footer / bottom border)
+      const rowScores = new Float32Array(scanH);
+      for (let y = yStart; y < yEnd; y++) {
+        let darkCount = 0;
+        for (let x = Math.floor(scanW * 0.06); x < Math.floor(scanW * 0.94); x += 2) {
+          if (isInk(x, y)) darkCount++;
+        }
+        rowScores[y] = darkCount / ((scanW * 0.88) / 2);
+      }
+
+      // Locate top border of cards (first strong horizontal line below 69% height)
+      let yTop = -1;
+      for (let y = Math.floor(scanH * 0.69); y < Math.floor(scanH * 0.80); y++) {
+        if (rowScores[y] > 0.35) {
+          yTop = y;
+          break;
+        }
+      }
+
+      // Locate bottom border of cards (last strong horizontal line above 97% height)
+      let yBottom = -1;
+      for (let y = yEnd - 1; y > Math.floor(scanH * 0.86); y--) {
+        if (rowScores[y] > 0.28) {
+          yBottom = y;
+          break;
+        }
+      }
+
+      if (yTop < 0 || yBottom < 0 || yBottom <= yTop) {
+        return false;
+      }
+
+      // Scan vertical column density inside [yTop, yBottom] to find Front & Back left/right borders
+      const colScores = new Float32Array(scanW);
+      const bandH = yBottom - yTop;
+      for (let x = Math.floor(scanW * 0.03); x < Math.floor(scanW * 0.97); x++) {
+        let darkCount = 0;
+        for (let y = yTop; y <= yBottom; y += 2) {
+          if (isInk(x, y)) darkCount++;
+        }
+        colScores[x] = darkCount / (bandH / 2);
+      }
+
+      let fLeft = -1;
+      for (let x = Math.floor(scanW * 0.04); x < Math.floor(scanW * 0.16); x++) {
+        if (colScores[x] > 0.45) { fLeft = x; break; }
+      }
+
+      let fRight = -1;
+      for (let x = midX; x > Math.floor(scanW * 0.42); x--) {
+        if (colScores[x] > 0.45) { fRight = x; break; }
+      }
+
+      let bLeft = -1;
+      for (let x = midX; x < Math.floor(scanW * 0.58); x++) {
+        if (colScores[x] > 0.45) { bLeft = x; break; }
+      }
+
+      let bRight = -1;
+      for (let x = Math.floor(scanW * 0.96); x > Math.floor(scanW * 0.84); x--) {
+        if (colScores[x] > 0.45) { bRight = x; break; }
+      }
+
+      if (fLeft < 0 || fRight < 0 || bLeft < 0 || bRight < 0) {
+        return false;
+      }
+
+      // Walk completely past the thick black PDF border lines into the clean white interior
+      while (fLeft < Math.floor(scanW * 0.20) && colScores[fLeft] > 0.30) fLeft++;
+      while (fRight > Math.floor(scanW * 0.40) && colScores[fRight] > 0.30) fRight--;
+      while (bLeft < Math.floor(scanW * 0.60) && colScores[bLeft] > 0.30) bLeft++;
+      while (bRight > Math.floor(scanW * 0.80) && colScores[bRight] > 0.30) bRight--;
+      while (yBottom > Math.floor(scanH * 0.85) && rowScores[yBottom] > 0.25) yBottom--;
+
+      // Step 2px inside the white margin so zero dark border pixels leak into the print
+      fLeft += 2;
+      fRight -= 2;
+      bLeft += 2;
+      bRight -= 2;
+      yBottom -= 2;
+
+      const fW = (fRight - fLeft) / scanW;
+      const bW = (bRight - bLeft) / scanW;
+      const cH = (yBottom - yTop) / scanH;
+
+      // Sanity check detected dimensions against standard UIDAI A4 layout
+      if (fW < 0.32 || fW > 0.49 || bW < 0.32 || bW > 0.49 || cH < 0.14 || cH > 0.28) {
+        return false;
+      }
+
+      // Anchor from clean bottom edge and compute exact 85.6x54mm card height so top scissor line is excluded
+      const srcAspect = W / H;
+      const avgW = (fW + bW) / 2;
+      const exactH = Math.min(cH, (avgW * srcAspect) / ID_ASPECT);
+      const bottomNorm = yBottom / scanH;
+      const exactY = Math.max(0, Math.min(1 - exactH, bottomNorm - exactH));
+
+      state.crops.front = {
+        x: fLeft / scanW,
+        y: exactY,
+        w: fW,
+        h: exactH,
+      };
+      state.crops.back = {
+        x: bLeft / scanW,
+        y: exactY,
+        w: bW,
+        h: exactH,
+      };
+      return true;
+    }
+
+    function applyPreset(presetKey, shouldRender = true) {
+      const p = PRESETS[presetKey] || PRESETS.standard;
+      state.crops.front = { ...p.front };
+      state.crops.back = { ...p.back };
+      dom.presetSelect.value = presetKey in PRESETS ? presetKey : 'standard';
+      if (shouldRender) renderAll();
+    }
+
+    // =========================================================================
+    // Demo e-Aadhaar Sample Generator (Exact UIDAI Bottom Side-by-Side Layout)
+    // =========================================================================
+    function loadDemoSample() {
+      const W = 1400;
+      const H = 1980;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+
+      // White A4 Page
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle top letter mockup
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.08, H * 0.04, W * 0.84, H * 0.65);
+
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(W * 0.10, H * 0.07, W * 0.36, 28);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(W * 0.10, H * 0.10, W * 0.36, 28);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('Unique Identification Authority of India', W * 0.10, H * 0.155);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText('DEMO e-AADHAAR LETTER (FOR TESTING 4x6 PRINT LAYOUT)', W * 0.10, H * 0.185);
+
+      // Dashed scissor cut line right above the cards
+      ctx.save();
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.05, H * 0.728);
+      ctx.lineTo(W * 0.95, H * 0.728);
+      ctx.stroke();
+      ctx.restore();
+
+      // Bottom Cut-Out Cards (Matches exact UIDAI bottom side-by-side coordinates)
+      const cardY = Math.round(H * 0.748);
+      const cardH = Math.round(H * 0.184);
+      const cardW = Math.round(W * 0.412);
+      const frontX = Math.round(W * 0.082);
+      const backX = Math.round(W * 0.506);
+
+      // Helper to draw a mock card frame
+      const drawCardBase = (x, y, w, h) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, w, h);
+
+        // Tricolor top ribbon
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(x + 90, y + 18, w - 180, 14);
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(x + 90, y + 36, w - 180, 14);
+
+        // Bottom red accent line
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(x + 6, y + h - 42, w - 12, 4);
+      };
+
+      // --- FRONT CARD ---
+      drawCardBase(frontX, cardY, cardW, cardH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 17px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Government of India', frontX + cardW / 2, cardY + 72);
+
+      // Mock Portrait Photo
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(frontX + 28, cardY + 95, 118, 145);
+      ctx.fillStyle = '#6366f1';
+      ctx.beginPath();
+      ctx.arc(frontX + 87, cardY + 145, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(frontX + 87, cardY + 235, 48, Math.PI, 0);
+      ctx.fill();
+
+      // Mock Details
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('Ankit Kumar Sharma', frontX + 165, cardY + 125);
+      ctx.font = '15px Inter, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('DOB: 15/08/2001', frontX + 165, cardY + 155);
+      ctx.fillText('MALE', frontX + 165, cardY + 183);
+
+      // Aadhaar Number
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 30px Inter, sans-serif';
+      ctx.fillText('4285 9104 7732', frontX + cardW / 2, cardY + cardH - 60);
+
+      // Footer
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 17px Inter, sans-serif';
+      ctx.fillText('मेरा आधार, मेरी पहचान', frontX + cardW / 2, cardY + cardH - 14);
+
+      // --- BACK CARD ---
+      drawCardBase(backX, cardY, cardW, cardH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Unique Identification Authority of India', backX + cardW / 2, cardY + 72);
+
+      // Address Text
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 15px Inter, sans-serif';
+      ctx.fillText('Address:', backX + 24, cardY + 112);
+      ctx.font = '14px Inter, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('S/O Rajesh Sharma, House No. 42,', backX + 24, cardY + 136);
+      ctx.fillText('Model Town, Ludhiana,', backX + 24, cardY + 158);
+      ctx.fillText('Punjab - 141002', backX + 24, cardY + 180);
+
+      // Mock QR Code Grid
+      const qrX = backX + cardW - 185;
+      const qrY = cardY + 92;
+      const qrSize = 158;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+      ctx.fillStyle = '#0f172a';
+      const cells = 12;
+      const cellS = qrSize / cells;
+      for (let r = 0; r < cells; r++) {
+        for (let col = 0; col < cells; col++) {
+          if ((r * 7 + col * 13 + r * col) % 3 === 0 || (r < 3 && col < 3) || (r < 3 && col > 8) || (r > 8 && col < 3)) {
+            ctx.fillRect(qrX + col * cellS + 1, qrY + r * cellS + 1, cellS - 2, cellS - 2);
+          }
+        }
+      }
+
+      // Aadhaar Number on Back
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('4285 9104 7732', backX + cardW / 2, cardY + cardH - 60);
+
+      // Help Footer
+      ctx.fillStyle = '#334155';
+      ctx.font = '13px Inter, sans-serif';
+      ctx.fillText('1947   |   help@uidai.gov.in   |   www.uidai.gov.in', backX + cardW / 2, cardY + cardH - 16);
+
+      activateSourceCanvas(c, 'Demo_eAadhaar_Sample.pdf', false);
+      showToast('Demo e-Aadhaar loaded! Drag boxes or print 4×6.', 'success');
+    }
+
+    // =========================================================================
+    // Viewport Calculation (Full Page vs Zoomed to Cards)
+    // =========================================================================
+    function getViewRect() {
+      if (!state.zoomedToCards) {
+        return { x: 0, y: 0, w: 1, h: 1 };
+      }
+      const f = state.crops.front;
+      const b = state.crops.back;
+      const minX = Math.min(f.x, b.x);
+      const minY = Math.min(f.y, b.y);
+      const maxX = Math.max(f.x + f.w, b.x + b.w);
+      const maxY = Math.max(f.y + f.h, b.y + b.h);
+
+      const padX = 0.045;
+      const padY = 0.055;
+      const vx = Math.max(0, minX - padX);
+      const vy = Math.max(0, minY - padY);
+      const vx2 = Math.min(1, maxX + padX);
+      const vy2 = Math.min(1, maxY + padY);
+
+      return {
+        x: vx,
+        y: vy,
+        w: Math.max(0.15, vx2 - vx),
+        h: Math.max(0.15, vy2 - vy),
+      };
+    }
+
+    // =========================================================================
+    // Render Left Interactive Crop Editor Canvas
+    // =========================================================================
+    function renderCropCanvas() {
+      if (!state.sourceCanvas) return;
+      const src = state.sourceCanvas;
+      const view = getViewRect();
+
+      const sx = view.x * src.width;
+      const sy = view.y * src.height;
+      const sw = view.w * src.width;
+      const sh = view.h * src.height;
+
+      // Fit canvas cleanly inside wrapper width & reasonable height
+      const wrapWidth = Math.max(280, dom.cropCanvasWrap.clientWidth - 28);
+      const maxH = state.zoomedToCards ? 480 : 620;
+      const aspect = sw / sh;
+
+      let displayW = wrapWidth;
+      let displayH = displayW / aspect;
+      if (displayH > maxH) {
+        displayH = maxH;
+        displayW = displayH * aspect;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dom.cropCanvas.style.width = `${Math.round(displayW)}px`;
+      dom.cropCanvas.style.height = `${Math.round(displayH)}px`;
+      dom.cropCanvas.width = Math.round(displayW * dpr);
+      dom.cropCanvas.height = Math.round(displayH * dpr);
+
+      cropCtx.save();
+      cropCtx.scale(dpr, dpr);
+
+      // Draw visible slice of source image
+      cropCtx.drawImage(src, sx, sy, sw, sh, 0, 0, displayW, displayH);
+
+      // Light dimming overlay so crop regions pop clearly
+      cropCtx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+      cropCtx.fillRect(0, 0, displayW, displayH);
+
+      // Helper to convert normalized source rect -> display coordinates
+      const toDisplayRect = (rect) => ({
+        x: ((rect.x - view.x) / view.w) * displayW,
+        y: ((rect.y - view.y) / view.h) * displayH,
+        w: (rect.w / view.w) * displayW,
+        h: (rect.h / view.h) * displayH,
+      });
+
+      // Draw each card box (clear interior + colored border + badge + 4 corner handles)
+      const configs = [
+        { key: 'front', label: 'FRONT', stroke: '#10b981', fill: '#059669' },
+        { key: 'back',  label: 'BACK',  stroke: '#3b82f6', fill: '#2563eb' },
+      ];
+
+      configs.forEach(({ key, label, stroke, fill }) => {
+        const norm = state.crops[key];
+        const r = toDisplayRect(norm);
+
+        // Redraw bright un-dimmed card interior
+        cropCtx.save();
+        cropCtx.beginPath();
+        cropCtx.rect(r.x, r.y, r.w, r.h);
+        cropCtx.clip();
+        cropCtx.drawImage(src, sx, sy, sw, sh, 0, 0, displayW, displayH);
+        cropCtx.restore();
+
+        // Crisp colored border
+        cropCtx.strokeStyle = stroke;
+        cropCtx.lineWidth = 2.5;
+        cropCtx.strokeRect(r.x, r.y, r.w, r.h);
+
+        // Label badge above top-left corner
+        const badgeW = 54;
+        const badgeH = 20;
+        const badgeY = Math.max(2, r.y - badgeH - 2);
+        cropCtx.fillStyle = fill;
+        cropCtx.beginPath();
+        cropCtx.roundRect(r.x, badgeY, badgeW, badgeH, 5);
+        cropCtx.fill();
+
+        cropCtx.fillStyle = '#ffffff';
+        cropCtx.font = 'bold 11px Inter, sans-serif';
+        cropCtx.textAlign = 'center';
+        cropCtx.textBaseline = 'middle';
+        cropCtx.fillText(label, r.x + badgeW / 2, badgeY + badgeH / 2 + 0.5);
+
+        // 4 Corner Resize Handles
+        const corners = [
+          [r.x, r.y],
+          [r.x + r.w, r.y],
+          [r.x, r.y + r.h],
+          [r.x + r.w, r.y + r.h],
+        ];
+        corners.forEach(([cx, cy]) => {
+          cropCtx.beginPath();
+          cropCtx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+          cropCtx.fillStyle = '#ffffff';
+          cropCtx.fill();
+          cropCtx.lineWidth = 2.5;
+          cropCtx.strokeStyle = stroke;
+          cropCtx.stroke();
+        });
+      });
+
+      cropCtx.restore();
+    }
+
+    // =========================================================================
+    // Render Right Live 300 DPI 4x6 Print Sheet Canvas
+    // =========================================================================
+    function renderSheetCanvas() {
+      // Clear full 4x6 sheet to pure white
+      sheetCtx.save();
+      sheetCtx.filter = 'none';
+      sheetCtx.fillStyle = '#ffffff';
+      sheetCtx.fillRect(0, 0, SHEET_W, SHEET_H);
+
+      if (!state.sourceCanvas) {
+        sheetCtx.restore();
+        return;
+      }
+
+      const src = state.sourceCanvas;
+      const topCard = state.swapped ? state.crops.back : state.crops.front;
+      const botCard = state.swapped ? state.crops.front : state.crops.back;
+
+      const totalH = CARD_H * 2 + state.gap;
+      const startY = Math.round((SHEET_H - totalH) / 2);
+      const startX = Math.round((SHEET_W - CARD_W) / 2);
+
+      const placements = [
+        { crop: topCard, x: startX, y: startY },
+        { crop: botCard, x: startX, y: startY + CARD_H + state.gap },
+      ];
+
+      placements.forEach(({ crop, x, y }) => {
+        const sx = crop.x * src.width;
+        const sy = crop.y * src.height;
+        const sw = Math.max(1, crop.w * src.width);
+        const sh = Math.max(1, crop.h * src.height);
+
+        sheetCtx.save();
+        sheetCtx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
+        sheetCtx.drawImage(src, sx, sy, sw, sh, x, y, CARD_W, CARD_H);
+        sheetCtx.restore();
+
+        if (state.cutBorder) {
+          sheetCtx.strokeStyle = '#94a3b8';
+          sheetCtx.lineWidth = 2;
+          sheetCtx.strokeRect(x, y, CARD_W, CARD_H);
+        }
+      });
+
+      sheetCtx.restore();
+    }
+
+    function renderAll() {
+      renderCropCanvas();
+      renderSheetCanvas();
+    }
+
+    // =========================================================================
+    // Interactive Drag & Corner Resize (Mouse + Touch Pointer Events)
+    // =========================================================================
+    function getPointerNormPos(evt) {
+      const rect = dom.cropCanvas.getBoundingClientRect();
+      const px = (evt.clientX - rect.left) / rect.width;
+      const py = (evt.clientY - rect.top) / rect.height;
+      const view = getViewRect();
+      return {
+        x: view.x + px * view.w,
+        y: view.y + py * view.h,
+        displayX: evt.clientX - rect.left,
+        displayY: evt.clientY - rect.top,
+        displayW: rect.width,
+        displayH: rect.height,
+        view,
+      };
+    }
+
+    function hitTestCrop(pos) {
+      const handleHitRadius = 16; // Generous hit radius for touch & mouse
+      const keys = ['back', 'front']; // Check top-drawn first
+
+      for (const key of keys) {
+        const c = state.crops[key];
+        const rx = ((c.x - pos.view.x) / pos.view.w) * pos.displayW;
+        const ry = ((c.y - pos.view.y) / pos.view.h) * pos.displayH;
+        const rw = (c.w / pos.view.w) * pos.displayW;
+        const rh = (c.h / pos.view.h) * pos.displayH;
+
+        const corners = [
+          { mode: 'tl', x: rx, y: ry },
+          { mode: 'tr', x: rx + rw, y: ry },
+          { mode: 'bl', x: rx, y: ry + rh },
+          { mode: 'br', x: rx + rw, y: ry + rh },
+        ];
+
+        for (const corner of corners) {
+          const dist = Math.hypot(pos.displayX - corner.x, pos.displayY - corner.y);
+          if (dist <= handleHitRadius) {
+            return { cardKey: key, mode: corner.mode };
+          }
+        }
+
+        if (
+          pos.displayX >= rx &&
+          pos.displayX <= rx + rw &&
+          pos.displayY >= ry &&
+          pos.displayY <= ry + rh
+        ) {
+          return { cardKey: key, mode: 'move' };
+        }
+      }
+      return null;
+    }
+
+    dom.cropCanvas.addEventListener('pointerdown', (evt) => {
+      if (!state.sourceCanvas) return;
+      const pos = getPointerNormPos(evt);
+      const hit = hitTestCrop(pos);
+      if (!hit) return;
+
+      evt.preventDefault();
+      dom.cropCanvas.setPointerCapture(evt.pointerId);
+      state.drag = {
+        cardKey: hit.cardKey,
+        mode: hit.mode,
+        startX: pos.x,
+        startY: pos.y,
+        startRect: { ...state.crops[hit.cardKey] },
+      };
+    });
+
+    dom.cropCanvas.addEventListener('pointermove', (evt) => {
+      if (!state.sourceCanvas) return;
+      const pos = getPointerNormPos(evt);
+
+      if (!state.drag) {
+        const hit = hitTestCrop(pos);
+        if (!hit) {
+          dom.cropCanvas.style.cursor = 'default';
+        } else if (hit.mode === 'move') {
+          dom.cropCanvas.style.cursor = 'move';
+        } else if (hit.mode === 'tl' || hit.mode === 'br') {
+          dom.cropCanvas.style.cursor = 'nwse-resize';
+        } else {
+          dom.cropCanvas.style.cursor = 'nesw-resize';
+        }
+        return;
+      }
+
+      evt.preventDefault();
+      const { cardKey, mode, startX, startY, startRect } = state.drag;
+      const dx = pos.x - startX;
+      const dy = pos.y - startY;
+      const minW = 0.08;
+      const minH = 0.05;
+
+      // Normalized aspect ratio factor taking source image dimensions into account
+      const srcAspect = state.sourceCanvas.width / state.sourceCanvas.height;
+      const normAspect = ID_ASPECT / srcAspect; // (w_norm / h_norm)
+
+      let nx = startRect.x;
+      let ny = startRect.y;
+      let nw = startRect.w;
+      let nh = startRect.h;
+
+      if (mode === 'move') {
+        nx = Math.max(0, Math.min(1 - nw, startRect.x + dx));
+        ny = Math.max(0, Math.min(1 - nh, startRect.y + dy));
+      } else {
+        if (mode === 'br') {
+          nw = Math.max(minW, Math.min(1 - startRect.x, startRect.w + dx));
+          nh = state.lockAspect ? nw / normAspect : Math.max(minH, Math.min(1 - startRect.y, startRect.h + dy));
+          if (ny + nh > 1) {
+            nh = 1 - ny;
+            if (state.lockAspect) nw = nh * normAspect;
+          }
+        } else if (mode === 'tr') {
+          nw = Math.max(minW, Math.min(1 - startRect.x, startRect.w + dx));
+          nh = state.lockAspect ? nw / normAspect : Math.max(minH, startRect.h - dy);
+          ny = startRect.y + startRect.h - nh;
+          if (ny < 0) {
+            ny = 0;
+            nh = startRect.y + startRect.h;
+            if (state.lockAspect) nw = nh * normAspect;
+          }
+        } else if (mode === 'bl') {
+          nw = Math.max(minW, Math.min(startRect.x + startRect.w, startRect.w - dx));
+          nx = startRect.x + startRect.w - nw;
+          nh = state.lockAspect ? nw / normAspect : Math.max(minH, Math.min(1 - startRect.y, startRect.h + dy));
+          if (ny + nh > 1) {
+            nh = 1 - ny;
+            if (state.lockAspect) {
+              nw = nh * normAspect;
+              nx = startRect.x + startRect.w - nw;
+            }
+          }
+        } else if (mode === 'tl') {
+          nw = Math.max(minW, Math.min(startRect.x + startRect.w, startRect.w - dx));
+          nh = state.lockAspect ? nw / normAspect : Math.max(minH, startRect.h - dy);
+          nx = startRect.x + startRect.w - nw;
+          ny = startRect.y + startRect.h - nh;
+          if (ny < 0) {
+            ny = 0;
+            nh = startRect.y + startRect.h;
+            if (state.lockAspect) {
+              nw = nh * normAspect;
+              nx = startRect.x + startRect.w - nw;
+            }
+          }
+        }
+      }
+
+      state.crops[cardKey] = { x: nx, y: ny, w: nw, h: nh };
+      renderAll();
+    });
+
+    const endDrag = (evt) => {
+      if (!state.drag) return;
+      state.drag = null;
+      try {
+        dom.cropCanvas.releasePointerCapture(evt.pointerId);
+      } catch (_) {}
+    };
+    dom.cropCanvas.addEventListener('pointerup', endDrag);
+    dom.cropCanvas.addEventListener('pointercancel', endDrag);
+
+    // =========================================================================
+    // Print & 300 DPI Download Actions
+    // =========================================================================
+    function downloadSheet(format) {
+      if (!state.sourceCanvas) {
+        showToast('Upload an e-Aadhaar or load Demo first.', 'error');
+        return;
+      }
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const ext = format === 'png' ? 'png' : 'jpg';
+      const baseName = (state.fileName || 'aadhaar').replace(/\.[^/.]+$/, '');
+
+      dom.sheetCanvas.toBlob(
+        (blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${baseName}_4x6_300DPI.${ext}`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          updateStepIndicator(3);
+          showToast(`Saved ${ext.toUpperCase()} (1200×1800 • 300 DPI)!`, 'success');
+        },
+        mime,
+        0.96
+      );
+    }
+
+    function printSheet() {
+      if (!state.sourceCanvas) {
+        showToast('Upload an e-Aadhaar or load Demo first.', 'error');
+        return;
+      }
+      dom.printImage.src = dom.sheetCanvas.toDataURL('image/png');
+      updateStepIndicator(3);
+      dom.printImage.onload = () => {
+        window.print();
+      };
+    }
+
+    // =========================================================================
+    // Event Listeners Wiring
+    // =========================================================================
+    dom.browseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dom.fileInput.click();
+    });
+    dom.dropZone.addEventListener('click', () => dom.fileInput.click());
+    dom.newFileBtn.addEventListener('click', () => dom.fileInput.click());
+    dom.fileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+
+    // Drag & Drop File Support
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dom.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropZone.classList.add('border-indigo-400', 'bg-slate-800/80');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evtName) => {
+      dom.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropZone.classList.remove('border-indigo-400', 'bg-slate-800/80');
+      });
+    });
+    dom.dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFileSelection(file);
+    });
+
+    // Demo Buttons
+    dom.demoBtnTop.addEventListener('click', loadDemoSample);
+    dom.demoBtnHero.addEventListener('click', (e) => {
+      e.stopPropagation();
+      loadDemoSample();
+    });
+
+    // Password Modal Events
+    dom.passwordForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.pendingPdfBuffer) return;
+      tryLoadPdf(state.pendingPdfBuffer, dom.pdfPasswordInput.value.trim());
+    });
+    dom.cancelPassBtn.addEventListener('click', closePasswordModal);
+    dom.togglePassVisBtn.addEventListener('click', () => {
+      const isPass = dom.pdfPasswordInput.type === 'password';
+      dom.pdfPasswordInput.type = isPass ? 'text' : 'password';
+    });
+
+    // Editor Toolbar Controls
+    dom.autoDetectBtn.addEventListener('click', () => {
+      if (!state.sourceCanvas) return;
+      const ok = autoDetectAadhaarCrops();
+      if (ok) {
+        renderAll();
+        showToast('Auto-detected Front & Back borders!', 'success');
+      } else {
+        applyPreset('standard', true);
+        showToast('Applied Standard e-Aadhaar alignment.', 'info');
+      }
+    });
+
+    dom.zoomToggleBtn.addEventListener('click', () => {
+      state.zoomedToCards = !state.zoomedToCards;
+      updateZoomButtonUI();
+      renderCropCanvas();
+    });
+
+    dom.presetSelect.addEventListener('change', (e) => {
+      applyPreset(e.target.value, true);
+    });
+
+    const nudgeBothCards = (deltaY) => {
+      if (!state.sourceCanvas) return;
+      ['front', 'back'].forEach((k) => {
+        const c = state.crops[k];
+        c.y = Math.max(0, Math.min(1 - c.h, c.y + deltaY));
+      });
+      renderAll();
+    };
+    dom.nudgeUpBtn.addEventListener('click', () => nudgeBothCards(-0.003));
+    dom.nudgeDownBtn.addEventListener('click', () => nudgeBothCards(0.003));
+
+    dom.autoResetBtn.addEventListener('click', () => {
+      applyPreset('standard', true);
+      showToast('Reset to Standard bottom side-by-side fit.', 'info');
+    });
+
+    dom.lockAspectToggle.addEventListener('change', (e) => {
+      state.lockAspect = e.target.checked;
+    });
+
+    // Right Sheet Preview Controls
+    dom.swapBtn.addEventListener('click', () => {
+      state.swapped = !state.swapped;
+      renderSheetCanvas();
+      showToast('Swapped Front & Back positions on 4×6 sheet.', 'info');
+    });
+
+    dom.cutBorderToggle.addEventListener('change', (e) => {
+      state.cutBorder = e.target.checked;
+      renderSheetCanvas();
+    });
+
+    dom.gapSlider.addEventListener('input', (e) => {
+      state.gap = Number(e.target.value);
+      dom.gapVal.textContent = `${state.gap} px`;
+      renderSheetCanvas();
+    });
+
+    dom.brightSlider.addEventListener('input', (e) => {
+      state.brightness = Number(e.target.value);
+      dom.brightVal.textContent = `${state.brightness}%`;
+      renderSheetCanvas();
+    });
+
+    dom.contrastSlider.addEventListener('input', (e) => {
+      state.contrast = Number(e.target.value);
+      dom.contrastVal.textContent = `${state.contrast}%`;
+      renderSheetCanvas();
+    });
+
+    dom.satSlider.addEventListener('input', (e) => {
+      state.saturation = Number(e.target.value);
+      dom.satVal.textContent = `${state.saturation}%`;
+      renderSheetCanvas();
+    });
+
+    dom.resetAdjustBtn.addEventListener('click', () => {
+      state.gap = 80;
+      state.brightness = 100;
+      state.contrast = 105;
+      state.saturation = 108;
+      dom.gapSlider.value = 80;
+      dom.brightSlider.value = 100;
+      dom.contrastSlider.value = 105;
+      dom.satSlider.value = 108;
+      dom.gapVal.textContent = '80 px';
+      dom.brightVal.textContent = '100%';
+      dom.contrastVal.textContent = '105%';
+      dom.satVal.textContent = '108%';
+      renderSheetCanvas();
+    });
+
+    dom.printBtn.addEventListener('click', printSheet);
+    dom.downloadJpgBtn.addEventListener('click', () => downloadSheet('jpg'));
+    dom.downloadPngBtn.addEventListener('click', () => downloadSheet('png'));
+
+    // Re-render responsive crop canvas on window resize
+    window.addEventListener('resize', () => {
+      if (state.sourceCanvas) renderCropCanvas();
+    });
+  </script>
+</body>
+</html>
