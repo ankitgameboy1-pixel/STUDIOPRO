@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — StudioPro</title><meta name="description" content="Privacy Policy for StudioPro shop tools.">
+<script>(function(){try{var t=localStorage.getItem('studiopro-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#eef2ff,#f8fafc 55%,#ecfeff);color:#0f172a;line-height:1.65}
+html.dark body{background:linear-gradient(160deg,#0b1023,#0f172a 55%,#082f2e);color:#e2e8f0}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:#4f46e5;background:#fff;border:1px solid #e0e7ff;padding:10px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(79,70,229,.10)}
+html.dark .back{background:#1e293b;color:#a5b4fc;border-color:#334155}
+.logo{font-weight:900;font-size:20px}.logo span{color:#4f46e5}html.dark .logo span{color:#818cf8}
+.theme{margin-left:auto;border:1px solid #e0e7ff;background:#fff;border-radius:999px;padding:10px 14px;cursor:pointer;font-size:16px}
+html.dark .theme{background:#1e293b;border-color:#334155;color:#fbbf24}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:28px 24px;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+html.dark .card{background:#111827;border-color:#1f2937;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+h1{margin:0 0 6px;font-size:30px;line-height:1.2}.sub{color:#64748b;margin:0 0 20px}html.dark .sub{color:#94a3b8}
+h2{font-size:19px;margin:26px 0 8px;color:#3730a3}html.dark h2{color:#a5b4fc}
+p,li{font-size:16px}ul{padding-left:22px}
+.plans{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0}
+@media(min-width:640px){.plans{grid-template-columns:1fr 1fr 1fr}}
+.plan{border:2px solid #e0e7ff;border-radius:20px;padding:22px;text-align:center;background:#f8fafc}
+html.dark .plan{background:#0f172a;border-color:#312e81}
+.plan.hot{border-color:#4f46e5;background:linear-gradient(160deg,#4f46e5,#2563eb);color:#fff}
+.price{font-size:34px;font-weight:900}.per{opacity:.8}
+.btn{display:inline-block;margin-top:14px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px}
+.plan.hot .btn{background:#fff;color:#3730a3}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px 16px}
+html.dark .note{background:#451a03;border-color:#92400e}
+footer{margin-top:26px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#4f46e5;text-decoration:none;font-weight:600;margin:0 8px;display:inline-block;padding:6px 2px}
+html.dark footer a{color:#a5b4fc}
+</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="index.html">← Back</a><div class="logo">Studio<span>Pro</span></div>
+<button class="theme" id="theme-btn" aria-label="Dark mode">🌙</button></div>
+<main class="card"><h1>Privacy Policy</h1><p class="sub">Last updated: 31 December 2026</p>
+<p>This policy explains what data <strong>StudioPro</strong> handles and why.</p>
+<h2>1. Photos &amp; files</h2><p>Passport photos, Aadhaar print sheets, PDFs and other files you open in StudioPro tools are processed <strong>in your browser on your device</strong>. They are not uploaded to our server for processing.</p>
+<h2>2. Khata data</h2><p>Khata entries (customer/supplier names, phone numbers, balances, bills, cashbook, stock) are saved in your browser's local storage on your device. If you log in, a cloud backup may be stored against your account (Firebase) so you can restore it. You can download a backup file from the Khata section at any time.</p>
+<h2>3. Account data</h2><p>If you create an account, we store your email/login identifier and subscription status using Firebase Authentication and Firestore, only to run your account and plan.</p>
+<h2>4. Payment data</h2><p>Payments are processed by UPI apps / payment gateways such as Razorpay. We do not store your card, bank or UPI PIN details. We may store payment reference IDs (such as UTR/transaction ID) to verify and activate your plan.</p>
+<h2>5. Cookies &amp; local storage</h2><p>We use local storage for settings such as dark/light theme, demo count, login session and khata data. We do not use advertising trackers.</p>
+<h2>6. Sharing</h2><p>We do <strong>not sell</strong> your personal data. Data is shared only with service providers needed to run StudioPro (such as Firebase for login/backup and the payment gateway for payments), or if required by law.</p>
+<h2>7. Your choices</h2><p>You can delete khata data from within the app, clear browser storage, and ask us to delete your account data via the <a href="contact.html">Contact page</a>.</p></main><footer><div>© StudioPro</div><nav><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refund</a><a href="shipping.html">Shipping</a><a href="contact.html">Contact</a></nav></footer></div>
+<script>document.getElementById('theme-btn').addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('studiopro-theme',d?'dark':'light');}catch(e){}this.textContent=d?'☀️':'🌙';});
+if(document.documentElement.classList.contains('dark'))document.getElementById('theme-btn').textContent='☀️';</script>
+</body></html>
