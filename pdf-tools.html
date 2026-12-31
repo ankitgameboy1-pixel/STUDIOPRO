@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>StudioPro PDF & Photo Tools | Photo-PDF Converter, Merge, Compress</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+/* StudioPro theme: toggle class se chale, yaad rahe, pehle system */
+try{var __t=localStorage.getItem('studiopro-theme');if(__t==='dark'||(!__t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}
+</script>
+<script>try{tailwind.config={darkMode:'class'};}catch(e){}</script>
+<style>html.dark{color-scheme:dark}html{color-scheme:light}
+.dark input,.dark select,.dark textarea{color:#f1f5f9}
+.dark input::placeholder,.dark textarea::placeholder{color:#94a3b8;opacity:1}
+.dark select option{background:#0f172a;color:#f1f5f9}</style>
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -732,6 +742,12 @@ $('theme-toggle-btn').addEventListener('click', () => {
 });
 openTool('img2pdf');
 
+</script>
+<script>
+(function(){function spThemeSync(){var i=document.getElementById('theme-icon');if(i)i.className=document.documentElement.classList.contains('dark')?'fa-solid fa-sun text-amber-400':'fa-solid fa-moon';}
+var b=document.getElementById('theme-toggle-btn');
+if(b)b.addEventListener('click',function(){try{localStorage.setItem('studiopro-theme',document.documentElement.classList.contains('dark')?'dark':'light');}catch(e){}spThemeSync();});
+spThemeSync();})();
 </script>
 </body>
 </html>
