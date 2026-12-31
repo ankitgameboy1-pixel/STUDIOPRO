@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<!-- PDF libraries tool chalane par load hoti hain — page fast khulta hai -->
 <style>
+  .hidden{display:none!important}
   body{font-family:'Inter',sans-serif}
   input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:#cbd5e1;border-radius:999px;outline:none;width:100%}
   .dark input[type=range]{background:#334155}
@@ -22,6 +22,39 @@
   .tool-card.active{border-color:#2563eb!important;background:#eff6ff}
   .dark .tool-card.active{background:#172554}
   select,input[type=text],input[type=number]{min-height:44px}
+</style>
+
+<style id="studiopro-design">
+@media screen{
+  :root{--sp-radius:18px;--sp-shadow:0 10px 30px rgba(15,23,42,.08),0 2px 8px rgba(15,23,42,.05)}
+  html{scroll-behavior:smooth}
+  body{background:linear-gradient(180deg,#eef2ff 0,#f8fafc 340px,#f8fafc 100%)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .dark body,body.dark{background:linear-gradient(180deg,#111827 0,#020617 340px)!important}
+  header{box-shadow:0 6px 24px rgba(15,23,42,.08)!important;border-bottom:1px solid rgba(99,102,241,.18)!important}
+  header h1{letter-spacing:-.02em}
+  main{padding-top:22px!important;padding-bottom:34px!important}
+  section>div,main>section,#tool-panel{border-radius:var(--sp-radius)!important;box-shadow:var(--sp-shadow)!important;border-color:rgba(148,163,184,.35)!important}
+  button,a{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+  button:active,a:active{transform:scale(.97)}
+  @media(hover:hover){button:hover,a:hover{transform:translateY(-1px)}}
+  input,select,textarea{border-radius:12px!important}
+  input:focus,select:focus{outline:2px solid rgba(99,102,241,.45)!important;outline-offset:1px}
+  .tool-card{border-radius:16px!important;padding:16px 10px!important;box-shadow:0 4px 14px rgba(15,23,42,.06);min-height:104px}
+  .tool-card:hover{box-shadow:0 10px 24px rgba(79,70,229,.16)}
+  #drop-zone,#dropZone{border-radius:20px!important}
+  @media(max-width:640px){
+    main{padding-left:12px!important;padding-right:12px!important;padding-top:14px!important}
+    header{padding-left:12px!important;padding-right:12px!important}
+    header h1{font-size:17px!important}
+    #main-print-btn,#run-btn{position:sticky;bottom:12px;z-index:25;min-height:56px;font-size:16px!important;box-shadow:0 14px 30px rgba(5,150,105,.35)!important}
+    .tool-card{min-height:112px}
+    button,a{min-height:44px}
+  }
+  @media(min-width:1024px){
+    main{max-width:1280px!important}
+    .tool-card{min-height:118px;padding:20px 12px!important}
+  }
+}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -100,8 +133,29 @@
 
 <script>
 'use strict';
-if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib || {};
+let PDFDocument, StandardFonts, rgb, degrees;
+const __lazyScripts = {};
+function loadScriptOnce(src){
+  if (!__lazyScripts[src]) __lazyScripts[src] = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = resolve; sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+  return __lazyScripts[src];
+}
+let __pdfLibsPromise = null;
+function ensurePdfLibs(){
+  if (!__pdfLibsPromise) __pdfLibsPromise = (async () => {
+    await Promise.all([
+      loadScriptOnce('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'),
+      loadScriptOnce('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'),
+      loadScriptOnce('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js')
+    ]);
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    ({ PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib || {});
+  })();
+  return __pdfLibsPromise;
+}
 
 const TOOLS = [
   {id:'img2pdf', group:'photo', icon:'fa-file-image', color:'blue', name:'Photo → PDF', hindi:'JPG/PNG ko PDF banayein', accept:'image/*', multiple:true, run:'PDF Banayein',
@@ -338,10 +392,12 @@ async function imageToJpegBytes(file, maxDim, quality) {
   return {bytes: new Uint8Array(await blob.arrayBuffer()), w: Math.round(w), h: Math.round(h)};
 }
 async function loadPdfDoc(file) {
+  await ensurePdfLibs();
   try { return await PDFDocument.load(await file.arrayBuffer(), {ignoreEncryption:true}); }
   catch(e){ throw new Error('"' + file.name + '" PDF khul nahi payi — file kharab ho sakti hai ya password laga hai.'); }
 }
 async function loadPdfJs(file) {
+  await ensurePdfLibs();
   try { return await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise; }
   catch(e){ throw new Error('"' + file.name + '" PDF khul nahi payi — file kharab ho sakti hai ya password laga hai.'); }
 }
@@ -373,6 +429,7 @@ function showResults(items, note) {
 }
 async function zipResults(items, zipName, before) {
   if (items.length === 1) return showResults(items, '');
+  await ensurePdfLibs();
   const zip = new JSZip();
   items.forEach(it => zip.file(it.name, it.blob));
   const blob = await zip.generateAsync({type:'blob'});
@@ -471,6 +528,7 @@ async function runTool() {
   $('result-box').innerHTML = '';
   try {
     const id = currentTool.id;
+    if (['img2pdf','pdf2img','merge','split','pdfcompress','rotatepdf','organize','pagenumbers','watermark'].includes(id)) { setProgress('Tool load ho raha hai... pehli baar thoda time lagega'); await ensurePdfLibs(); }
     if (id === 'img2pdf') {
       const sizeMode = $('opt-pagesize').value, margin = +$('opt-margin').value;
       const doc = await PDFDocument.create();

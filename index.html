@@ -12,21 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Tesseract.js -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- HuggingFace Transformers.js (Best Combo AI: BRIA-RMBG-1.4 + 25MB MODNet Portrait AI) -->
-  <script type="module">
-    try {
-      const { env, AutoModel, AutoProcessor, RawImage, pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
-      env.allowLocalModels = false;
-      env.backends.onnx.wasm.numThreads = 1;
-      window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage, pipeline };
-    } catch (_) {}
-  </script>
+  <!-- Heavy libraries (AI BG remove, OCR, QR) load lazily on first use — page fast khulta hai -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
   <style>
+    .hidden { display: none !important; }
+    #header-aadhaar-btn, #header-pdf-tools-btn { min-height: 44px; min-width: 44px; justify-content: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    #nav-aadhaar-slip-btn, #nav-pdf-tools-btn { min-height: 48px; touch-action: manipulation; }
     body {
       font-family: 'Inter', sans-serif;
     }
@@ -104,6 +97,46 @@
       }
     }
   </style>
+
+<style id="studiopro-design">
+@media screen{
+  :root{--sp-radius:18px;--sp-shadow:0 10px 30px rgba(15,23,42,.08),0 2px 8px rgba(15,23,42,.05)}
+  html{scroll-behavior:smooth}
+  body{background:linear-gradient(180deg,#eef2ff 0,#f8fafc 340px,#f8fafc 100%)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .dark body,body.dark{background:linear-gradient(180deg,#111827 0,#020617 340px)!important}
+  header{box-shadow:0 6px 24px rgba(15,23,42,.08)!important;border-bottom:1px solid rgba(99,102,241,.18)!important}
+  header h1{letter-spacing:-.02em}
+  main{padding-top:22px!important;padding-bottom:34px!important}
+  section>div,main>section,#tool-panel{border-radius:var(--sp-radius)!important;box-shadow:var(--sp-shadow)!important;border-color:rgba(148,163,184,.35)!important}
+  button,a{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+  button:active,a:active{transform:scale(.97)}
+  @media(hover:hover){button:hover,a:hover{transform:translateY(-1px)}}
+  input,select,textarea{border-radius:12px!important}
+  input:focus,select:focus{outline:2px solid rgba(99,102,241,.45)!important;outline-offset:1px}
+  .tool-card{border-radius:16px!important;padding:16px 10px!important;box-shadow:0 4px 14px rgba(15,23,42,.06);min-height:104px}
+  .tool-card:hover{box-shadow:0 10px 24px rgba(79,70,229,.16)}
+  #drop-zone,#dropZone{border-radius:20px!important}
+  @media(max-width:640px){
+    main{padding-left:12px!important;padding-right:12px!important;padding-top:14px!important}
+    header{padding-left:12px!important;padding-right:12px!important}
+    header h1{font-size:17px!important}
+    #main-print-btn,#run-btn{position:sticky;bottom:12px;z-index:25;min-height:56px;font-size:16px!important;box-shadow:0 14px 30px rgba(5,150,105,.35)!important}
+    .tool-card{min-height:112px}
+    button,a{min-height:44px}
+  }
+  @media(min-width:1024px){
+    main{max-width:1280px!important}
+    .tool-card{min-height:118px;padding:20px 12px!important}
+  }
+}
+</style>
+<style id="studiopro-header-fix">
+@media screen and (max-width:640px){
+  header>div{flex-wrap:wrap!important}
+  header>div>div:last-child{flex-wrap:wrap!important;width:100%}
+  body{overflow-x:hidden}
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -218,12 +251,12 @@
 
         <a href="StudioPro_Aadhaar_4x6_Print_Maker.html" id="header-aadhaar-btn" title="e-Aadhaar PDF to 4×6 Front & Back" class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-950/80 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800 text-xs font-extrabold flex items-center gap-1.5 transition">
           <i class="fa-solid fa-address-card text-orange-600"></i>
-          <span class="hidden sm:inline">Aadhaar 4×6</span>
+          <span>Aadhaar 4×6</span>
         </a>
 
         <a href="pdf-tools.html" id="header-pdf-tools-btn" title="Photo-PDF Converter, Merge, Compress" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-950/80 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold flex items-center gap-1.5 transition">
           <i class="fa-solid fa-file-pdf text-indigo-600"></i>
-          <span class="hidden sm:inline">PDF &amp; Photo Tools</span>
+          <span>PDF Tools</span>
         </a>
 
         <button type="button" id="user-auth-header-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
@@ -1165,6 +1198,26 @@
     const activeSlotLabel = document.getElementById('active-slot-label');
     const customStudioBgInput = document.getElementById('custom-studio-bg-color');
 
+    const __lazyScripts = {};
+    function loadScriptOnce(src) {
+      if (!__lazyScripts[src]) __lazyScripts[src] = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = resolve; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+      return __lazyScripts[src];
+    }
+    async function loadHFTransformers() {
+      if (window.__HF_TRANSFORMERS__) return window.__HF_TRANSFORMERS__;
+      try {
+        const { env, AutoModel, AutoProcessor, RawImage, pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js');
+        env.allowLocalModels = false;
+        env.backends.onnx.wasm.numThreads = 1;
+        window.__HF_TRANSFORMERS__ = { env, AutoModel, AutoProcessor, RawImage, pipeline };
+      } catch (_) { return null; }
+      return window.__HF_TRANSFORMERS__;
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -1672,7 +1725,8 @@
           setStageLoader(true, 'Applying New Studio Color...', 'Using cached AI cutout...', 65);
         } else {
           setStageLoader(true, 'Running Combo AI Cutout...', 'Analyzing hair, face & shoulders...', 32);
-          const hf = window.__HF_TRANSFORMERS__;
+          setStageLoader(true, 'AI load ho raha hai...', 'Pehli baar thoda time lagega, phir fast hoga...', 25);
+          const hf = await loadHFTransformers();
           if (hf) {
             const comboRes = await computeComboAiAlpha(hf, work, w, h, stageSub, loadingSub);
             if (comboRes) {
@@ -2607,8 +2661,10 @@
 
       const qrBox = document.getElementById('dynamic-upi-qr');
       qrBox.innerHTML = '';
-      if (typeof QRCode === 'function' && finalAmt > 0) {
-        new QRCode(qrBox, { text: upiUrl, width: 136, height: 136 });
+      if (finalAmt > 0) {
+        const drawQr = () => { qrBox.innerHTML = ''; if (typeof QRCode === 'function') new QRCode(qrBox, { text: upiUrl, width: 136, height: 136 }); };
+        if (typeof QRCode === 'function') drawQr();
+        else loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(drawQr).catch(() => {});
       }
     }
 
@@ -3026,6 +3082,7 @@
       fb.textContent = 'Verifying screenshot...';
       try {
         let text = '';
+        if (!window.Tesseract) { try { await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); } catch (_) {} }
         if (window.Tesseract?.recognize) {
           const r = await window.Tesseract.recognize(file, 'eng');
           text = r?.data?.text || '';

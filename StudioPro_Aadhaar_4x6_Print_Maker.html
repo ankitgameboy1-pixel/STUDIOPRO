@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- PDF.js (100% Client-Side PDF Unlock & Rendering) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- PDF.js file upload par load hota hai — page fast khulta hai -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
 
   <script>
     tailwind.config = {
@@ -128,6 +128,27 @@
       }
     }
   </style>
+
+<style id="studiopro-design">
+@media screen{
+  :root{--sp-radius:18px}
+  html{scroll-behavior:smooth}
+  body{background:linear-gradient(180deg,#1e1b4b 0,#020617 380px)!important;-webkit-font-smoothing:antialiased}
+  .hidden{display:none!important}
+  header{box-shadow:0 8px 28px rgba(0,0,0,.45)!important;border-bottom:1px solid rgba(129,140,248,.25)!important}
+  main{padding-top:24px!important;padding-bottom:36px!important}
+  section>div,main section{border-radius:var(--sp-radius)}
+  button,a{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+  button:active,a:active{transform:scale(.97)}
+  @media(hover:hover){button:hover,a:hover{transform:translateY(-1px)}}
+  input,select{border-radius:12px!important;min-height:44px}
+  @media(max-width:640px){
+    main{padding-left:12px!important;padding-right:12px!important;padding-top:14px!important}
+    button,a{min-height:44px}
+  }
+  @media(min-width:1024px){main{max-width:1280px!important}}
+}
+</style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30">
 
@@ -176,7 +197,9 @@
         </div>
 
         <!-- Quick Actions -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-600/20 hover:bg-blue-600/30 text-blue-200 border border-blue-500/40 transition flex items-center gap-1.5" style="min-height:44px">Passport Maker</a>
+          <a href="pdf-tools.html" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5" style="min-height:44px">PDF Tools</a>
           <button id="demoBtnTop" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
@@ -486,10 +509,22 @@
 
   <!-- Application Logic -->
   <script>
-    // Configure PDF.js Worker
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    // PDF.js lazily load hota hai jab PDF upload ho
+    let __pdfJsPromise = null;
+    function ensurePdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(true);
+      if (!__pdfJsPromise) __pdfJsPromise = new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        sc.onload = () => {
+          if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(!!window.pdfjsLib);
+        };
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
+      return __pdfJsPromise;
     }
 
     // Constants for True 300 DPI 4x6 Output
@@ -692,6 +727,7 @@
     }
 
     async function tryLoadPdf(pdfBytes, password) {
+      if (!window.pdfjsLib) await ensurePdfJs();
       if (!window.pdfjsLib) {
         showToast('PDF engine failed to load. Please check internet connection.', 'error');
         return;
