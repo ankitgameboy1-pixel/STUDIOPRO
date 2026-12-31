@@ -5,15 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>StudioPro Khata | Dukaan ka Digital Khata, Bill, Cashbook</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+/* StudioPro theme: toggle class se chale, yaad rahe, pehle system */
+try{var __t=localStorage.getItem('studiopro-theme');if(__t==='dark'||(!__t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}
+</script>
+<script>try{tailwind.config={darkMode:'class'};}catch(e){}</script>
+<style>html.dark{color-scheme:dark}html{color-scheme:light}
+.dark input,.dark select,.dark textarea{color:#f1f5f9}
+.dark input::placeholder,.dark textarea::placeholder{color:#94a3b8;opacity:1}
+.dark select option{background:#0f172a;color:#f1f5f9}</style>
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 <style>
   .hidden{display:none!important}
-  body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#ecfdf5 0,#f8fafc 340px,#f8fafc 100%);-webkit-font-smoothing:antialiased}
+  body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#eef2ff 0,#f8fafc 340px,#f8fafc 100%);-webkit-font-smoothing:antialiased}
   .dark body,body.dark{background:linear-gradient(180deg,#111827 0,#020617 340px)}
-  header{box-shadow:0 6px 24px rgba(15,23,42,.08);border-bottom:1px solid rgba(16,185,129,.2)}
+  header{box-shadow:0 6px 24px rgba(15,23,42,.08);border-bottom:1px solid rgba(99,102,241,.18)}
   .card{background:#fff;border:1px solid rgba(148,163,184,.35);border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.08),0 2px 8px rgba(15,23,42,.05)}
   .dark .card{background:#0f172a;border-color:#1e293b}
   button,a{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
@@ -21,7 +31,17 @@
   @media(hover:hover){button:hover,a:hover{transform:translateY(-1px)}}
   input,select,textarea{border-radius:12px!important;min-height:44px}
   input:focus,select:focus,textarea:focus{outline:2px solid rgba(16,185,129,.5)!important;outline-offset:1px}
-  .tab-btn.active{background:#059669;color:#fff;border-color:#059669}
+  .tab-btn.active{background:#4f46e5;color:#fff;border-color:#4f46e5}
+  .avatar{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;object-fit:cover;box-shadow:0 4px 12px rgba(15,23,42,.18)}
+  .avatar-lg{width:72px;height:72px;font-size:27px}
+  .due-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+  .due-late{background:#ffe4e6;color:#be123c}.dark .due-late{background:#4c0519;color:#fda4af}
+  .due-soon{background:#fef3c7;color:#92400e}.dark .due-soon{background:#451a03;color:#fcd34d}
+  .due-ok{background:#e0e7ff;color:#3730a3}.dark .due-ok{background:#1e1b4b;color:#a5b4fc}
+  .chip{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;font-size:12px;font-weight:700;background:#fff}
+  .dark .chip{background:#1e293b;border-color:#334155;color:#e2e8f0}
+  .party-row{border-radius:18px}
+  #bottom-tabs button{min-height:56px}
   .party-row{cursor:pointer}
   .party-row:hover{border-color:#34d399}
   @media(max-width:640px){main{padding-left:12px!important;padding-right:12px!important;padding-bottom:96px!important}header{padding-left:12px!important;padding-right:12px!important}header h1{font-size:17px!important}button,a{min-height:44px}}
@@ -40,22 +60,15 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3">
-  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <a href="index.html" title="Passport Maker par wapas" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700"><i class="fa-solid fa-arrow-left"></i></a>
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/25"><i class="fa-solid fa-book-open text-lg"></i></div>
-      <div>
-        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">StudioPro <span class="text-emerald-600 dark:text-emerald-400">Khata</span></h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Dukaan ka digital khata — udhaar, bill, cashbook, stock</p>
-      </div>
+<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-2.5">
+  <div class="max-w-7xl mx-auto flex items-center gap-3">
+    <a href="index.html" id="khata-back-btn" title="StudioPro par wapas" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-center border border-slate-200 dark:border-slate-700 shadow-sm"><i class="fa-solid fa-arrow-left text-base"></i></a>
+    <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25"><i class="fa-solid fa-book-open text-lg"></i></div>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg font-extrabold tracking-tight leading-tight">Khata</h1>
+      <p id="header-shop-name" class="text-xs text-slate-500 dark:text-slate-400 truncate">Dukaan ka digital khata</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <a href="index.html" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-id-badge"></i><span>Passport</span></a>
-      <a href="pdf-tools.html" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i><span>PDF Tools</span></a>
-      <a href="StudioPro_Aadhaar_4x6_Print_Maker.html" class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800 text-xs font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-address-card"></i><span>Aadhaar 4×6</span></a>
-      <button type="button" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 transition"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
-    </div>
+    <button type="button" id="theme-toggle-btn" title="Dark / Light Mode" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center border border-slate-200 dark:border-slate-700"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
   </div>
 </header>
 
@@ -75,6 +88,15 @@
       <div class="card p-4"><p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Aaj Cash Aaya / Gaya</p><p class="text-lg font-black mt-1"><span id="dash-cash-in" class="text-emerald-600">₹0</span> <span class="text-slate-400">/</span> <span id="dash-cash-out" class="text-rose-600">₹0</span></p><p class="text-[11px] text-slate-500">Cashbook se</p></div>
       <div class="card p-4"><p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Customer</p><p id="dash-customers" class="text-2xl font-black mt-1">0</p><p class="text-[11px] text-slate-500"><span id="dash-stock-alert"></span></p></div>
     </div>
+    <div class="card p-4 sm:p-5 mb-4 !border-amber-300 dark:!border-amber-800">
+      <h2 class="font-extrabold mb-1"><i class="fa-solid fa-bell text-amber-500 mr-1.5"></i>Aaj lena hai <span class="text-xs font-bold text-slate-500">(deadline wale)</span></h2>
+      <p class="text-[11px] text-slate-500 mb-3">Jinki vasuli ki date aa gayi ya nikal gayi — pehle inse maango.</p>
+      <div id="dash-due-list" class="space-y-2"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <button data-goto="report" class="card p-4 text-left font-extrabold text-sm"><i class="fa-solid fa-chart-column text-indigo-600 mr-2"></i>Report / Backup</button>
+      <button data-goto="settings" class="card p-4 text-left font-extrabold text-sm"><i class="fa-solid fa-gear text-slate-500 mr-2"></i>Dukaan Settings</button>
+    </div>
     <div class="grid lg:grid-cols-2 gap-4">
       <div class="card p-4 sm:p-5">
         <h2 class="font-extrabold mb-3"><i class="fa-solid fa-hand-holding-dollar text-emerald-600 mr-1.5"></i>Sabse zyada lena hai</h2>
@@ -91,6 +113,14 @@
   <section id="view-khata" class="view hidden">
     <div class="card p-4 sm:p-5 mb-4">
       <h2 class="font-extrabold mb-3"><i class="fa-solid fa-user-plus text-emerald-600 mr-1.5"></i>Naya Customer / Supplier jodein</h2>
+      <div class="flex items-center gap-3 mb-3">
+        <img id="new-party-photo-preview" class="avatar hidden" alt="Photo" />
+        <div id="new-party-photo-empty" class="avatar" style="background:#cbd5e1"><i class="fa-solid fa-camera"></i></div>
+        <label class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-camera mr-1.5"></i>Photo lagayein
+          <input id="party-photo" type="file" accept="image/*" class="hidden" />
+        </label>
+        <span class="text-[11px] text-slate-500">Customer ki photo — pehchanne mein aasan</span>
+      </div>
       <div class="grid sm:grid-cols-4 gap-2.5">
         <input id="party-name" type="text" placeholder="Naam *" class="px-3 py-2 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
         <input id="party-phone" type="tel" inputmode="tel" placeholder="Mobile number (WhatsApp)" class="px-3 py-2 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
@@ -106,31 +136,58 @@
       <button data-filter="all" class="filter-btn tab-btn active px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">Sab</button>
       <button data-filter="customer" class="filter-btn tab-btn px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">Customer</button>
       <button data-filter="supplier" class="filter-btn tab-btn px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">Supplier</button>
+      <button data-filter="lena" class="filter-btn tab-btn px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">🟢 Lena hai</button>
+      <button data-filter="dena" class="filter-btn tab-btn px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">🔴 Dena hai</button>
+      <select id="party-sort" class="px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold">
+        <option value="balance">Zyada baki pehle</option>
+        <option value="due">Deadline pehle</option>
+        <option value="name">Naam A–Z</option>
+        <option value="recent">Haal ki entry pehle</option>
+      </select>
     </div>
-    <div id="party-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    <div id="party-list" class="grid lg:grid-cols-2 gap-3"></div>
 
     <!-- Party detail -->
     <div id="party-detail" class="hidden card p-4 sm:p-5 mt-4">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 id="pd-name" class="text-lg font-black"></h2>
-          <p id="pd-meta" class="text-xs text-slate-500"></p>
-          <p id="pd-balance" class="text-xl font-black mt-1"></p>
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="pd-avatar"></div>
+          <div class="min-w-0">
+            <h2 id="pd-name" class="text-lg font-black truncate"></h2>
+            <p id="pd-meta" class="text-xs text-slate-500"></p>
+            <p id="pd-balance" class="text-xl font-black mt-0.5"></p>
+            <p id="pd-totals" class="text-[11px] font-bold text-slate-500 mt-0.5"></p>
+            <p id="pd-due" class="mt-1.5"></p>
+          </div>
         </div>
         <div class="flex flex-wrap gap-2">
+          <span id="pd-call-slot"></span>
           <a id="pd-whatsapp" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i>Reminder</a>
           <button id="pd-statement" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold"><i class="fa-solid fa-print mr-1"></i>Statement</button>
           <button id="pd-delete" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
           <button id="pd-close" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">Band karein</button>
         </div>
       </div>
-      <div class="grid sm:grid-cols-5 gap-2.5 mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <label class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-camera mr-1"></i><span id="pd-photo-label">Photo lagayein</span>
+          <input id="pd-photo" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="pd-photo-remove" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-extrabold">Photo hatayein</button>
+        <label class="flex items-center gap-2 text-xs font-extrabold ml-auto">⏰ Vasuli deadline
+          <input id="pd-due-date" type="date" class="px-2.5 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold" />
+        </label>
+      </div>
+      <div class="grid sm:grid-cols-5 gap-2.5 mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
         <input id="entry-amount" type="number" inputmode="decimal" min="0" placeholder="Rakam ₹ *" class="px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-extrabold" />
         <input id="entry-note" type="text" placeholder="Note (jaise: photo print)" class="sm:col-span-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold" />
-        <input id="entry-date" type="date" class="px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold" />
-        <div class="grid grid-cols-2 gap-2">
-          <button id="entry-diya" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">Diya ₹</button>
-          <button id="entry-mila" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Mila ₹</button>
+        <input id="entry-date" type="date" title="Entry ki date" class="px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold" />
+        <label class="text-[11px] font-extrabold text-slate-500">⏰ Kab tak lena hai (deadline, optional)
+          <input id="entry-due" type="date" class="mt-1 w-full px-3 py-2 border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-sm font-bold" />
+        </label>
+        <div class="sm:col-span-5 flex flex-wrap gap-1.5" id="note-chips"></div>
+        <div class="sm:col-span-5 grid grid-cols-2 gap-2.5">
+          <button id="entry-diya" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-md shadow-rose-600/25"><i class="fa-solid fa-arrow-up mr-1.5"></i>Diya ₹</button>
+          <button id="entry-mila" class="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-md shadow-emerald-600/25"><i class="fa-solid fa-arrow-down mr-1.5"></i>Mila ₹</button>
         </div>
         <p id="entry-hint" class="sm:col-span-5 text-[11px] text-slate-500"></p>
       </div>
@@ -244,7 +301,7 @@
   <p class="mt-6 text-center text-[11px] text-slate-400">StudioPro Khata — dukaan ke roz ke hisaab ke liye</p>
 </main>
 
-<nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-7 text-[9px] font-extrabold" id="bottom-tabs"></nav>
+<nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 text-[10px] font-extrabold" id="bottom-tabs"></nav>
 <div id="print-area"></div>
 
 <script>
@@ -284,6 +341,52 @@ function balanceLabel(p) {
   return {text:inr(-b) + ' dena hai', cls:'text-rose-600', amt:b};
 }
 const shopName = () => state.settings.shop || 'StudioPro';
+/* Purana data bhi chale — naye field optional hain */
+function migrate(st){ (st.parties||[]).forEach(p=>{ p.entries=p.entries||[]; if(!('photo' in p))p.photo=''; if(!('dueDate' in p))p.dueDate=''; });
+  st.cash=st.cash||[]; st.stock=st.stock||[]; st.settings=Object.assign({shop:'',owner:'',upi:''},st.settings||{}); return st; }
+migrate(state);
+const AV_COLORS=['#4f46e5','#059669','#dc2626','#d97706','#0891b2','#7c3aed','#db2777','#65a30d'];
+function avatarHtml(p, big){
+  if(p.photo) return `<img src="${p.photo}" alt="${esc(p.name)}" class="avatar ${big?'avatar-lg':''}" />`;
+  const ini=(p.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+  let h=0; for(const c of (p.name||'')) h=(h*31+c.charCodeAt(0))%997;
+  return `<div class="avatar ${big?'avatar-lg':''}" style="background:${AV_COLORS[h%AV_COLORS.length]}">${esc(ini)}</div>`;
+}
+function daysDiff(dateStr){ if(!dateStr) return null;
+  const a=new Date(today()+'T00:00:00'), b=new Date(dateStr+'T00:00:00');
+  return Math.round((b-a)/86400000); }
+function fmtDate(d){ if(!d) return ''; const x=new Date(d+'T00:00:00');
+  return x.toLocaleDateString('en-IN',{day:'numeric',month:'short'}); }
+function partyDue(p){ if(partyBalance(p)<=0) return '';
+  const ds=[p.dueDate||'', ...p.entries.filter(e=>e.kind==='diya'&&e.due).map(e=>e.due)].filter(Boolean).sort();
+  return ds[0]||''; }
+function dueBadge(p){ const d=partyDue(p); if(!d) return '';
+  const n=daysDiff(d);
+  if(n<0) return `<span class="due-badge due-late">⏰ ${-n} din late · ${fmtDate(d)}</span>`;
+  if(n===0) return `<span class="due-badge due-soon">⏰ Aaj lena hai</span>`;
+  if(n===1) return `<span class="due-badge due-soon">⏰ Kal lena hai · ${fmtDate(d)}</span>`;
+  return `<span class="due-badge due-ok">⏰ ${fmtDate(d)} tak (${n} din)</span>`; }
+function telHref(phone){ const d=String(phone||'').replace(/\D/g,'').replace(/^0+/,'');
+  if(!d) return ''; return 'tel:+' + (d.length===10 ? '91'+d : d); }
+function callBtnHtml(p, big){
+  const href=telHref(p.phone);
+  return `<a href="${href||'#'}" data-call-party="${p.id}" title="Call karein" class="${big?'px-3.5 py-2.5 text-xs':'w-11 h-11'} shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/25"><i class="fa-solid fa-phone"></i>${big?'Call':''}</a>`;
+}
+function compressPhoto(file, cb){
+  const img=new Image(); const url=URL.createObjectURL(file);
+  img.onload=()=>{ URL.revokeObjectURL(url);
+    const side=Math.min(img.naturalWidth,img.naturalHeight);
+    const sx=(img.naturalWidth-side)/2, sy=(img.naturalHeight-side)/2;
+    for(const [size,q] of [[240,.72],[200,.6],[160,.5]]){
+      const c=document.createElement('canvas'); c.width=c.height=size;
+      c.getContext('2d').drawImage(img,sx,sy,side,side,0,0,size,size);
+      const out=c.toDataURL('image/jpeg',q);
+      if(out.length<70000){ cb(out); return; }
+    }
+    showToast('Photo bahut badi hai, doosri try karo','error'); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); showToast('Photo khul nahi payi','error'); };
+  img.src=url;
+}
 
 /* ---------- Tabs ---------- */
 const TABS = [
@@ -294,7 +397,7 @@ const TABS = [
 function buildTabs() {
   $('top-tabs').innerHTML = TABS.map(([id,icon,label]) =>
     `<button data-view="${id}" class="tab-btn px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold ${id===currentView?'active':''}"><i class="fa-solid ${icon} mr-1.5"></i>${label}</button>`).join('');
-  $('bottom-tabs').innerHTML = TABS.map(([id,icon,label]) =>
+  $('bottom-tabs').innerHTML = TABS.filter(([id])=>['dashboard','khata','bill','cashbook','stock'].includes(id)).map(([id,icon,label]) =>
     `<button data-view="${id}" class="py-2 flex flex-col items-center gap-0.5 ${id===currentView?'text-emerald-600':'text-slate-500'}"><i class="fa-solid ${icon} text-base"></i>${label}</button>`).join('');
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 }
@@ -320,9 +423,21 @@ function renderDashboard() {
   $('dash-customers').textContent = state.parties.filter(p => p.type === 'customer').length;
   const low = state.stock.filter(s => s.qty <= s.threshold);
   $('dash-stock-alert').innerHTML = low.length ? `<span class="text-rose-600 font-extrabold">⚠ ${low.length} samaan kam hai</span>` : 'Stock theek hai';
+  $('header-shop-name').textContent = state.settings.shop ? state.settings.shop + ' ka khata' : 'Dukaan ka digital khata';
+  const dueList = state.parties.map(p=>({p,b:partyBalance(p),due:partyDue(p)}))
+    .filter(x=>x.b>0 && x.due && daysDiff(x.due)<=1)
+    .sort((a,b)=>a.due.localeCompare(b.due));
+  $('dash-due-list').innerHTML = dueList.length ? dueList.map(({p,b})=>`
+    <div class="party-row flex items-center gap-3 py-2 px-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" data-due-party="${p.id}">
+      ${avatarHtml(p)}
+      <div class="flex-1 min-w-0"><p class="font-extrabold truncate">${esc(p.name)}</p>${dueBadge(p)}</div>
+      <span class="font-black text-emerald-600">${inr(b)}</span>
+    </div>`).join('')
+    : '<p class="text-slate-500 text-xs">Deadline wala koi baki nahi hai. Customer ke khate mein ⏰ deadline lagao, yahan dikhega.</p>';
+  document.querySelectorAll('[data-due-party]').forEach(el=>el.addEventListener('click',()=>{ showView('khata'); openParty(el.dataset.dueParty); }));
   const top = state.parties.map(p => ({p, b: partyBalance(p)})).filter(x => x.b > 0).sort((a,b)=>b.b-a.b).slice(0,5);
   $('dash-top-receivable').innerHTML = top.length ? top.map(({p,b}) =>
-    `<div class="flex justify-between items-center py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="font-semibold">${esc(p.name)}</span><span class="font-extrabold text-emerald-600">${inr(b)}</span></div>`).join('')
+    `<div class="flex items-center gap-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800">${avatarHtml(p)}<span class="font-semibold flex-1 truncate">${esc(p.name)}</span><span class="font-extrabold text-emerald-600">${inr(b)}</span></div>`).join('')
     : '<p class="text-slate-500 text-xs">Abhi kisi se lena nahi hai. Khata tab mein customer jodein.</p>';
   const recent = [];
   state.parties.forEach(p => p.entries.forEach(e => recent.push({date:e.date, ts:e.ts||0, text:`${p.name} — ${e.kind==='diya'?'Diya':'Mila'} ${inr(e.amount)}${e.note?' ('+e.note+')':''}`})));
@@ -336,16 +451,36 @@ function renderDashboard() {
 /* ---------- Parties ---------- */
 function renderParties() {
   const q = ($('party-search').value || '').trim().toLowerCase();
-  const list = state.parties.filter(p =>
-    (partyFilter === 'all' || p.type === partyFilter) &&
-    (!q || p.name.toLowerCase().includes(q) || (p.phone || '').includes(q)));
+  let list = state.parties.filter(p => {
+    const b = partyBalance(p);
+    const typeOk = partyFilter==='all' || p.type===partyFilter ||
+      (partyFilter==='lena' && b>0) || (partyFilter==='dena' && b<0);
+    return typeOk && (!q || p.name.toLowerCase().includes(q) || (p.phone || '').includes(q));
+  });
+  const sortBy = ($('party-sort')||{}).value || 'balance';
+  const lastTs = p => Math.max(0, ...p.entries.map(e=>e.ts||0));
+  list.sort((a,b)=>{
+    if(sortBy==='name') return a.name.localeCompare(b.name);
+    if(sortBy==='recent') return lastTs(b)-lastTs(a);
+    if(sortBy==='due'){ const da=partyDue(a)||'9999', db=partyDue(b)||'9999';
+      return da.localeCompare(db) || Math.abs(partyBalance(b))-Math.abs(partyBalance(a)); }
+    return Math.abs(partyBalance(b))-Math.abs(partyBalance(a));
+  });
   $('party-list').innerHTML = list.length ? list.map(p => {
     const bl = balanceLabel(p);
-    return `<div class="party-row card p-4" data-party="${p.id}">
-      <div class="flex items-start justify-between gap-2">
-        <div><p class="font-extrabold">${esc(p.name)}</p>
-        <p class="text-[11px] text-slate-500">${p.type === 'customer' ? '👤 Customer' : '🏭 Supplier'}${p.phone ? ' · ' + esc(p.phone) : ''}</p></div>
-        <span class="text-sm font-black ${bl.cls} text-right">${bl.text}</span>
+    return `<div class="party-row card p-3.5" data-party="${p.id}">
+      <div class="flex items-center gap-3">
+        ${avatarHtml(p)}
+        <div class="flex-1 min-w-0">
+          <p class="font-extrabold truncate">${esc(p.name)}</p>
+          <p class="text-[11px] text-slate-500 truncate">${p.type === 'customer' ? '👤 Customer' : '🏭 Supplier'}${p.phone ? ' · ' + esc(p.phone) : ''}</p>
+          ${dueBadge(p) ? '<p class="mt-1">'+dueBadge(p)+'</p>' : ''}
+        </div>
+        ${callBtnHtml(p)}
+        <div class="text-right shrink-0">
+          <p class="text-base font-black ${bl.cls}">${bl.amt===0?'₹0':inr(Math.abs(bl.amt))}</p>
+          <p class="text-[11px] font-extrabold ${bl.cls}">${bl.amt>0?'Lena hai':bl.amt<0?'Dena hai':'Barabar ✓'}</p>
+        </div>
       </div></div>`;
   }).join('') : '<p class="text-sm text-slate-500 col-span-full">Koi nahi mila. Upar se naya customer/supplier jodein.</p>';
   document.querySelectorAll('[data-party]').forEach(el => el.addEventListener('click', () => openParty(el.dataset.party)));
@@ -365,16 +500,26 @@ function currentParty() { return state.parties.find(p => p.id === currentPartyId
 function renderPartyDetail() {
   const p = currentParty(); if (!p) { $('party-detail').classList.add('hidden'); return; }
   const bl = balanceLabel(p);
+  $('pd-avatar').innerHTML = avatarHtml(p, true);
   $('pd-name').textContent = p.name;
+  const totDiya = p.entries.filter(e=>e.kind==='diya').reduce((s,e)=>s+e.amount,0);
+  const totMila = p.entries.filter(e=>e.kind==='mila').reduce((s,e)=>s+e.amount,0);
+  $('pd-totals').textContent = `Kul Diya ${inr(totDiya)} · Kul Mila ${inr(totMila)}`;
+  $('pd-due').innerHTML = dueBadge(p);
+  $('pd-due-date').value = p.dueDate || '';
+  $('pd-photo-label').textContent = p.photo ? 'Photo badlein' : 'Photo lagayein';
+  $('pd-photo-remove').classList.toggle('hidden', !p.photo);
   $('pd-meta').textContent = (p.type === 'customer' ? 'Customer' : 'Supplier') + (p.phone ? ' · ' + p.phone : ' · number nahi hai');
   $('pd-balance').innerHTML = `<span class="${bl.cls}">${bl.text}</span>`;
   $('entry-hint').textContent = p.type === 'customer'
     ? 'Customer ko udhaar diya toh "Diya", paise mile toh "Mila" dabayein.'
     : 'Supplier ko paise diye toh "Diya", samaan/udhaar liya toh "Mila" dabayein.';
   $('entry-date').value = today();
+  $('pd-call-slot').innerHTML = callBtnHtml(p, true);
   const wa = $('pd-whatsapp');
   if (p.phone && bl.amt > 0) {
-    const msg = `Namaste ${p.name} ji, ${shopName()} se. Aapke khate mein ${inr(bl.amt)} baki hai. Kripya jald bhugtan kar dein. Dhanyavaad 🙏`;
+    const due = partyDue(p);
+    const msg = `Namaste ${p.name} ji, ${shopName()} se. Aapke khate mein ${inr(bl.amt)} baki hai.${due ? ' Lene ki date: ' + fmtDate(due) + '.' : ''} Kripya jald bhugtan kar dein. Dhanyavaad 🙏`;
     wa.href = `https://wa.me/${p.phone.replace(/\D/g,'').replace(/^0/,'').replace(/^(?!91)/,'91')}?text=${encodeURIComponent(msg)}`;
     wa.classList.remove('opacity-50');
   } else { wa.href = '#'; wa.classList.add('opacity-50'); }
@@ -384,7 +529,7 @@ function renderPartyDetail() {
     const row = `<div class="flex flex-wrap items-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
       <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${e.kind==='diya'?'bg-rose-100 text-rose-700':'bg-emerald-100 text-emerald-700'}">${e.kind==='diya'?'Diya':'Mila'}</span>
       <span class="font-extrabold">${inr(e.amount)}</span>
-      <span class="text-xs text-slate-500 flex-1">${esc(e.note || '')} · ${esc(e.date)}</span>
+      <span class="text-xs text-slate-500 flex-1">${esc(e.note || '')} · ${esc(e.date)}${e.due ? ' · ⏰ ' + fmtDate(e.due) + ' tak' : ''}</span>
       <span class="text-[11px] text-slate-400">Baki: ${inr(Math.abs(running))}${running>0?' lena':running<0?' dena':''}</span>
       <button data-edit-entry="${e.id}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold">Edit</button>
       <button data-del-entry="${e.id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold">Delete</button>
@@ -402,6 +547,8 @@ function renderPartyDetail() {
     const v = parseFloat(amt); if (!(v > 0)) { showToast('Sahi rakam daalein', 'error'); return; }
     e.amount = v;
     const note = prompt('Note:', e.note || ''); if (note !== null) e.note = note;
+    const due = prompt('Deadline date (YYYY-MM-DD, khali = koi nahi):', e.due || '');
+    if (due !== null) e.due = /^\d{4}-\d{2}-\d{2}$/.test(due.trim()) ? due.trim() : '';
     save(); renderAll(); showToast('Entry update ho gayi');
   }));
 }
@@ -409,8 +556,8 @@ function addEntry(kind) {
   const p = currentParty(); if (!p) return;
   const amt = parseFloat($('entry-amount').value);
   if (!(amt > 0)) { showToast('Pehle rakam daalein ₹', 'error'); return; }
-  p.entries.push({id:uid(), kind, amount:amt, note:$('entry-note').value.trim(), date:$('entry-date').value || today(), ts:Date.now()});
-  $('entry-amount').value = ''; $('entry-note').value = '';
+  p.entries.push({id:uid(), kind, amount:amt, note:$('entry-note').value.trim(), date:$('entry-date').value || today(), due:$('entry-due').value || '', ts:Date.now()});
+  $('entry-amount').value = ''; $('entry-note').value = ''; $('entry-due').value = '';
   save(); renderAll();
   showToast(`${p.name}: ${kind === 'diya' ? 'Diya' : 'Mila'} ${inr(amt)} likh diya`);
 }
@@ -589,7 +736,7 @@ function statementHtml(p) {
   return `<div style="text-align:center"><h2 style="margin:0">${esc(shopName())}</h2><div>Khata Statement · ${today()}</div></div>
     <p><b>${esc(p.name)}</b>${p.phone?' · '+esc(p.phone):''}</p>
     <table><tr><th>Date</th><th>Entry</th><th>Note</th><th class="r">Rakam</th><th class="r">Baki</th></tr>${rows}</table>
-    <p><b>Abhi: ${bl.text}</b></p>`;
+    <p><b>Abhi: ${bl.text}</b>${partyDue(p) ? ' · ⏰ Deadline: ' + fmtDate(partyDue(p)) : ''}</p>`;
 }
 
 /* ---------- Settings ---------- */
@@ -612,11 +759,26 @@ function renderAll() {
 }
 
 /* ---------- Events ---------- */
+let pendingPartyPhoto = '';
+$('party-photo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  compressPhoto(f, dataUrl => {
+    pendingPartyPhoto = dataUrl;
+    const img = $('new-party-photo-preview');
+    img.src = dataUrl; img.classList.remove('hidden');
+    $('new-party-photo-empty').classList.add('hidden');
+    showToast('Photo lag gayi — ab naam daal kar Jodein dabayein');
+  });
+  e.target.value = '';
+});
 $('add-party-btn').addEventListener('click', () => {
   const name = $('party-name').value.trim();
   if (!name) { showToast('Naam daalein', 'error'); return; }
-  const p = {id:uid(), type:$('party-type').value, name, phone:$('party-phone').value.trim(), entries:[]};
+  const p = {id:uid(), type:$('party-type').value, name, phone:$('party-phone').value.trim(), photo:pendingPartyPhoto, dueDate:'', entries:[]};
   state.parties.push(p);
+  pendingPartyPhoto = '';
+  $('new-party-photo-preview').classList.add('hidden');
+  $('new-party-photo-empty').classList.remove('hidden');
   $('party-name').value = ''; $('party-phone').value = '';
   save(); renderAll(); openParty(p.id);
   showToast(name + ' khate mein jud gaya');
@@ -682,7 +844,7 @@ $('import-file').addEventListener('change', e => {
       if (!Array.isArray(data.parties)) throw new Error('bad');
       if (!confirm('Backup wapas layein? Abhi ka khata is backup se badal jayega.')) return;
       try { localStorage.setItem(LS_KEY + '-before-import', JSON.stringify(state)); } catch(err) {}
-      state = Object.assign({parties:[],cash:[],stock:[],settings:{shop:'',owner:'',upi:''},billSeq:0}, data);
+      state = migrate(Object.assign({parties:[],cash:[],stock:[],settings:{shop:'',owner:'',upi:''},billSeq:0}, data));
       currentPartyId = null; save(); renderAll(); renderSettings();
       showToast('Backup wapas aa gaya ✓');
     } catch(err) { showToast('Ye sahi backup file nahi hai', 'error'); }
@@ -692,6 +854,36 @@ $('import-file').addEventListener('change', e => {
 $('save-settings').addEventListener('click', () => {
   state.settings = {shop:$('set-shop').value.trim(), owner:$('set-owner').value.trim(), upi:$('set-upi').value.trim()};
   save(); renderAll(); renderSettings(); showToast('Settings save ho gayi');
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-call-party]'); if (!a) return;
+  e.stopPropagation();
+  const p = state.parties.find(x => x.id === a.dataset.callParty);
+  if (p && !telHref(p.phone)) {
+    e.preventDefault();
+    const ph = prompt(p.name + ' ka mobile number daalein (call ke liye):');
+    if (ph && ph.replace(/\D/g,'').length >= 10) { p.phone = ph.trim(); save(); renderAll(); showToast('Number save ho gaya, ab Call dabayein'); }
+    else if (ph) showToast('Sahi 10-digit number daalein', 'error');
+  }
+});
+$('party-sort').addEventListener('change', renderParties);
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
+$('note-chips').innerHTML = ['Photo print','Passport photo','Aadhaar print','Form bharna','Udhaar','Advance','Bill'].map(c=>
+  `<button type="button" class="chip" data-chip="${c}">${c}</button>`).join('');
+document.querySelectorAll('[data-chip]').forEach(b=>b.addEventListener('click',()=>{ $('entry-note').value = b.dataset.chip; }));
+$('pd-photo').addEventListener('change', e => {
+  const f = e.target.files[0]; const p = currentParty(); if (!f || !p) return;
+  compressPhoto(f, dataUrl => { p.photo = dataUrl; save(); renderAll(); showToast(p.name + ' ki photo lag gayi'); });
+  e.target.value = '';
+});
+$('pd-photo-remove').addEventListener('click', () => {
+  const p = currentParty(); if (!p) return;
+  p.photo = ''; save(); renderAll(); showToast('Photo hata di');
+});
+$('pd-due-date').addEventListener('change', () => {
+  const p = currentParty(); if (!p) return;
+  p.dueDate = $('pd-due-date').value || ''; save(); renderAll();
+  showToast(p.dueDate ? 'Deadline lag gayi: ' + fmtDate(p.dueDate) : 'Deadline hata di');
 });
 $('theme-toggle-btn').addEventListener('click', () => {
   document.documentElement.classList.toggle('dark');
@@ -755,6 +947,12 @@ try {
     } catch(e) { /* rules block karein toh local hi chalega */ }
   });
 } catch(e) { /* Firebase na chale toh local mode safe hai */ }
+</script>
+<script>
+(function(){function spThemeSync(){var i=document.getElementById('theme-icon');if(i)i.className=document.documentElement.classList.contains('dark')?'fa-solid fa-sun text-amber-400':'fa-solid fa-moon';}
+var b=document.getElementById('theme-toggle-btn');
+if(b)b.addEventListener('click',function(){try{localStorage.setItem('studiopro-theme',document.documentElement.classList.contains('dark')?'dark':'light');}catch(e){}spThemeSync();});
+spThemeSync();})();
 </script>
 </body>
 </html>
